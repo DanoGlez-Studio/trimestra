@@ -1,0 +1,35 @@
+# Dependencias y builds
+node_modules/
+.next/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Datos locales
+*.db
+*.sqlite
+uploads/
+storage/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Notas internas (contienen datos reales del Drive; no publicar)
+docs/prompt-disenador.md
+.delegation/
+.claude/settings.local.json
