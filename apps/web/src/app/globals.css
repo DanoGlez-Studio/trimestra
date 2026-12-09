@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/*
+ * Trimestra design tokens, taken from the "Librería de componentes" artboard.
+ * Light theme by default; `data-theme="dark"` on <html> switches the content
+ * area. The sidebar is always dark (brand identity).
+ */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-muted: #eef1f5;
+  --border: #e3e7ed;
+  --border-strong: #cbd2dc;
+  --ink: #0b1220;
+  --muted: #4a5568;
+  --subtle: #6b7588;
+  --action: #0f63d6;
+  --action-ink: #ffffff;
+  --link: #0f63d6;
+  --brand: #2dd4c4;
+  --brand-deep: #13a89e;
+  --brand-blue: #1677f0;
+  --success: #0b6b5f;
+  --danger: #b42318;
+  --warning: #f5b942;
+  --row-hover: rgba(22, 119, 240, 0.06);
+
+  /* Status chips (same in both themes, they sit on their own background). */
+  --chip-neutral-bg: #eef1f5;
+  --chip-neutral-fg: #4b5563;
+  --chip-info-bg: #e6f0fe;
+  --chip-info-fg: #0f57b5;
+  --chip-warn-bg: #fef3d7;
+  --chip-warn-fg: #7a4f00;
+  --chip-ok-bg: #ddf5ee;
+  --chip-ok-fg: #0b6b5f;
+  --chip-danger-bg: #fde7e7;
+  --chip-danger-fg: #b42318;
+
+  /* Always-dark chrome: sidebar and the quarter card. */
+  --chrome-bg: #05070d;
+  --chrome-raised: #0f1b2b;
+  --chrome-border: #1a2333;
+  --chrome-ink: #e8eef6;
+  --chrome-muted: #8c99ad;
+  --chrome-soft: #aeb9c8;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --surface: #0b111c;
+  --surface-muted: #121a28;
+  --border: #1a2333;
+  --border-strong: #2a3548;
+  --ink: #e8eef6;
+  --muted: #8c99ad;
+  --subtle: #8c99ad;
+  --action: #0f63d6;
+  --link: #4c9bff;
+  --success: #34d399;
+  --danger: #f87171;
+  --row-hover: rgba(76, 155, 255, 0.08);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-link: var(--link);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-blue: var(--brand-blue);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-chrome: var(--chrome-bg);
+  --color-chrome-raised: var(--chrome-raised);
+  --color-chrome-border: var(--chrome-border);
+  --color-chrome-ink: var(--chrome-ink);
+  --color-chrome-muted: var(--chrome-muted);
+  --color-chrome-soft: var(--chrome-soft);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sm: 3px;
+  --radius: 4px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary button hover from danoglez.dev: shifts and leaves a teal block shadow. */
+.iso {
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.15s;
+}
+.iso:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 3px 3px 0 var(--brand);
+}
+
+.row-hover {
+  transition: background 0.15s;
+}
+.row-hover:hover {
+  background: var(--row-hover);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.grow {
+  transform-origin: bottom;
+  animation: grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-muted) 0, var(--bg) 50%, var(--surface-muted) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "trimestra",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @trimestra/web dev",
+    "build": "pnpm --filter @trimestra/web build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "packageManager": "pnpm@10.33.4"
+}
