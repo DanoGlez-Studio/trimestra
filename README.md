@@ -1,6 +1,6 @@
 # Trimestra
 
-Open-source dashboard for freelancers and the self-employed in Spain: invoices, quotes, expenses, quarterly taxes (VAT, IGIC and IRPF) and a client portal. Self-host it with Docker or use the hosted version.
+Source-available dashboard for freelancers and the self-employed in Spain: invoices, quotes, expenses, quarterly taxes (VAT, IGIC and IRPF) and a client portal. Self-host it with Docker or use the hosted version.
 
 > **Status:** in design. There is no usable release yet.
 
@@ -23,4 +23,11 @@ Open-source dashboard for freelancers and the self-employed in Spain: invoices, 
 
 ## License
 
-[AGPL-3.0](LICENSE). You can use, modify and self-host it freely; if you offer it as a service to others, you must publish the source code including your changes.
+Trimestra is **source-available** under the [Functional Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2)](LICENSE.md).
+
+- ✅ You can read the code, self-host it for free and use it to run your own business, including invoicing your clients.
+- ✅ You can modify it for your own use.
+- ❌ You cannot sell it, offer it as a hosted service to others, or build a competing product with it.
+- 🔓 Two years after each release, that version becomes available under the Apache License 2.0.
+
+If you are unsure whether your use is allowed, open a discussion before using it.
