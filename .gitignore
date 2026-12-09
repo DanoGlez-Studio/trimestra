@@ -1,4 +1,4 @@
-# Dependencias y builds
+# Dependencies and builds
 node_modules/
 .next/
 dist/
@@ -7,12 +7,12 @@ out/
 coverage/
 *.tsbuildinfo
 
-# Entorno y secretos
+# Environment and secrets
 .env
 .env.*
 !.env.example
 
-# Datos locales
+# Local data
 *.db
 *.sqlite
 uploads/
@@ -23,13 +23,13 @@ storage/
 npm-debug.log*
 pnpm-debug.log*
 
-# Sistema y editores
+# OS and editors
 .DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
 
-# Notas internas (contienen datos reales del Drive; no publicar)
+# Internal notes (contain real data; never publish)
 docs/prompt-disenador.md
 .delegation/
 .claude/settings.local.json

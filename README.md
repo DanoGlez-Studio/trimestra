@@ -1,26 +1,26 @@
 # Trimestra
 
-Panel open source para autónomos: facturas, presupuestos, gastos, impuestos trimestrales (IVA, IGIC e IRPF) y portal de clientes. Puedes instalarlo tú mismo con Docker o usar la versión alojada.
+Open-source dashboard for freelancers and the self-employed in Spain: invoices, quotes, expenses, quarterly taxes (VAT, IGIC and IRPF) and a client portal. Self-host it with Docker or use the hosted version.
 
-> **Estado:** en fase de diseño. Todavía no hay una versión usable.
+> **Status:** in design. There is no usable release yet.
 
-## Qué hará
+## Planned features
 
-- **Facturas y presupuestos**: numeración por series, IVA o IGIC (con exenciones), IRPF, PDF, cobros parciales y facturas recurrentes.
-- **Gastos**: alta con foto o PDF del ticket, categorías, gastos deducibles y suscripciones recurrentes.
-- **Impuestos por trimestre**: resumen de ingresos y gastos, estimación de los modelos trimestrales y calendario de plazos.
-- **Seguridad Social**: cuotas de autónomo y tarifa plana.
-- **Clientes y portal de clientes**: cada cliente consulta, descarga y paga sus facturas, y acepta presupuestos.
-- **Contratos y documentos**: plantillas rellenables y archivo ordenado por año, trimestre y cliente.
+- **Invoices and quotes**: numbering series, VAT or IGIC (including exemptions), IRPF withholding, PDF export, partial payments and recurring invoices.
+- **Expenses**: add them from a photo or PDF of the receipt, with categories, tax-deductible flags and recurring subscriptions.
+- **Quarterly taxes**: income and expense summary, estimates for the quarterly tax returns and a filing calendar.
+- **Social Security**: self-employed contributions, including the flat-rate period.
+- **Clients and client portal**: each client can view, download and pay their invoices, and accept quotes.
+- **Contracts and documents**: fillable templates and an archive organised by year, quarter and client.
 
-## Formas de usarlo
+## Ways to use it
 
-| Opción | Para quién |
+| Option | For |
 |---|---|
-| **Demo** | Probarlo con datos de ejemplo, sin registrarse. |
-| **Alojado** | [trimestra.danoglez.dev](https://trimestra.danoglez.dev): nosotros lo mantenemos. |
-| **Self-hosted** | Gratis: lo instalas en tu servidor con Docker. |
+| **Demo** | Trying it out with sample data, no sign-up needed. |
+| **Hosted** | [trimestra.danoglez.dev](https://trimestra.danoglez.dev): we run and maintain it. |
+| **Self-hosted** | Free: install it on your own server with Docker. |
 
-## Licencia
+## License
 
-[AGPL-3.0](LICENSE). Puedes usarlo, modificarlo e instalarlo libremente; si lo ofreces como servicio a terceros, debes publicar el código con tus cambios.
+[AGPL-3.0](LICENSE). You can use, modify and self-host it freely; if you offer it as a service to others, you must publish the source code including your changes.
