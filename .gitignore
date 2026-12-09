@@ -33,3 +33,6 @@ pnpm-debug.log*
 docs/prompt-disenador.md
 .delegation/
 .claude/settings.local.json
+
+# Design reference copies from the design canvas (not published)
+design-ref/
