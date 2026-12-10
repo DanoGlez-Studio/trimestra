@@ -61,7 +61,14 @@ async function ExpensesContent({ searchParams }: ExpensesPageProps) {
       <PageHeader
         title="Gastos"
         subtitle={subtitle}
-        actions={<ButtonLink href="/app/gastos/nuevo">+ Nuevo gasto</ButtonLink>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/app/gastos/recurrentes" variant="secondary">
+              Recurrentes
+            </ButtonLink>
+            <ButtonLink href="/app/gastos/nuevo">+ Nuevo gasto</ButtonLink>
+          </div>
+        }
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <Suspense fallback={<div className="h-[50px]" aria-hidden="true" />}>
