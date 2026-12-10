@@ -1,0 +1,86 @@
+import { findRate } from "@trimestra/core";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PageHeader } from "@/components/app/page-header";
+import { buildInvoiceHistory } from "@/components/invoice-detail/history";
+import { InvoiceActions } from "@/components/invoice-detail/invoice-actions";
+import { InvoiceHistory } from "@/components/invoice-detail/invoice-history";
+import { InvoicePreview } from "@/components/invoice-detail/invoice-preview";
+import { PaymentsPanel } from "@/components/invoice-detail/payments-panel";
+import { PortalPanel } from "@/components/invoice-detail/portal-panel";
+import { InvoiceStatusChip } from "@/components/ui/status-chip";
+import { ListSkeleton } from "@/components/ui/states";
+import { getInvoice, getProfile, getToday } from "@/lib/data";
+import { isDemo } from "@/lib/mode";
+
+interface InvoiceDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: InvoiceDetailPageProps) {
+  const { id } = await params;
+  const invoice = await getInvoice(id);
+  return { title: invoice ? `Factura ${invoice.number}` : "Factura" };
+}
+
+/** Invoice detail: params are async in Next 16, so the body streams inside Suspense. */
+export default function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <PageHeader title="Factura" />
+          <main className="px-7 py-6 max-sm:px-4">
+            <ListSkeleton rows={6} label="Cargando factura" />
+          </main>
+        </>
+      }
+    >
+      <InvoiceDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
+  const { id } = await params;
+  const [invoice, profile] = await Promise.all([getInvoice(id), getProfile()]);
+  if (!invoice) notFound();
+
+  const demo = isDemo();
+  const today = getToday();
+  const taxRate = findRate(profile.region, invoice.taxRateId);
+  const history = buildInvoiceHistory(invoice, today);
+
+  return (
+    <>
+      <PageHeader
+        title={`Factura ${invoice.number}`}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-2">
+            <span>{invoice.client.name}</span>
+            <InvoiceStatusChip status={invoice.displayStatus} />
+          </span>
+        }
+        actions={<InvoiceActions demo={demo} />}
+      />
+      <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
+        <Link href="/app/facturas" className="w-fit text-sm text-muted no-underline hover:text-ink">
+          ← Facturas
+        </Link>
+
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="min-w-0 flex-[1_1_560px]">
+            <InvoicePreview invoice={invoice} profile={profile} taxRate={taxRate} />
+          </div>
+
+          <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4">
+            <PaymentsPanel invoice={invoice} demo={demo} />
+            <PortalPanel invoiceId={invoice.id} invoiceNumber={invoice.number} />
+            <InvoiceHistory events={history} />
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
