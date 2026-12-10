@@ -92,7 +92,7 @@ const getRawInvoices = cache(async (): Promise<Invoice[]> => {
 
   return rows.map((r) => ({
     id: r.id,
-    number: r.number,
+    number: r.number ?? "Borrador",
     clientId: r.clientId,
     date: r.date,
     dueDate: r.dueDate,

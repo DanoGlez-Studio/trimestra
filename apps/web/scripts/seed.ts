@@ -18,6 +18,10 @@ async function main() {
   const db = drizzle(client, { schema, mode: "default" });
 
   await db.transaction(async (tx) => {
+    // MySQL checks the RESTRICT on invoices/quotes → clients before cascading,
+    // so documents go first, then clients, then the workspace.
+    await tx.delete(schema.invoices).where(eq(schema.invoices.workspaceId, DEMO_WORKSPACE_ID));
+    await tx.delete(schema.quotes).where(eq(schema.quotes.workspaceId, DEMO_WORKSPACE_ID));
     await tx.delete(schema.workspaces).where(eq(schema.workspaces.id, DEMO_WORKSPACE_ID));
 
     await tx.insert(schema.workspaces).values({
@@ -44,7 +48,7 @@ async function main() {
         id: cid(inv.id),
         workspaceId: DEMO_WORKSPACE_ID,
         clientId: cid(inv.clientId),
-        number: inv.number,
+        number: inv.status === "draft" ? null : inv.number,
         date: inv.date,
         dueDate: inv.dueDate,
         status: inv.status,

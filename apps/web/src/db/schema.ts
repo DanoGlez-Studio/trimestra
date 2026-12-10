@@ -165,8 +165,12 @@ export const invoices = mysqlTable(
     clientId: idColumn("client_id")
       .notNull()
       .references(() => clients.id, { onDelete: "restrict" }),
-    /** Formatted number such as `0011-26`; empty while it is a draft. */
-    number: varchar("number", { length: 32 }).notNull(),
+    /**
+     * Formatted number such as `0011-26`, assigned when the invoice is issued.
+     * NULL while it is a draft (the unique index allows several NULLs), so
+     * drafts never consume a number of the legal sequence.
+     */
+    number: varchar("number", { length: 32 }),
     date: date("date", { mode: "string" }).notNull(),
     dueDate: date("due_date", { mode: "string" }),
     status: mysqlEnum("status", [

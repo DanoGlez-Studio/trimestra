@@ -1,0 +1,77 @@
+import { IRPF_RATES, REGIONS } from "@trimestra/core";
+import { z } from "zod";
+
+/** Validation for every write. Amounts arrive as integer cents. */
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida.");
+const cents = z.number().int("Importe no válido.").min(0, "El importe no puede ser negativo.").max(100_000_000_00);
+const text = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres.`);
+
+export const clientInput = z.object({
+  name: text(200).min(1, "El nombre es obligatorio."),
+  kind: z.enum(["company", "individual"]),
+  nif: text(20),
+  email: z.union([z.literal(""), z.email("Email no válido.").max(255)]),
+  address: text(255),
+});
+
+const allRateIds = new Set(Object.values(REGIONS).flatMap((r) => r.rates.map((rate) => rate.id)));
+
+export const documentLine = z.object({
+  description: text(500).min(1, "Describe el concepto."),
+  quantity: z.number().positive("La cantidad debe ser mayor que 0.").max(1_000_000),
+  unitPrice: cents,
+});
+
+const documentBase = {
+  clientId: z.string().min(1, "Elige un cliente."),
+  date: isoDate,
+  lines: z.array(documentLine).min(1, "Añade al menos un concepto.").max(200),
+  taxRateId: z.string().refine((id) => allRateIds.has(id), "Tipo de impuesto no válido."),
+  irpfPercent: z.number().refine((p) => (IRPF_RATES as readonly number[]).includes(p), "Retención no válida."),
+};
+
+export const invoiceInput = z.object({
+  ...documentBase,
+  dueDate: isoDate.nullable(),
+  paymentMethod: text(100),
+  notes: text(2000).optional(),
+});
+
+export const quoteInput = z.object({
+  ...documentBase,
+  validUntil: isoDate,
+});
+
+export const paymentInput = z.object({
+  invoiceId: z.string().min(1),
+  date: isoDate,
+  amount: cents.min(1, "El importe debe ser mayor que 0."),
+  method: text(100),
+});
+
+export const expenseInput = z.object({
+  date: isoDate,
+  supplier: text(200).min(1, "Indica el proveedor."),
+  category: text(100).min(1, "Elige una categoría."),
+  base: cents,
+  tax: cents,
+  deductible: z.boolean(),
+  recurring: z.enum(["monthly", "yearly"]).nullable(),
+});
+
+export const profileInput = z.object({
+  name: text(200).min(1, "El nombre es obligatorio."),
+  nif: text(20),
+  address: text(255),
+  email: z.union([z.literal(""), z.email("Email no válido.").max(255)]),
+  phone: text(30),
+  region: z.enum(["canarias", "peninsula"]),
+});
+
+export type ClientInput = z.infer<typeof clientInput>;
+export type InvoiceInput = z.infer<typeof invoiceInput>;
+export type QuoteInput = z.infer<typeof quoteInput>;
+export type PaymentInput = z.infer<typeof paymentInput>;
+export type ExpenseInput = z.infer<typeof expenseInput>;
+export type ProfileInput = z.infer<typeof profileInput>;

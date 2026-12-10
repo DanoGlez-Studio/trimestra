@@ -1,0 +1,214 @@
+"use server";
+
+import { computeInvoiceTotals, findRate } from "@trimestra/core";
+import { and, eq, like, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { db, schema } from "@/db";
+import { ActionError, fieldErrorsOf, requireWritableWorkspace, runAction, type ActionResult } from "./common";
+import { nextInvoiceNumber } from "./invoice-number";
+import { invoiceInput, paymentInput, type InvoiceInput, type PaymentInput } from "./schemas";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function assertClientInWorkspace(tx: Tx, clientId: string, workspaceId: string) {
+  const [client] = await tx
+    .select({ id: schema.clients.id })
+    .from(schema.clients)
+    .where(and(eq(schema.clients.id, clientId), eq(schema.clients.workspaceId, workspaceId)))
+    .limit(1);
+  if (!client) throw new ActionError("El cliente no existe.");
+}
+
+/** Loads an invoice of the current workspace, locked for update. */
+async function lockInvoice(tx: Tx, invoiceId: string, workspaceId: string) {
+  const [invoice] = await tx
+    .select()
+    .from(schema.invoices)
+    .where(and(eq(schema.invoices.id, invoiceId), eq(schema.invoices.workspaceId, workspaceId)))
+    .for("update")
+    .limit(1);
+  if (!invoice) throw new ActionError("La factura no existe.");
+  return invoice;
+}
+
+async function replaceLines(tx: Tx, invoiceId: string, lines: InvoiceInput["lines"]) {
+  await tx.delete(schema.invoiceLines).where(eq(schema.invoiceLines.invoiceId, invoiceId));
+  await tx.insert(schema.invoiceLines).values(lines.map((l, position) => ({ invoiceId, position, ...l })));
+}
+
+function invalid(error: Parameters<typeof fieldErrorsOf>[0]): ActionResult<never> {
+  return { ok: false, error: "Revisa los campos marcados.", fieldErrors: fieldErrorsOf(error) };
+}
+
+function refreshInvoices(id?: string) {
+  revalidatePath("/app", "layout");
+  if (id) revalidatePath(`/app/facturas/${id}`);
+}
+
+/**
+ * Assigns the next number of the yearly series. Locks the workspace's
+ * invoices of that year so two invoices issued at once never get the same
+ * number (the unique index is the final guarantee).
+ */
+async function assignNumber(tx: Tx, workspaceId: string, date: string): Promise<string> {
+  const year = Number(date.slice(0, 4));
+  const suffix = `-${String(year % 100).padStart(2, "0")}`;
+  const rows = await tx
+    .select({ number: schema.invoices.number })
+    .from(schema.invoices)
+    .where(and(eq(schema.invoices.workspaceId, workspaceId), like(schema.invoices.number, `%${suffix}`)))
+    .for("update");
+  return nextInvoiceNumber(
+    rows.map((r) => r.number),
+    year,
+  );
+}
+
+/** Creates an invoice as a draft (no number yet), or issues it directly. */
+export async function createInvoice(input: InvoiceInput, options: { issue: boolean }): Promise<ActionResult<{ id: string }>> {
+  const parsed = invoiceInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    const id = crypto.randomUUID();
+    await db.transaction(async (tx) => {
+      await assertClientInWorkspace(tx, parsed.data.clientId, workspaceId);
+      const number = options.issue ? await assignNumber(tx, workspaceId, parsed.data.date) : null;
+      const { lines, ...fields } = parsed.data;
+      await tx.insert(schema.invoices).values({
+        id,
+        workspaceId,
+        ...fields,
+        number,
+        status: options.issue ? "issued" : "draft",
+      });
+      await replaceLines(tx, id, lines);
+    });
+    refreshInvoices(id);
+    return { id };
+  });
+}
+
+/** Edits a draft. Issued invoices cannot be edited: they are corrected with a rectifying invoice. */
+export async function updateDraftInvoice(id: string, input: InvoiceInput): Promise<ActionResult<{ id: string }>> {
+  const parsed = invoiceInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    await db.transaction(async (tx) => {
+      const invoice = await lockInvoice(tx, id, workspaceId);
+      if (invoice.status !== "draft") throw new ActionError("Una factura emitida no se puede editar. Crea una rectificativa.");
+      await assertClientInWorkspace(tx, parsed.data.clientId, workspaceId);
+      const { lines, ...fields } = parsed.data;
+      await tx.update(schema.invoices).set(fields).where(eq(schema.invoices.id, id));
+      await replaceLines(tx, id, lines);
+    });
+    refreshInvoices(id);
+    return { id };
+  });
+}
+
+/** Issues a draft: assigns its number and freezes it. */
+export async function issueInvoice(id: string): Promise<ActionResult<{ number: string }>> {
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    const number = await db.transaction(async (tx) => {
+      const invoice = await lockInvoice(tx, id, workspaceId);
+      if (invoice.status !== "draft") throw new ActionError("La factura ya está emitida.");
+      const assigned = await assignNumber(tx, workspaceId, invoice.date);
+      await tx.update(schema.invoices).set({ number: assigned, status: "issued" }).where(eq(schema.invoices.id, id));
+      return assigned;
+    });
+    refreshInvoices(id);
+    return { number };
+  });
+}
+
+/** Voids an issued invoice (it keeps its number). Drafts are deleted instead. */
+export async function voidInvoice(id: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    await db.transaction(async (tx) => {
+      const invoice = await lockInvoice(tx, id, workspaceId);
+      if (invoice.status === "draft") {
+        await tx.delete(schema.invoices).where(eq(schema.invoices.id, id));
+      } else {
+        await tx.update(schema.invoices).set({ status: "void" }).where(eq(schema.invoices.id, id));
+      }
+    });
+    refreshInvoices(id);
+    return undefined;
+  });
+}
+
+/** Copies an invoice into a new draft dated today. */
+export async function duplicateInvoice(id: string, today: string): Promise<ActionResult<{ id: string }>> {
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    const newId = crypto.randomUUID();
+    await db.transaction(async (tx) => {
+      const invoice = await lockInvoice(tx, id, workspaceId);
+      const lines = await tx
+        .select()
+        .from(schema.invoiceLines)
+        .where(eq(schema.invoiceLines.invoiceId, id))
+        .orderBy(schema.invoiceLines.position);
+      await tx.insert(schema.invoices).values({
+        id: newId,
+        workspaceId,
+        clientId: invoice.clientId,
+        number: null,
+        date: today,
+        dueDate: null,
+        status: "draft",
+        taxRateId: invoice.taxRateId,
+        irpfPercent: invoice.irpfPercent,
+        paymentMethod: invoice.paymentMethod,
+        notes: invoice.notes,
+      });
+      await replaceLines(
+        tx,
+        newId,
+        lines.map(({ description, quantity, unitPrice }) => ({ description, quantity, unitPrice })),
+      );
+    });
+    refreshInvoices();
+    return { id: newId };
+  });
+}
+
+/** Records a (possibly partial) payment. It cannot exceed the amount still due. */
+export async function registerPayment(input: PaymentInput): Promise<ActionResult<{ id: string }>> {
+  const parsed = paymentInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    const id = crypto.randomUUID();
+    await db.transaction(async (tx) => {
+      const invoice = await lockInvoice(tx, parsed.data.invoiceId, workspaceId);
+      if (invoice.status === "draft" || invoice.status === "void") {
+        throw new ActionError("Solo se registran cobros en facturas emitidas.");
+      }
+      const [workspace] = await tx
+        .select({ region: schema.workspaces.region })
+        .from(schema.workspaces)
+        .where(eq(schema.workspaces.id, workspaceId));
+      const lines = await tx.select().from(schema.invoiceLines).where(eq(schema.invoiceLines.invoiceId, invoice.id));
+      const { total } = computeInvoiceTotals({
+        lines,
+        taxPercent: findRate(workspace.region, invoice.taxRateId).percent,
+        irpfPercent: invoice.irpfPercent,
+      });
+      const [{ paid }] = await tx
+        .select({ paid: sql<number>`coalesce(sum(${schema.payments.amount}), 0)` })
+        .from(schema.payments)
+        .where(eq(schema.payments.invoiceId, invoice.id));
+      if (Number(paid) + parsed.data.amount > total) {
+        throw new ActionError("El cobro supera el importe pendiente de la factura.");
+      }
+      await tx.insert(schema.payments).values({ id, ...parsed.data });
+    });
+    refreshInvoices(parsed.data.invoiceId);
+    return { id };
+  });
+}
