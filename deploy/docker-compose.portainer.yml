@@ -1,0 +1,45 @@
+# Production compose for Portainer Git stacks (demo and private use this same
+# file; each stack sets its own environment variables in Portainer).
+# The image is built by GitHub Actions (.github/workflows/deploy.yml).
+# No ports are published: Nginx Proxy Manager reaches the app through the
+# external "edge" network at http://trimestra-<mode>:3000.
+services:
+  app:
+    image: ghcr.io/danoglez-studio/trimestra:${IMAGE_TAG:-latest}
+    pull_policy: always
+    container_name: trimestra-${TRIMESTRA_MODE:?set TRIMESTRA_MODE (demo or selfhosted)}
+    restart: unless-stopped
+    environment:
+      TRIMESTRA_MODE: ${TRIMESTRA_MODE}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      TZ: ${TZ:-Europe/Madrid}
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
