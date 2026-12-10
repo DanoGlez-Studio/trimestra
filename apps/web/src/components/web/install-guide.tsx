@@ -5,30 +5,33 @@ const COMPOSE = `services:
       - "3000:3000"
     environment:
       TRIMESTRA_MODE: selfhosted
-      DATABASE_URL: postgres://trimestra:trimestra@postgres:5432/trimestra
+      DATABASE_URL: mysql://trimestra:cambia-esta-clave@mysql:3306/trimestra
+      BETTER_AUTH_SECRET: cambia-esto-por-un-texto-largo-y-aleatorio
+      BETTER_AUTH_URL: https://tu-dominio.example
       # TELEMETRY_DISABLED: "true"
     depends_on:
-      - postgres
+      - mysql
     restart: unless-stopped
 
-  postgres:
-    image: postgres:16-alpine
+  mysql:
+    image: mysql:8.4
     environment:
-      POSTGRES_USER: trimestra
-      POSTGRES_PASSWORD: trimestra
-      POSTGRES_DB: trimestra
+      MYSQL_DATABASE: trimestra
+      MYSQL_USER: trimestra
+      MYSQL_PASSWORD: cambia-esta-clave
+      MYSQL_ROOT_PASSWORD: cambia-esta-clave-root
     volumes:
-      - trimestra_pg:/var/lib/postgresql/data
+      - trimestra_mysql:/var/lib/mysql
     restart: unless-stopped
 
 volumes:
-  trimestra_pg:`;
+  trimestra_mysql:`;
 
 const REQUIREMENTS = [
   "Docker Engine 24+ y Docker Compose v2",
   "Un servidor o máquina con al menos 1 GB de RAM libre",
   "Puerto 3000 libre (o el que mapees en Compose)",
-  "Almacenamiento persistente para el volumen de Postgres",
+  "Almacenamiento persistente para el volumen de MySQL",
 ] as const;
 
 export function InstallGuide() {
@@ -64,7 +67,7 @@ export function InstallGuide() {
           <code>{COMPOSE}</code>
         </pre>
         <p className="m-0 text-sm text-muted">
-          Cambia la contraseña de Postgres antes de usarlo en producción. La imagen oficial es{" "}
+          Cambia las contraseñas de MySQL y BETTER_AUTH_SECRET antes de usarlo en producción. La imagen oficial es{" "}
           <code className="font-mono text-ink">ghcr.io/danoglez-studio/trimestra:latest</code> y el
           modo se fija con <code className="font-mono text-ink">TRIMESTRA_MODE=selfhosted</code>.
         </p>

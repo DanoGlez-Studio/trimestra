@@ -6,16 +6,16 @@
  *   pnpm --filter @trimestra/web db:seed
  */
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import { demoClients, demoExpenses, demoInvoices, demoProfile, demoQuotes } from "../src/lib/data/demo";
 import * as schema from "../src/db/schema";
 
 export const DEMO_WORKSPACE_ID = "demo";
 
 async function main() {
-  const client = postgres(process.env.DATABASE_URL!, { max: 1 });
-  const db = drizzle(client, { schema });
+  const client = await mysql.createConnection({ uri: process.env.DATABASE_URL!, timezone: "Z" });
+  const db = drizzle(client, { schema, mode: "default" });
 
   await db.transaction(async (tx) => {
     await tx.delete(schema.workspaces).where(eq(schema.workspaces.id, DEMO_WORKSPACE_ID));
@@ -94,7 +94,8 @@ async function main() {
     );
   });
 
-  const [{ count }] = await client`select count(*)::int as count from invoices where workspace_id = ${DEMO_WORKSPACE_ID}`;
+  const [rows] = await client.query("select count(*) as count from invoices where workspace_id = ?", [DEMO_WORKSPACE_ID]);
+  const count = (rows as { count: number }[])[0].count;
   console.log(`Demo workspace seeded: ${count} invoices.`);
   await client.end();
 }

@@ -27,7 +27,7 @@ Requirements: Node.js 22+, pnpm 10 and Docker.
 
 ```bash
 pnpm install
-docker compose -f docker-compose.dev.yml up -d   # PostgreSQL on port 5433
+docker compose -f docker-compose.dev.yml up -d   # MySQL 8.4 on port 3307
 cp apps/web/.env.example apps/web/.env.local      # then set BETTER_AUTH_SECRET
 pnpm --filter @trimestra/web db:migrate
 pnpm --filter @trimestra/web db:seed               # demo workspace with sample data

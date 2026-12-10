@@ -1,16 +1,22 @@
 # Local development database. Start it with: docker compose -f docker-compose.dev.yml up -d
 services:
   db:
-    image: postgres:18-alpine
+    image: mysql:8.4
     restart: unless-stopped
     environment:
-      POSTGRES_USER: trimestra
-      POSTGRES_PASSWORD: trimestra
-      POSTGRES_DB: trimestra
+      MYSQL_DATABASE: trimestra
+      MYSQL_USER: trimestra
+      MYSQL_PASSWORD: trimestra
+      MYSQL_ROOT_PASSWORD: trimestra-root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
     ports:
-      - "5433:5432"
+      - "3307:3306"
     volumes:
-      - trimestra-dev-db:/var/lib/postgresql
+      - trimestra-dev-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-utrimestra", "-ptrimestra"]
+      interval: 5s
+      retries: 20
 
 volumes:
-  trimestra-dev-db:
+  trimestra-dev-mysql:

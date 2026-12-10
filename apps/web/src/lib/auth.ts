@@ -14,7 +14,7 @@ import { sendEmail } from "./email";
  */
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
-    provider: "pg",
+    provider: "mysql",
     schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification },
   }),
   emailAndPassword: {
@@ -29,12 +29,11 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (created) => {
-          const [workspace] = await db
-            .insert(schema.workspaces)
-            .values({ name: created.name, email: created.email })
-            .returning({ id: schema.workspaces.id });
+          // MySQL has no RETURNING: the id is generated here.
+          const workspaceId = crypto.randomUUID();
+          await db.insert(schema.workspaces).values({ id: workspaceId, name: created.name, email: created.email });
           await db.insert(schema.workspaceMembers).values({
-            workspaceId: workspace.id,
+            workspaceId,
             userId: created.id,
             role: "owner",
           });

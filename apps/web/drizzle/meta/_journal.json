@@ -1,12 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "mysql",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1796861886471,
-      "tag": "0000_wonderful_redwing",
+      "version": "5",
+      "when": 1796862359202,
+      "tag": "0000_material_scalphunter",
       "breakpoints": true
     }
   ]
