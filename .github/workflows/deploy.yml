@@ -100,6 +100,7 @@ jobs:
         env:
           PORTAINER_WEBHOOK_DEMO: ${{ secrets.PORTAINER_WEBHOOK_DEMO }}
           PORTAINER_WEBHOOK_PRIVATE: ${{ secrets.PORTAINER_WEBHOOK_PRIVATE }}
+          PORTAINER_WEBHOOK_HOSTED: ${{ secrets.PORTAINER_WEBHOOK_HOSTED }}
           SHORT_SHA: ${{ needs.image.outputs.short_sha }}
         run: |
           status=0
@@ -119,4 +120,5 @@ jobs:
           }
           trigger demo "$PORTAINER_WEBHOOK_DEMO"
           trigger private "$PORTAINER_WEBHOOK_PRIVATE"
+          trigger hosted "$PORTAINER_WEBHOOK_HOSTED"
           exit "$status"

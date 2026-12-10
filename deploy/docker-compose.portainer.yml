@@ -1,4 +1,4 @@
-# Production compose for Portainer Git stacks (demo and private use this same
+# Production compose for Portainer Git stacks (demo, private and hosted use this same
 # file; each stack sets its own environment variables in Portainer).
 # The image is built by GitHub Actions (.github/workflows/deploy.yml).
 # No ports are published: Nginx Proxy Manager reaches the app through the
@@ -7,7 +7,7 @@ services:
   app:
     image: ghcr.io/danoglez-studio/trimestra:${IMAGE_TAG:-latest}
     pull_policy: always
-    container_name: trimestra-${TRIMESTRA_MODE:?set TRIMESTRA_MODE (demo or selfhosted)}
+    container_name: trimestra-${TRIMESTRA_MODE:?set TRIMESTRA_MODE (demo, selfhosted or hosted)}
     restart: unless-stopped
     environment:
       TRIMESTRA_MODE: ${TRIMESTRA_MODE}

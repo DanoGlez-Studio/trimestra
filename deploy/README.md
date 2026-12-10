@@ -8,6 +8,7 @@ Every push to `main` deploys Trimestra to the server automatically.
 push to main ──► test ──► image ──► deploy
                  lint     build      POST Portainer webhook (demo)
                  typecheck push GHCR POST Portainer webhook (private)
+                                       POST Portainer webhook (hosted)
                  tests
 ```
 
@@ -22,12 +23,13 @@ On start, the container applies database migrations; in demo mode it also loads 
 
 ## Portainer stacks
 
-Both stacks use the same Git stack file, `deploy/docker-compose.portainer.yml`, and the same image:
+All stacks use the same Git stack file, `deploy/docker-compose.portainer.yml`, and the same image:
 
 | Stack | `TRIMESTRA_MODE` | Container (for Nginx Proxy Manager) |
 |---|---|---|
 | Demo | `demo` | `trimestra-demo:3000` |
 | Private | `selfhosted` | `trimestra-selfhosted:3000` |
+| Hosted | `hosted` | `trimestra-hosted:3000` |
 
 No ports are published; Nginx Proxy Manager reaches the container through the external Docker network `edge`.
 
@@ -35,7 +37,7 @@ Environment variables set in each stack (values never go in the repo):
 
 | Variable | Required | Notes |
 |---|---|---|
-| `TRIMESTRA_MODE` | yes | `demo` or `selfhosted`; also names the container |
+| `TRIMESTRA_MODE` | yes | `demo`, `selfhosted` or `hosted`; also names the container |
 | `DATABASE_URL` | yes, secret | `mysql://USER:PASSWORD@HOST:3306/DATABASE` |
 | `BETTER_AUTH_SECRET` | yes, secret | `openssl rand -base64 32`, different per stack |
 | `BETTER_AUTH_URL` | yes | exact public URL, e.g. `https://trimestra-demo.danoglez.dev` |
@@ -51,6 +53,7 @@ Create them in **Settings › Secrets and variables › Actions › New reposito
 |---|---|
 | `PORTAINER_WEBHOOK_DEMO` | webhook URL of the demo stack |
 | `PORTAINER_WEBHOOK_PRIVATE` | webhook URL of the private stack (leave unset until that stack exists) |
+| `PORTAINER_WEBHOOK_HOSTED` | webhook URL of the hosted stack (`trimestra.danoglez.dev`) |
 
 The image is pushed with the built-in `GITHUB_TOKEN`; no other secret is needed.
 
