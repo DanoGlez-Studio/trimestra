@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/dist-scripts
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.delegation
+.claude
+design-ref
+docs/prompt-disenador.md
+**/*.log

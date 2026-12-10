@@ -1,0 +1,35 @@
+# Trimestra on a server (Portainer stack or `docker compose up -d --build`).
+# The database is an existing MySQL 8.4+ server: set DATABASE_URL to it.
+# All secrets come from the environment (Portainer "Environment variables"
+# or a .env file next to this compose file that is never committed).
+services:
+  app:
+    build: .
+    image: trimestra:latest
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      TRIMESTRA_MODE: ${TRIMESTRA_MODE:-demo}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      TELEMETRY_DISABLED: ${TELEMETRY_DISABLED:-false}
+      TZ: ${TZ:-Europe/Madrid}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
