@@ -37,12 +37,6 @@ async function EditExpenseContent({ params }: EditExpensePageProps) {
   if (!expense) notFound();
 
   const categories = getAvailableCategories(expenses);
-  const formCategories =
-    categories.length > 0
-      ? categories
-      : expense.category
-        ? [expense.category]
-        : ["Otros"];
   const demo = isDemo();
 
   return (
@@ -58,7 +52,7 @@ async function EditExpenseContent({ params }: EditExpensePageProps) {
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <ExpenseForm
-          categories={formCategories}
+          categories={categories}
           initial={expenseToFormInitial(expense)}
           demo={demo}
           expenseId={expense.id}

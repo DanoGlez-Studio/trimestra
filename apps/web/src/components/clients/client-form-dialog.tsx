@@ -166,23 +166,32 @@ function ClientFormFields({
         </p>
       ) : null}
 
-      <label className={LABEL}>
-        Nombre
+      <div className={LABEL}>
+        <label htmlFor={`${baseId}-name`}>Nombre</label>
         <input
+          id={`${baseId}-name`}
           value={form.name}
           onChange={(e) => patch({ name: e.target.value })}
           aria-invalid={Boolean(fieldErrors.name)}
+          aria-describedby={fieldErrors.name ? `${baseId}-name-error` : undefined}
           className={`${FIELD} ${fieldErrors.name ? FIELD_ERROR : ""}`}
           autoComplete="organization"
         />
-        {fieldErrors.name ? <FieldError>{fieldErrors.name}</FieldError> : null}
-      </label>
+        {fieldErrors.name ? (
+          <FieldError id={`${baseId}-name-error`}>{fieldErrors.name}</FieldError>
+        ) : null}
+      </div>
 
-      <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
+      <fieldset
+        className="m-0 flex flex-col gap-1.5 border-0 p-0"
+        aria-invalid={fieldErrors.kind ? true : undefined}
+        aria-describedby={fieldErrors.kind ? `${baseId}-kind-error` : undefined}
+      >
         <legend className="mb-0 text-[13px] font-medium text-ink">Tipo</legend>
         <div className="flex flex-wrap gap-4">
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-normal">
+          <label htmlFor={`${baseId}-kind-company`} className="flex cursor-pointer items-center gap-2 text-sm font-normal">
             <input
+              id={`${baseId}-kind-company`}
               type="radio"
               name={`${baseId}-kind`}
               checked={form.kind === "company"}
@@ -190,8 +199,9 @@ function ClientFormFields({
             />
             Empresa
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-normal">
+          <label htmlFor={`${baseId}-kind-individual`} className="flex cursor-pointer items-center gap-2 text-sm font-normal">
             <input
+              id={`${baseId}-kind-individual`}
               type="radio"
               name={`${baseId}-kind`}
               checked={form.kind === "individual"}
@@ -200,45 +210,59 @@ function ClientFormFields({
             Particular
           </label>
         </div>
-        {fieldErrors.kind ? <FieldError>{fieldErrors.kind}</FieldError> : null}
+        {fieldErrors.kind ? (
+          <FieldError id={`${baseId}-kind-error`}>{fieldErrors.kind}</FieldError>
+        ) : null}
       </fieldset>
 
-      <label className={LABEL}>
-        NIF
+      <div className={LABEL}>
+        <label htmlFor={`${baseId}-nif`}>NIF</label>
         <input
+          id={`${baseId}-nif`}
           value={form.nif}
           onChange={(e) => patch({ nif: e.target.value })}
           aria-invalid={Boolean(fieldErrors.nif)}
+          aria-describedby={fieldErrors.nif ? `${baseId}-nif-error` : undefined}
           className={`${FIELD} font-mono ${fieldErrors.nif ? FIELD_ERROR : ""}`}
           autoComplete="off"
         />
-        {fieldErrors.nif ? <FieldError>{fieldErrors.nif}</FieldError> : null}
-      </label>
+        {fieldErrors.nif ? (
+          <FieldError id={`${baseId}-nif-error`}>{fieldErrors.nif}</FieldError>
+        ) : null}
+      </div>
 
-      <label className={LABEL}>
-        Email
+      <div className={LABEL}>
+        <label htmlFor={`${baseId}-email`}>Email</label>
         <input
+          id={`${baseId}-email`}
           type="email"
           value={form.email}
           onChange={(e) => patch({ email: e.target.value })}
           aria-invalid={Boolean(fieldErrors.email)}
+          aria-describedby={fieldErrors.email ? `${baseId}-email-error` : undefined}
           className={`${FIELD} ${fieldErrors.email ? FIELD_ERROR : ""}`}
           autoComplete="email"
         />
-        {fieldErrors.email ? <FieldError>{fieldErrors.email}</FieldError> : null}
-      </label>
+        {fieldErrors.email ? (
+          <FieldError id={`${baseId}-email-error`}>{fieldErrors.email}</FieldError>
+        ) : null}
+      </div>
 
-      <label className={LABEL}>
-        Dirección
+      <div className={LABEL}>
+        <label htmlFor={`${baseId}-address`}>Dirección</label>
         <input
+          id={`${baseId}-address`}
           value={form.address}
           onChange={(e) => patch({ address: e.target.value })}
           aria-invalid={Boolean(fieldErrors.address)}
+          aria-describedby={fieldErrors.address ? `${baseId}-address-error` : undefined}
           className={`${FIELD} ${fieldErrors.address ? FIELD_ERROR : ""}`}
           autoComplete="street-address"
         />
-        {fieldErrors.address ? <FieldError>{fieldErrors.address}</FieldError> : null}
-      </label>
+        {fieldErrors.address ? (
+          <FieldError id={`${baseId}-address-error`}>{fieldErrors.address}</FieldError>
+        ) : null}
+      </div>
 
       <div className="flex flex-wrap justify-end gap-2 pt-1">
         <button type="button" className={buttonClass("secondary")} onClick={onClose} disabled={pending}>
@@ -296,9 +320,9 @@ export function EditClientButton({ demo, client }: { demo: boolean; client: Clie
   );
 }
 
-function FieldError({ children }: { children: ReactNode }) {
+function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <span role="alert" className="text-[12px] font-normal text-danger">
+    <span id={id} role="alert" className="text-[12px] font-normal text-danger">
       {children}
     </span>
   );

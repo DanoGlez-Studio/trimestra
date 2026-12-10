@@ -1,5 +1,6 @@
 import { formatEUR } from "@trimestra/core";
 import { PageHeader } from "@/components/app/page-header";
+import { deductibleByDefaultFor } from "@trimestra/core";
 import { ExpenseQuickAdd, type ExpenseSuggestion } from "@/components/expenses/expense-quick-add";
 import { getAvailableCategories } from "@/components/expenses/filters";
 import { ButtonLink } from "@/components/ui/button";
@@ -38,15 +39,8 @@ export default async function NewExpensePage() {
         base: "0,00",
         tax: "0,00",
         category: categories[0] ?? "Otros",
-        deductible: true,
+        deductible: deductibleByDefaultFor(categories[0] ?? "Otros"),
       };
-
-  const formCategories =
-    categories.length > 0
-      ? categories
-      : suggestion.category
-        ? [suggestion.category]
-        : ["Otros"];
 
   return (
     <>
@@ -60,7 +54,7 @@ export default async function NewExpensePage() {
         }
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
-        <ExpenseQuickAdd categories={formCategories} suggestion={suggestion} demo={demo} />
+        <ExpenseQuickAdd categories={categories} suggestion={suggestion} demo={demo} />
       </main>
     </>
   );

@@ -32,3 +32,8 @@ export function mergeExpenseCategories(used: string[]): string[] {
   const custom = [...new Set(used.map((u) => u.trim()).filter(Boolean))].filter((u) => !names.includes(u));
   return [...names, ...custom.sort((a, b) => a.localeCompare(b, "es"))];
 }
+
+/** Suggested "deductible" value for a category; custom categories default to true. */
+export function deductibleByDefaultFor(category: string): boolean {
+  return DEFAULT_EXPENSE_CATEGORIES.find((c) => c.name === category)?.deductibleByDefault ?? true;
+}

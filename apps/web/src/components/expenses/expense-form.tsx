@@ -1,5 +1,7 @@
 "use client";
 
+import { deductibleByDefaultFor } from "@trimestra/core";
+
 import { formatEUR, parseEUR } from "@trimestra/core";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -8,6 +10,8 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { createExpense, updateExpense } from "@/lib/actions/records";
 import type { ExpenseInput } from "@/lib/actions/schemas";
+
+/** Preset for the deductible checkbox when the user picks a category. */
 
 const FIELD =
   "rounded border border-border-strong bg-surface px-2.5 py-2.5 text-sm font-normal text-ink outline-none focus:border-action";
@@ -231,12 +235,13 @@ export function ExpenseForm({
       ) : null}
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium sm:col-span-2">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col gap-1.5 text-[13px] font-medium sm:col-span-2">
+          <label htmlFor={`${baseId}-supplier`} className="flex flex-wrap items-center gap-1.5">
             Proveedor
             {suggested ? <SuggestedBadge /> : null}
-          </span>
+          </label>
           <input
+            id={`${baseId}-supplier`}
             name="supplier"
             defaultValue={initial.supplier}
             required
@@ -247,14 +252,15 @@ export function ExpenseForm({
           {fieldErrors.supplier ? (
             <FieldError id={`${baseId}-supplier-error`}>{fieldErrors.supplier}</FieldError>
           ) : null}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col gap-1.5 text-[13px] font-medium">
+          <label htmlFor={`${baseId}-date`} className="flex flex-wrap items-center gap-1.5">
             Fecha
             {suggested ? <SuggestedBadge /> : null}
-          </span>
+          </label>
           <input
+            id={`${baseId}-date`}
             name="date"
             type="date"
             defaultValue={initial.date}
@@ -266,16 +272,18 @@ export function ExpenseForm({
           {fieldErrors.date ? (
             <FieldError id={`${baseId}-date-error`}>{fieldErrors.date}</FieldError>
           ) : null}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col gap-1.5 text-[13px] font-medium">
+          <label htmlFor={`${baseId}-category`} className="flex flex-wrap items-center gap-1.5">
             Categoría
             {suggested ? <SuggestedBadge /> : null}
-          </span>
+          </label>
           <select
+            id={`${baseId}-category`}
             name="category"
             defaultValue={initial.category}
+            onChange={(e) => setDeductible(deductibleByDefaultFor(e.currentTarget.value))}
             aria-invalid={Boolean(fieldErrors.category)}
             aria-describedby={fieldErrors.category ? `${baseId}-category-error` : undefined}
             className={fieldErrors.category ? `${FIELD} ${FIELD_ERROR}` : FIELD}
@@ -289,13 +297,13 @@ export function ExpenseForm({
           {fieldErrors.category ? (
             <FieldError id={`${baseId}-category-error`}>{fieldErrors.category}</FieldError>
           ) : null}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col gap-1.5 text-[13px] font-medium">
+          <label htmlFor={`${baseId}-base`} className="flex flex-wrap items-center gap-1.5">
             Base
             {suggested ? <SuggestedBadge /> : null}
-          </span>
+          </label>
           <span
             className={`flex ${
               suggested
@@ -304,6 +312,7 @@ export function ExpenseForm({
             } ${fieldErrors.base ? "border-danger" : ""}`}
           >
             <input
+              id={`${baseId}-base`}
               name="base"
               defaultValue={initial.base}
               inputMode="decimal"
@@ -312,18 +321,20 @@ export function ExpenseForm({
               aria-describedby={fieldErrors.base ? `${baseId}-base-error` : undefined}
               className="min-w-0 flex-1 border-0 bg-transparent px-2.5 py-2.5 text-right text-sm font-normal text-ink outline-none"
             />
-            <span className="px-2.5 py-2.5 text-muted">€</span>
+            <span className="px-2.5 py-2.5 text-muted" aria-hidden="true">
+              €
+            </span>
           </span>
           {fieldErrors.base ? (
             <FieldError id={`${baseId}-base-error`}>{fieldErrors.base}</FieldError>
           ) : null}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col gap-1.5 text-[13px] font-medium">
+          <label htmlFor={`${baseId}-tax`} className="flex flex-wrap items-center gap-1.5">
             Impuesto
             {suggested ? <SuggestedBadge /> : null}
-          </span>
+          </label>
           <span
             className={`flex ${
               suggested
@@ -332,6 +343,7 @@ export function ExpenseForm({
             } ${fieldErrors.tax ? "border-danger" : ""}`}
           >
             <input
+              id={`${baseId}-tax`}
               name="tax"
               defaultValue={initial.tax}
               inputMode="decimal"
@@ -340,26 +352,34 @@ export function ExpenseForm({
               aria-describedby={fieldErrors.tax ? `${baseId}-tax-error` : undefined}
               className="min-w-0 flex-1 border-0 bg-transparent px-2.5 py-2.5 text-right text-sm font-normal text-ink outline-none"
             />
-            <span className="px-2.5 py-2.5 text-muted">€</span>
+            <span className="px-2.5 py-2.5 text-muted" aria-hidden="true">
+              €
+            </span>
           </span>
           {fieldErrors.tax ? (
             <FieldError id={`${baseId}-tax-error`}>{fieldErrors.tax}</FieldError>
           ) : null}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium sm:col-span-2">
-          Recurrencia
-          <select name="recurring" defaultValue={initial.recurring} className={FIELD}>
+        <div className="flex flex-col gap-1.5 text-[13px] font-medium sm:col-span-2">
+          <label htmlFor={`${baseId}-recurring`}>Recurrencia</label>
+          <select
+            id={`${baseId}-recurring`}
+            name="recurring"
+            defaultValue={initial.recurring}
+            className={FIELD}
+          >
             <option value="">Ninguna</option>
             <option value="monthly">Mensual</option>
             <option value="yearly">Anual</option>
           </select>
-        </label>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-4 rounded bg-surface-muted px-3.5 py-3.5">
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+        <label htmlFor={`${baseId}-deductible`} className="flex cursor-pointer items-center gap-2.5 text-sm">
           <input
+            id={`${baseId}-deductible`}
             type="checkbox"
             name="deductible"
             checked={deductible}

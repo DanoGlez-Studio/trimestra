@@ -1,4 +1,4 @@
-import { type Cents, type Quarter, quarterOf } from "@trimestra/core";
+import { mergeExpenseCategories, type Cents, type Quarter, quarterOf } from "@trimestra/core";
 import type { Expense } from "@/lib/data";
 
 export type DeductibleFilter = "yes" | "no";
@@ -171,13 +171,9 @@ export function getAvailableYears(expenses: readonly Expense[], todayIso: string
   return Array.from(years).sort((a, b) => b - a);
 }
 
-/** Distinct categories from the expense list, sorted alphabetically in Spanish. */
+/** Default categories plus any custom ones already used in the expense list. */
 export function getAvailableCategories(expenses: readonly Expense[]): string[] {
-  const categories = new Set<string>();
-  for (const expense of expenses) {
-    categories.add(expense.category);
-  }
-  return Array.from(categories).sort((a, b) => a.localeCompare(b, "es"));
+  return mergeExpenseCategories(expenses.map((expense) => expense.category));
 }
 
 /** Short label describing the selected period for summary tiles. */

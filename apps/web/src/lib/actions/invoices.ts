@@ -1,6 +1,6 @@
 "use server";
 
-import { computeInvoiceTotals, findRate } from "@trimestra/core";
+import { computeInvoiceTotals, findRate, formatDate, formatEUR } from "@trimestra/core";
 import { and, eq, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
@@ -215,5 +215,37 @@ export async function registerPayment(input: PaymentInput): Promise<ActionResult
     });
     refreshInvoices(parsed.data.invoiceId);
     return { id };
+  });
+}
+
+/**
+ * Emails an issued invoice to its client with the PDF attached. Replies go to
+ * the workspace's email. Without SMTP configured the message is only logged.
+ */
+export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: string; delivered: boolean }>> {
+  return runAction(async () => {
+    await requireWritableWorkspace();
+    const [{ getInvoice, getProfile }, { renderInvoicePdf, invoicePdfFilename }, { sendEmail, isEmailConfigured }] =
+      await Promise.all([import("@/lib/data"), import("@/lib/pdf/invoice-pdf"), import("@/lib/email")]);
+    const [invoice, profile] = await Promise.all([getInvoice(id), getProfile()]);
+    if (!invoice) throw new ActionError("La factura no existe.");
+    if (invoice.displayStatus === "draft" || invoice.displayStatus === "void") {
+      throw new ActionError("Solo se envían facturas emitidas.");
+    }
+    const to = invoice.client.email.trim();
+    if (!to) throw new ActionError("El cliente no tiene email. Añádelo en su ficha.");
+
+    const pdf = await renderInvoicePdf(invoice, profile);
+    await sendEmail({
+      to,
+      replyTo: profile.email || undefined,
+      subject: `Factura ${invoice.number} de ${profile.name}`,
+      text:
+        `Hola:\n\nTe enviamos la factura ${invoice.number} por un total de ${formatEUR(invoice.totals.total)}.` +
+        (invoice.dueDate ? ` Vence el ${formatDate(invoice.dueDate)}.` : "") +
+        `\n\nLa encontrarás adjunta en PDF.\n\nUn saludo,\n${profile.name}`,
+      attachments: [{ filename: invoicePdfFilename(invoice), content: pdf, contentType: "application/pdf" }],
+    });
+    return { to, delivered: isEmailConfigured() };
   });
 }

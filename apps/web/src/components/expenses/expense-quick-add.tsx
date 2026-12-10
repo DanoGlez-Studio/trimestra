@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { deductibleByDefaultFor } from "@trimestra/core";
 import { ExpenseForm, type ExpenseFormInitial } from "./expense-form";
 
 const ACCEPTED_TYPES = new Set(["application/pdf", "image/jpeg", "image/png"]);
@@ -52,13 +53,14 @@ export function ExpenseQuickAdd({
     recurring: "",
   };
 
+  const blankCategory = categories[0] ?? suggestion.category ?? "Otros";
   const blankInitial: ExpenseFormInitial = {
     supplier: "",
     date: suggestion.date,
     base: "",
     tax: "",
-    category: categories[0] ?? suggestion.category ?? "Otros",
-    deductible: true,
+    category: blankCategory,
+    deductible: deductibleByDefaultFor(blankCategory),
     recurring: "",
   };
 
@@ -104,6 +106,7 @@ export function ExpenseQuickAdd({
               id={inputId}
               type="file"
               accept={ACCEPT_ATTR}
+              aria-label="Cambiar archivo del ticket"
               className="sr-only"
               onChange={(e) => assignFile(e.currentTarget.files?.[0] ?? null)}
             />
@@ -188,6 +191,7 @@ export function ExpenseQuickAdd({
           id={inputId}
           type="file"
           accept={ACCEPT_ATTR}
+          aria-label="Elegir archivo del ticket (PDF, JPG o PNG)"
           className="sr-only"
           onChange={(e) => assignFile(e.currentTarget.files?.[0] ?? null)}
         />

@@ -155,6 +155,12 @@ export function QuoteTable({
                     </td>
                     <td className="px-2 py-2 pr-4">
                       <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <Link
+                          href={`/app/presupuestos/${quote.id}/pdf?download=1`}
+                          className="inline-flex min-h-9 items-center rounded border border-border-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-ink no-underline hover:bg-surface-muted"
+                        >
+                          PDF
+                        </Link>
                         {quote.status === "draft" ? (
                           <DemoGuardButton
                             demo={demo}
@@ -211,7 +217,12 @@ export function QuoteTable({
                           </>
                         ) : null}
 
-                        {quote.status === "accepted" ? (
+                        {quote.status === "accepted" && quote.convertedInvoiceId ? (
+                          <Link href={`/app/facturas/${quote.convertedInvoiceId}`} className="text-[13px] font-medium text-link">
+                            Ver factura
+                          </Link>
+                        ) : null}
+                        {quote.status === "accepted" && !quote.convertedInvoiceId ? (
                           <DemoGuardButton
                             demo={demo}
                             variant="secondary"

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DemoGuardButton } from "@/components/app/demo-guard";
-import { Button, buttonClass } from "@/components/ui/button";
-import { duplicateInvoice, issueInvoice, voidInvoice } from "@/lib/actions/invoices";
+import { buttonClass } from "@/components/ui/button";
+import { duplicateInvoice, issueInvoice, voidInvoice, sendInvoiceEmail } from "@/lib/actions/invoices";
 
 const DEMO_TITLE = "Esta acción no se guardará";
 const DEMO_MESSAGE =
@@ -47,9 +47,20 @@ export function InvoiceActions({
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button type="button" variant="secondary">
+        <Link
+          href={`/app/facturas/${invoiceId}/pdf?download=1`}
+          className={buttonClass("secondary")}
+        >
           Descargar PDF
-        </Button>
+        </Link>
+        <Link
+          href={`/app/facturas/${invoiceId}/pdf`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClass("ghost")}
+        >
+          Ver PDF
+        </Link>
 
         {isDraft ? (
           <>
@@ -152,15 +163,30 @@ export function InvoiceActions({
           </>
         )}
 
-        <DemoGuardButton
-          demo={demo}
-          variant="secondary"
-          title="Este email no se enviará"
-          message="En la demo no se envían correos. Crea tu cuenta para mandar facturas a tus clientes."
-          onAction={() => setNotice("Próximamente")}
-        >
-          Enviar por email
-        </DemoGuardButton>
+        {!isDraft && !isVoid && (
+          <DemoGuardButton
+            demo={demo}
+            variant="secondary"
+            title="Este email no se enviará"
+            message="En la demo no se envían correos. Crea tu cuenta para mandar facturas a tus clientes."
+            onAction={() =>
+              run("email", async () => {
+                const result = await sendInvoiceEmail(invoiceId);
+                if (!result.ok) {
+                  setError(result.error);
+                  return;
+                }
+                setNotice(
+                  result.data.delivered
+                    ? `Factura enviada a ${result.data.to}.`
+                    : `El email para ${result.data.to} se ha dejado en el registro del servidor: falta configurar el correo (SMTP).`,
+                );
+              })
+            }
+          >
+            {pending === "email" ? "Enviando…" : "Enviar por email"}
+          </DemoGuardButton>
+        )}
       </div>
 
       {error && (
