@@ -23,6 +23,8 @@ COPY --from=deps /repo/node_modules ./node_modules
 COPY --from=deps /repo/apps/web/node_modules ./apps/web/node_modules
 COPY --from=deps /repo/packages/core/node_modules ./packages/core/node_modules
 COPY . .
+# Git does not keep empty folders: make sure public/ exists for the runtime COPY.
+RUN mkdir -p apps/web/public
 # Build-time placeholders only: no page touches the database during the build,
 # and these values do not reach the final image.
 ENV NEXT_TELEMETRY_DISABLED=1 \
