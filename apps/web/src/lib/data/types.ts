@@ -49,6 +49,8 @@ export interface Quote {
   date: string;
   validUntil: string;
   status: QuoteStatus;
+  /** Set when the quote was turned into an invoice (it can only happen once). */
+  convertedInvoiceId?: string;
   lines: InvoiceLine[];
   taxRateId: string;
   irpfPercent: number;

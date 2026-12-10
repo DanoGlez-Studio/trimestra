@@ -119,3 +119,13 @@ describe("quarter summary", () => {
     expect(q2.incomeTaxPrepayment).toBe(16000);
   });
 });
+
+describe("expense categories", () => {
+  it("offers defaults and appends custom ones once", async () => {
+    const { mergeExpenseCategories } = await import("./index");
+    const merged = mergeExpenseCategories(["Otros", "Coworking", "Coworking", " "]);
+    expect(merged[0]).toBe("Software y suscripciones");
+    expect(merged.filter((c) => c === "Otros")).toHaveLength(1);
+    expect(merged.at(-1)).toBe("Coworking");
+  });
+});

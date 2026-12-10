@@ -169,6 +169,7 @@ export const getQuotes = cache(async (): Promise<Quote[]> => {
     date: r.date,
     validUntil: r.validUntil,
     status: r.status,
+    convertedInvoiceId: r.convertedInvoiceId ?? undefined,
     taxRateId: r.taxRateId,
     irpfPercent: r.irpfPercent,
     lines: lines

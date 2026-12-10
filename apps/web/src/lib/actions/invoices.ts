@@ -131,6 +131,11 @@ export async function voidInvoice(id: string): Promise<ActionResult> {
     await db.transaction(async (tx) => {
       const invoice = await lockInvoice(tx, id, workspaceId);
       if (invoice.status === "draft") {
+        // A deleted draft frees the quote it came from, so it can be converted again.
+        await tx
+          .update(schema.quotes)
+          .set({ convertedInvoiceId: null })
+          .where(and(eq(schema.quotes.workspaceId, workspaceId), eq(schema.quotes.convertedInvoiceId, id)));
         await tx.delete(schema.invoices).where(eq(schema.invoices.id, id));
       } else {
         await tx.update(schema.invoices).set({ status: "void" }).where(eq(schema.invoices.id, id));

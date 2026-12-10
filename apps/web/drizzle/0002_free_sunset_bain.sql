@@ -1,0 +1,1 @@
+ALTER TABLE `quotes` ADD `converted_invoice_id` varchar(64);

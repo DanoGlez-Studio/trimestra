@@ -157,6 +157,7 @@ export async function convertQuoteToInvoice(id: string, today: string): Promise<
         .for("update");
       if (!quote) throw new ActionError("El presupuesto no existe.");
       if (quote.status !== "accepted") throw new ActionError("Solo se convierten presupuestos aceptados.");
+      if (quote.convertedInvoiceId) throw new ActionError("Este presupuesto ya se convirtió en factura.");
       const lines = await tx
         .select()
         .from(schema.quoteLines)
@@ -178,6 +179,7 @@ export async function convertQuoteToInvoice(id: string, today: string): Promise<
       await tx.insert(schema.invoiceLines).values(
         lines.map(({ description, quantity, unitPrice }, position) => ({ invoiceId, position, description, quantity, unitPrice })),
       );
+      await tx.update(schema.quotes).set({ convertedInvoiceId: invoiceId }).where(eq(schema.quotes.id, id));
     });
     refreshApp();
     return { invoiceId };

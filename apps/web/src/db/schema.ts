@@ -236,6 +236,8 @@ export const quotes = mysqlTable(
     number: varchar("number", { length: 32 }).notNull(),
     date: date("date", { mode: "string" }).notNull(),
     validUntil: date("valid_until", { mode: "string" }).notNull(),
+    /** Invoice created from this quote; set once, so a quote converts only once. */
+    convertedInvoiceId: idColumn("converted_invoice_id"),
     status: mysqlEnum("status", ["draft", "sent", "accepted", "rejected", "expired"]).notNull().default("draft"),
     taxRateId: varchar("tax_rate_id", { length: 64 }).notNull(),
     irpfPercent: decimal("irpf_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
