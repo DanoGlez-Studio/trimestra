@@ -1,4 +1,5 @@
 import { type InvoiceLine, parseEUR } from "@trimestra/core";
+import type { InvoiceInput } from "@/lib/actions/schemas";
 
 export interface DraftLine {
   id: string;
@@ -9,7 +10,6 @@ export interface DraftLine {
 
 export interface InvoiceFormValues {
   clientId: string;
-  number: string;
   date: string;
   dueDate: string;
   lines: readonly DraftLine[];
@@ -23,10 +23,13 @@ export interface LineErrors {
 
 export interface InvoiceValidationErrors {
   clientId?: string;
-  number?: string;
   date?: string;
   dueDate?: string;
   linesEmpty?: string;
+  paymentMethod?: string;
+  taxRateId?: string;
+  irpfPercent?: string;
+  notes?: string;
   lineErrors: Record<string, LineErrors>;
 }
 
@@ -58,16 +61,46 @@ export function toInvoiceLines(lines: readonly DraftLine[]): InvoiceLine[] {
   });
 }
 
+/** Builds the server action payload from validated form values. Returns null if a line cannot be parsed. */
+export function toInvoiceInput(values: {
+  clientId: string;
+  date: string;
+  dueDate: string;
+  lines: readonly DraftLine[];
+  taxRateId: string;
+  irpfPercent: number;
+  paymentMethod: string;
+  notes: string;
+}): InvoiceInput | null {
+  const lines: InvoiceInput["lines"] = [];
+  for (const line of values.lines) {
+    const quantity = parseQuantity(line.quantityInput);
+    const unitPrice = parseEUR(line.unitPriceInput);
+    if (quantity === null || unitPrice === null) return null;
+    lines.push({
+      description: line.description.trim(),
+      quantity,
+      unitPrice,
+    });
+  }
+  return {
+    clientId: values.clientId,
+    date: values.date,
+    dueDate: values.dueDate.trim() ? values.dueDate : null,
+    lines,
+    taxRateId: values.taxRateId,
+    irpfPercent: values.irpfPercent,
+    paymentMethod: values.paymentMethod,
+    notes: values.notes.trim() || undefined,
+  };
+}
+
 /** Validates invoice form fields and returns inline Spanish messages keyed by field and line id. */
 export function validateInvoiceForm(values: InvoiceFormValues): InvoiceValidationErrors {
   const errors: InvoiceValidationErrors = { lineErrors: {} };
 
   if (!values.clientId.trim()) {
     errors.clientId = "Selecciona un cliente.";
-  }
-
-  if (!values.number.trim()) {
-    errors.number = "El número de factura es obligatorio.";
   }
 
   if (!isValidIsoDate(values.date)) {
@@ -120,14 +153,74 @@ export function validateInvoiceForm(values: InvoiceFormValues): InvoiceValidatio
   return errors;
 }
 
+/**
+ * Maps server `fieldErrors` paths (e.g. `lines.0.description`) onto the form's
+ * validation shape, which keys line errors by stable draft line ids.
+ */
+export function mapFieldErrors(
+  fieldErrors: Record<string, string>,
+  lines: readonly DraftLine[],
+): InvoiceValidationErrors {
+  const errors: InvoiceValidationErrors = { lineErrors: {} };
+
+  for (const [path, message] of Object.entries(fieldErrors)) {
+    if (path === "clientId") {
+      errors.clientId = message;
+      continue;
+    }
+    if (path === "date") {
+      errors.date = message;
+      continue;
+    }
+    if (path === "dueDate") {
+      errors.dueDate = message;
+      continue;
+    }
+    if (path === "paymentMethod") {
+      errors.paymentMethod = message;
+      continue;
+    }
+    if (path === "taxRateId") {
+      errors.taxRateId = message;
+      continue;
+    }
+    if (path === "irpfPercent") {
+      errors.irpfPercent = message;
+      continue;
+    }
+    if (path === "notes") {
+      errors.notes = message;
+      continue;
+    }
+    if (path === "lines") {
+      errors.linesEmpty = message;
+      continue;
+    }
+
+    const match = /^lines\.(\d+)\.(\w+)$/.exec(path);
+    if (!match) continue;
+    const index = Number(match[1]);
+    const field = match[2];
+    const line = lines[index];
+    if (!line) continue;
+    if (field !== "description" && field !== "quantity" && field !== "unitPrice") continue;
+    errors.lineErrors[line.id] = { ...errors.lineErrors[line.id], [field]: message };
+  }
+
+  return errors;
+}
+
 /** Counts total validation errors across top-level fields and invoice lines. */
 export function countValidationErrors(errors: InvoiceValidationErrors): number {
   let count = 0;
   if (errors.clientId) count += 1;
-  if (errors.number) count += 1;
   if (errors.date) count += 1;
   if (errors.dueDate) count += 1;
   if (errors.linesEmpty) count += 1;
+  if (errors.paymentMethod) count += 1;
+  if (errors.taxRateId) count += 1;
+  if (errors.irpfPercent) count += 1;
+  if (errors.notes) count += 1;
   for (const lineErr of Object.values(errors.lineErrors)) {
     if (lineErr.description) count += 1;
     if (lineErr.quantity) count += 1;

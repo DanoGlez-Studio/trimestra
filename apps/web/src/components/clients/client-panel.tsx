@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DemoGuardButton } from "@/components/app/demo-guard";
 import { Card, CardHeader, StatCard } from "@/components/ui/card";
 import { InvoiceStatusChip, QuoteStatusChip } from "@/components/ui/status-chip";
+import { EditClientButton } from "./client-form-dialog";
 import {
   clientKindLabel,
   type ClientWithMetrics,
@@ -32,15 +33,18 @@ export function ClientPanel({
           <h2 className="font-display text-[28px] font-bold text-ink">{data.name}</h2>
           <span className="text-sm text-muted">{clientKindLabel(data.kind)}</span>
         </div>
-        <DemoGuardButton
-          demo={demo}
-          variant="primary"
-          className="border-0 bg-brand text-chrome"
-          title="La invitación no se enviará"
-          message="En la demo no se envían correos. Crea tu cuenta para invitar a tus clientes al portal de facturas."
-        >
-          Invitar al portal
-        </DemoGuardButton>
+        <div className="flex flex-wrap gap-2">
+          <EditClientButton demo={demo} client={data} />
+          <DemoGuardButton
+            demo={demo}
+            variant="primary"
+            className="border-0 bg-brand text-chrome"
+            title="La invitación no se enviará"
+            message="En la demo no se envían correos. Crea tu cuenta para invitar a tus clientes al portal de facturas."
+          >
+            Invitar al portal
+          </DemoGuardButton>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">

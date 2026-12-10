@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import { Logo } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
 
@@ -19,6 +20,12 @@ export function Sidebar({
   badges?: SidebarBadges;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const signOut = async () => {
+    await authClient.signOut();
+    router.push("/login");
+  };
   const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
 
   return (
@@ -95,6 +102,19 @@ export function Sidebar({
           <span className="font-medium text-white">{user.name}</span>
           <span className="text-chrome-muted">{user.subtitle}</span>
         </span>
+        {!demo && (
+          <button
+            type="button"
+            onClick={signOut}
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            className="ml-auto flex size-9 items-center justify-center text-chrome-muted hover:text-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
+            </svg>
+          </button>
+        )}
       </div>
     </nav>
   );

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { Chip } from "@/components/ui/status-chip";
 import type { Expense } from "@/lib/data";
+import { ExpenseRowActions } from "./expense-row-actions";
 
 const RECURRING_LABEL: Record<NonNullable<Expense["recurring"]>, string> = {
   monthly: "Mensual",
@@ -14,10 +15,12 @@ export function ExpenseTable({
   expenses,
   totalCount,
   hasFilters,
+  demo,
 }: {
   expenses: readonly Expense[];
   totalCount: number;
   hasFilters: boolean;
+  demo: boolean;
 }) {
   if (expenses.length === 0) {
     if (hasFilters) {
@@ -45,7 +48,7 @@ export function ExpenseTable({
   return (
     <Card>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[920px] border-collapse text-sm">
+        <table className="w-full min-w-[1040px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
               <th className="py-3 pl-4 pr-2 font-semibold">Fecha</th>
@@ -54,7 +57,8 @@ export function ExpenseTable({
               <th className="px-2 py-3 text-right font-semibold">Base</th>
               <th className="px-2 py-3 text-right font-semibold">Impuesto</th>
               <th className="px-2 py-3 text-right font-semibold">Total</th>
-              <th className="py-3 pl-2 pr-4 font-semibold">Estado</th>
+              <th className="px-2 py-3 font-semibold">Estado</th>
+              <th className="py-3 pl-2 pr-4 text-right font-semibold">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -87,13 +91,16 @@ export function ExpenseTable({
                   <td className="whitespace-nowrap px-2 py-3 text-right font-semibold text-ink">
                     {formatEUR(total)}
                   </td>
-                  <td className="py-3 pl-2 pr-4">
+                  <td className="px-2 py-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Chip tone={expense.deductible ? "ok" : "neutral"}>
                         {expense.deductible ? "Deducible" : "No deducible"}
                       </Chip>
                       {expense.missingReceipt && <Chip tone="warn">Falta factura</Chip>}
                     </div>
+                  </td>
+                  <td className="py-3 pl-2 pr-4 text-right">
+                    <ExpenseRowActions expense={expense} demo={demo} />
                   </td>
                 </tr>
               );

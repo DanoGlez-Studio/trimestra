@@ -16,6 +16,7 @@ import {
 import { ButtonLink } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/states";
 import { getExpenses, getToday } from "@/lib/data";
+import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Gastos" };
 
@@ -52,6 +53,7 @@ async function ExpensesContent({ searchParams }: ExpensesPageProps) {
   const categories = getAvailableCategories(expenses);
   const periodLabel = formatPeriodLabel(filters);
   const activeFilters = hasActiveFilters(filters);
+  const demo = isDemo();
 
   const countLabel = `${filtered.length} ${filtered.length === 1 ? "gasto" : "gastos"}`;
   const subtitle = `${countLabel} · ${formatEUR(summary.total)}`;
@@ -75,7 +77,12 @@ async function ExpensesContent({ searchParams }: ExpensesPageProps) {
           <ExpenseFilters categories={categories} years={years} />
         </Suspense>
         <ExpenseSummaryTiles summary={summary} periodLabel={periodLabel} />
-        <ExpenseTable expenses={filtered} totalCount={expenses.length} hasFilters={activeFilters} />
+        <ExpenseTable
+          expenses={filtered}
+          totalCount={expenses.length}
+          hasFilters={activeFilters}
+          demo={demo}
+        />
       </main>
     </>
   );

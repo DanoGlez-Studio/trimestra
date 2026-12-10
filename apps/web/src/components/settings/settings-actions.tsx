@@ -7,15 +7,38 @@ const SAVE_MESSAGE =
   "En la demo no se persisten ajustes. Crea tu cuenta para guardar datos fiscales, plantillas y preferencias.";
 
 /** Cancel + save footer shared by editable settings sections. */
-export function SettingsActions({ demo }: { demo: boolean }) {
+export function SettingsActions({
+  demo,
+  pending = false,
+  onAction,
+  success,
+}: {
+  demo: boolean;
+  pending?: boolean;
+  onAction?: () => void;
+  success?: string | null;
+}) {
   return (
-    <div className="flex justify-end gap-2.5 border-t border-border pt-4">
-      <Link href="/app/ajustes" className={buttonClass("secondary")}>
-        Cancelar
-      </Link>
-      <DemoGuardButton demo={demo} variant="primary" title={SAVE_TITLE} message={SAVE_MESSAGE}>
-        Guardar cambios
-      </DemoGuardButton>
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <div className="flex justify-end gap-2.5">
+        <Link href="/app/ajustes" className={buttonClass("secondary")}>
+          Cancelar
+        </Link>
+        <DemoGuardButton
+          demo={demo}
+          variant="primary"
+          title={SAVE_TITLE}
+          message={SAVE_MESSAGE}
+          onAction={pending ? undefined : onAction}
+        >
+          {pending ? "Guardando…" : "Guardar cambios"}
+        </DemoGuardButton>
+      </div>
+      {success ? (
+        <p role="status" className="m-0 text-right text-sm text-success">
+          {success}
+        </p>
+      ) : null}
     </div>
   );
 }

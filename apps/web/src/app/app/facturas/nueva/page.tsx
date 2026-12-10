@@ -6,7 +6,7 @@ import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Nueva factura" };
 
-/** Server page: loads profile, clients and the next invoice number for the year. */
+/** Server page: loads profile, clients and a preview of the next invoice number. */
 export default async function NewInvoicePage() {
   const [profile, clients, invoices] = await Promise.all([
     getProfile(),
@@ -16,7 +16,7 @@ export default async function NewInvoicePage() {
   const today = getToday();
   const year = Number(today.slice(0, 4));
   const yearCount = invoices.filter((invoice) => invoice.date.startsWith(String(year))).length;
-  const nextNumber = formatInvoiceNumber(yearCount + 1, year);
+  const previewNumber = formatInvoiceNumber(yearCount + 1, year);
   const dueDate = addDays(today, 30);
   const demo = isDemo();
 
@@ -24,15 +24,18 @@ export default async function NewInvoicePage() {
     <>
       <PageHeader
         title="Nueva factura"
-        subtitle={<span className="font-mono">{nextNumber}</span>}
+        subtitle={
+          <span className="font-mono">
+            {previewNumber} <span className="font-sans text-muted">· se asigna al emitir</span>
+          </span>
+        }
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <InvoiceForm
           profile={profile}
           clients={clients}
-          initialNumber={nextNumber}
-          initialDate={today}
-          initialDueDate={dueDate}
+          previewNumber={previewNumber}
+          defaults={{ date: today, dueDate }}
           demo={demo}
         />
       </main>

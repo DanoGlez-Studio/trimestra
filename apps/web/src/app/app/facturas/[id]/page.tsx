@@ -51,6 +51,8 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
   const today = getToday();
   const taxRate = findRate(profile.region, invoice.taxRateId);
   const history = buildInvoiceHistory(invoice, today);
+  const canRegisterPayment =
+    invoice.displayStatus !== "draft" && invoice.displayStatus !== "void";
 
   return (
     <>
@@ -62,7 +64,15 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
             <InvoiceStatusChip status={invoice.displayStatus} />
           </span>
         }
-        actions={<InvoiceActions demo={demo} />}
+        actions={
+          <InvoiceActions
+            key={invoice.id}
+            demo={demo}
+            invoiceId={invoice.id}
+            displayStatus={invoice.displayStatus}
+            today={today}
+          />
+        }
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <Link href="/app/facturas" className="w-fit text-sm text-muted no-underline hover:text-ink">
@@ -75,8 +85,14 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
           </div>
 
           <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4">
-            <PaymentsPanel invoice={invoice} demo={demo} />
-            <PortalPanel invoiceId={invoice.id} invoiceNumber={invoice.number} />
+            <PaymentsPanel
+              key={invoice.id}
+              invoice={invoice}
+              demo={demo}
+              today={today}
+              canRegister={canRegisterPayment}
+            />
+            <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />
             <InvoiceHistory events={history} />
           </div>
         </div>

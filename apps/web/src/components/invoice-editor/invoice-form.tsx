@@ -6,16 +6,21 @@ import {
   computeInvoiceTotals,
   findRate,
   formatEUR,
+  type InvoiceLine,
 } from "@trimestra/core";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { DemoGuardButton } from "@/components/app/demo-guard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { createInvoice, updateDraftInvoice, issueInvoice } from "@/lib/actions/invoices";
 import type { Client, Profile } from "@/lib/data";
 import { InvoicePreview } from "./invoice-preview";
 import {
   countValidationErrors,
+  mapFieldErrors,
+  toInvoiceInput,
   toInvoiceLines,
   validateInvoiceForm,
   type DraftLine,
@@ -56,38 +61,76 @@ function emptyErrors(): InvoiceValidationErrors {
   return { lineErrors: {} };
 }
 
+function draftLinesFromInvoice(lines: readonly InvoiceLine[]): DraftLine[] {
+  if (lines.length === 0) return [createLine()];
+  return lines.map((line) =>
+    createLine({
+      description: line.description,
+      quantityInput: String(line.quantity).replace(".", ","),
+      unitPriceInput: formatEUR(line.unitPrice, { symbol: false }),
+    }),
+  );
+}
+
+export interface InvoiceFormDefaults {
+  clientId?: string;
+  date: string;
+  dueDate: string;
+  lines?: readonly InvoiceLine[];
+  taxRateId?: string;
+  irpfPercent?: number;
+  paymentMethod?: string;
+  notes?: string;
+}
+
 export interface InvoiceFormProps {
   profile: Profile;
   clients: Client[];
-  initialNumber: string;
-  initialDate: string;
-  initialDueDate: string;
+  /** Preview only; the real number is assigned when issuing. */
+  previewNumber: string;
+  defaults: InvoiceFormDefaults;
   demo: boolean;
+  /** When set, saves with updateDraftInvoice instead of createInvoice. */
+  invoiceId?: string;
 }
 
 /** Create/edit invoice form with live totals, inline validation and A4 preview. */
 export function InvoiceForm({
   profile,
   clients,
-  initialNumber,
-  initialDate,
-  initialDueDate,
+  previewNumber,
+  defaults,
   demo,
+  invoiceId,
 }: InvoiceFormProps) {
   const region = REGIONS[profile.region];
   const baseId = useId();
+  const router = useRouter();
 
-  const [clientId, setClientId] = useState("");
-  const [number, setNumber] = useState(initialNumber);
-  const [date, setDate] = useState(initialDate);
-  const [dueDate, setDueDate] = useState(initialDueDate);
-  const [lines, setLines] = useState<DraftLine[]>(() => [createLine()]);
-  const [taxRateId, setTaxRateId] = useState(region.defaultRateId);
-  const [irpfPercent, setIrpfPercent] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS[0]);
-  const [notes, setNotes] = useState("");
+  const paymentOptions = (() => {
+    const methods: string[] = [...PAYMENT_METHODS];
+    if (defaults.paymentMethod && !methods.includes(defaults.paymentMethod)) {
+      methods.unshift(defaults.paymentMethod);
+    }
+    return methods;
+  })();
+
+  const [clientId, setClientId] = useState(defaults.clientId ?? "");
+  const [date, setDate] = useState(defaults.date);
+  const [dueDate, setDueDate] = useState(defaults.dueDate);
+  const [lines, setLines] = useState<DraftLine[]>(() => draftLinesFromInvoice(defaults.lines ?? []));
+  const [taxRateId, setTaxRateId] = useState(defaults.taxRateId ?? region.defaultRateId);
+  const [irpfPercent, setIrpfPercent] = useState(defaults.irpfPercent ?? 0);
+  const [paymentMethod, setPaymentMethod] = useState(
+    defaults.paymentMethod && paymentOptions.includes(defaults.paymentMethod)
+      ? defaults.paymentMethod
+      : (defaults.paymentMethod ?? PAYMENT_METHODS[0]),
+  );
+  const [notes, setNotes] = useState(defaults.notes ?? "");
   const [errors, setErrors] = useState<InvoiceValidationErrors>(emptyErrors);
   const [showErrors, setShowErrors] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, setPending] = useState<"draft" | "issue" | null>(null);
 
   const selectedClient = clients.find((c) => c.id === clientId);
   const taxRate = region.rates.find((rate) => rate.id === taxRateId) ?? findRate(profile.region, region.defaultRateId);
@@ -102,9 +145,10 @@ export function InvoiceForm({
   const errorCount = showErrors ? countValidationErrors(errors) : 0;
 
   function runValidation(): boolean {
-    const next = validateInvoiceForm({ clientId, number, date, dueDate, lines });
+    const next = validateInvoiceForm({ clientId, date, dueDate, lines });
     setErrors(next);
     setShowErrors(true);
+    setFormError(null);
     return countValidationErrors(next) === 0;
   }
 
@@ -116,46 +160,114 @@ export function InvoiceForm({
     setLines((prev) => (prev.length <= 1 ? prev : prev.filter((line) => line.id !== id)));
   }
 
+  async function save(mode: "draft" | "issue") {
+    if (pending) return;
+    const input = toInvoiceInput({
+      clientId,
+      date,
+      dueDate,
+      lines,
+      taxRateId,
+      irpfPercent,
+      paymentMethod,
+      notes,
+    });
+    if (!input) {
+      runValidation();
+      return;
+    }
+
+    setPending(mode);
+    setFormError(null);
+
+    try {
+      if (invoiceId) {
+        const updated = await updateDraftInvoice(invoiceId, input);
+        if (!updated.ok) {
+          setFormError(updated.error);
+          if (updated.fieldErrors) {
+            setErrors(mapFieldErrors(updated.fieldErrors, lines));
+            setShowErrors(true);
+          }
+          return;
+        }
+        if (mode === "issue") {
+          const issued = await issueInvoice(invoiceId);
+          if (!issued.ok) {
+            setFormError(issued.error);
+            return;
+          }
+        }
+        router.push(`/app/facturas/${invoiceId}`);
+        router.refresh();
+        return;
+      }
+
+      const created = await createInvoice(input, { issue: mode === "issue" });
+      if (!created.ok) {
+        setFormError(created.error);
+        if (created.fieldErrors) {
+          setErrors(mapFieldErrors(created.fieldErrors, lines));
+          setShowErrors(true);
+        }
+        return;
+      }
+      router.push(`/app/facturas/${created.data.id}`);
+    } finally {
+      setPending(null);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/app/facturas" className="text-sm text-muted no-underline hover:text-ink">
           ← Facturas
         </Link>
-        <span className="hidden text-[13px] text-muted sm:inline">Guardado automático · demo</span>
+        <span className="hidden text-[13px] text-muted sm:inline">
+          Número provisional · se asigna al emitir
+        </span>
         <div className="ml-auto flex flex-wrap gap-2">
           <ValidatedDemoGuard
             demo={demo}
             variant="secondary"
             title={DEMO_TITLE}
             message={DEMO_MESSAGE}
-            onValidate={runValidation}
+            onValidate={() => !pending && runValidation()}
+            onAction={() => void save("draft")}
           >
-            Guardar borrador
+            {pending === "draft" ? "Guardando…" : "Guardar borrador"}
           </ValidatedDemoGuard>
           <ValidatedDemoGuard
             demo={demo}
             variant="primary"
             title={DEMO_TITLE}
             message={DEMO_MESSAGE}
-            onValidate={runValidation}
+            onValidate={() => !pending && runValidation()}
+            onAction={() => void save("issue")}
           >
-            Emitir factura
+            {pending === "issue" ? "Emitiendo…" : "Emitir factura"}
           </ValidatedDemoGuard>
         </div>
       </div>
 
-      {errorCount > 0 && (
+      {(errorCount > 0 || formError) && (
         <div
           role="alert"
-          className="flex gap-2.5 rounded border border-border border-l-[3px] border-l-danger bg-surface px-4 py-3.5 text-sm"
+          className="flex flex-col gap-1 rounded border border-border border-l-[3px] border-l-danger bg-surface px-4 py-3.5 text-sm"
         >
-          <strong className="text-danger">
-            Revisa {errorCount} {errorCount === 1 ? "campo" : "campos"}
-          </strong>
-          <span className="text-muted">
-            El formulario marca cada error en su campo y no borra lo ya escrito.
-          </span>
+          {formError ? (
+            <strong className="text-danger">{formError}</strong>
+          ) : (
+            <strong className="text-danger">
+              Revisa {errorCount} {errorCount === 1 ? "campo" : "campos"}
+            </strong>
+          )}
+          {errorCount > 0 && (
+            <span className="text-muted">
+              El formulario marca cada error en su campo y no borra lo ya escrito.
+            </span>
+          )}
         </div>
       )}
 
@@ -201,12 +313,14 @@ export function InvoiceForm({
             <label className={LABEL}>
               Serie y número
               <input
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-                aria-invalid={Boolean(visibleErrors.number)}
-                className={`${FIELD} font-mono ${visibleErrors.number ? FIELD_ERROR : ""}`}
+                value={previewNumber}
+                readOnly
+                aria-describedby={`${baseId}-number-hint`}
+                className={`${FIELD} font-mono text-muted`}
               />
-              {visibleErrors.number && <FieldError>{visibleErrors.number}</FieldError>}
+              <span id={`${baseId}-number-hint`} className="text-[12px] font-normal text-muted">
+                Se asigna al emitir
+              </span>
             </label>
 
             <label className={LABEL}>
@@ -294,7 +408,7 @@ export function InvoiceForm({
                       <button
                         type="button"
                         aria-label="Quitar línea"
-                        disabled={lines.length <= 1}
+                        disabled={lines.length <= 1 || Boolean(pending)}
                         onClick={() => removeLine(line.id)}
                         className="flex h-8 items-center justify-center text-lg text-muted disabled:cursor-not-allowed disabled:opacity-40"
                       >
@@ -310,6 +424,7 @@ export function InvoiceForm({
               type="button"
               variant="secondary"
               className="min-h-10 self-start border-dashed"
+              disabled={Boolean(pending)}
               onClick={() => setLines((prev) => [...prev, createLine()])}
             >
               + Añadir línea
@@ -324,7 +439,8 @@ export function InvoiceForm({
               <select
                 value={taxRateId}
                 onChange={(e) => setTaxRateId(e.target.value)}
-                className={FIELD}
+                aria-invalid={Boolean(visibleErrors.taxRateId)}
+                className={`${FIELD} ${visibleErrors.taxRateId ? FIELD_ERROR : ""}`}
               >
                 {region.rates.map((rate) => (
                   <option key={rate.id} value={rate.id}>
@@ -332,6 +448,7 @@ export function InvoiceForm({
                   </option>
                 ))}
               </select>
+              {visibleErrors.taxRateId && <FieldError>{visibleErrors.taxRateId}</FieldError>}
             </label>
 
             {taxRate.exemptionNote && (
@@ -345,7 +462,8 @@ export function InvoiceForm({
               <select
                 value={irpfPercent}
                 onChange={(e) => setIrpfPercent(Number(e.target.value))}
-                className={FIELD}
+                aria-invalid={Boolean(visibleErrors.irpfPercent)}
+                className={`${FIELD} ${visibleErrors.irpfPercent ? FIELD_ERROR : ""}`}
               >
                 {IRPF_RATES.map((rate) => (
                   <option key={rate} value={rate}>
@@ -353,9 +471,13 @@ export function InvoiceForm({
                   </option>
                 ))}
               </select>
-              <span className="text-[13px] font-normal text-muted">
-                Aplicable a clientes empresa o profesionales
-              </span>
+              {visibleErrors.irpfPercent ? (
+                <FieldError>{visibleErrors.irpfPercent}</FieldError>
+              ) : (
+                <span className="text-[13px] font-normal text-muted">
+                  Aplicable a clientes empresa o profesionales
+                </span>
+              )}
             </label>
           </Card>
 
@@ -365,14 +487,16 @@ export function InvoiceForm({
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className={FIELD}
+                aria-invalid={Boolean(visibleErrors.paymentMethod)}
+                className={`${FIELD} ${visibleErrors.paymentMethod ? FIELD_ERROR : ""}`}
               >
-                {PAYMENT_METHODS.map((method) => (
+                {paymentOptions.map((method) => (
                   <option key={method} value={method}>
                     {method}
                   </option>
                 ))}
               </select>
+              {visibleErrors.paymentMethod && <FieldError>{visibleErrors.paymentMethod}</FieldError>}
             </label>
 
             <label className={`${LABEL} sm:col-span-2`}>
@@ -381,8 +505,10 @@ export function InvoiceForm({
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className={`${FIELD} resize-y`}
+                aria-invalid={Boolean(visibleErrors.notes)}
+                className={`${FIELD} resize-y ${visibleErrors.notes ? FIELD_ERROR : ""}`}
               />
+              {visibleErrors.notes && <FieldError>{visibleErrors.notes}</FieldError>}
             </label>
           </Card>
         </form>
@@ -391,7 +517,7 @@ export function InvoiceForm({
           <InvoicePreview
             profile={profile}
             client={selectedClient}
-            number={number}
+            number={previewNumber}
             date={date}
             dueDate={dueDate}
             lines={invoiceLines}
@@ -424,6 +550,7 @@ function ValidatedDemoGuard({
   variant,
   children,
   onValidate,
+  onAction,
 }: {
   demo: boolean;
   title: string;
@@ -431,6 +558,7 @@ function ValidatedDemoGuard({
   variant: "primary" | "secondary";
   children: ReactNode;
   onValidate: () => boolean;
+  onAction?: () => void;
 }) {
   return (
     <span
@@ -442,7 +570,7 @@ function ValidatedDemoGuard({
         }
       }}
     >
-      <DemoGuardButton demo={demo} title={title} message={message} variant={variant}>
+      <DemoGuardButton demo={demo} title={title} message={message} variant={variant} onAction={onAction}>
         {children}
       </DemoGuardButton>
     </span>

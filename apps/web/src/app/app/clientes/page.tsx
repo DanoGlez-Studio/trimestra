@@ -1,7 +1,7 @@
 import { formatEUR } from "@trimestra/core";
 import { Suspense } from "react";
-import { DemoGuardButton } from "@/components/app/demo-guard";
 import { PageHeader } from "@/components/app/page-header";
+import { NewClientButton } from "@/components/clients/client-form-dialog";
 import { ClientFilters } from "@/components/clients/client-filters";
 import { ClientList } from "@/components/clients/client-list";
 import { ClientPanel } from "@/components/clients/client-panel";
@@ -73,15 +73,7 @@ async function ClientsContent({ searchParams }: ClientsPageProps) {
       <PageHeader
         title="Clientes"
         subtitle={subtitle}
-        actions={
-          <DemoGuardButton
-            demo={demo}
-            title="El cliente no se guardará"
-            message="En la demo no se guardan cambios. Crea tu cuenta para dar de alta clientes y trabajar con tus datos."
-          >
-            + Nuevo cliente
-          </DemoGuardButton>
-        }
+        actions={<NewClientButton demo={demo} />}
       />
       <main className="flex min-h-0 flex-1 flex-col px-0 py-0">
         <div className="flex min-h-[calc(100vh-8rem)] flex-wrap">
@@ -109,13 +101,7 @@ async function ClientsContent({ searchParams }: ClientsPageProps) {
                         Limpiar filtros
                       </ButtonLink>
                     ) : (
-                      <DemoGuardButton
-                        demo={demo}
-                        title="El cliente no se guardará"
-                        message="En la demo no se guardan cambios. Crea tu cuenta para dar de alta clientes y trabajar con tus datos."
-                      >
-                        + Nuevo cliente
-                      </DemoGuardButton>
+                      <NewClientButton demo={demo} />
                     )
                   }
                 />

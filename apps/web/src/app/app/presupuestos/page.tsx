@@ -13,7 +13,7 @@ import { QuoteSummaryTiles } from "@/components/quotes/quote-summary";
 import { QuoteTable } from "@/components/quotes/quote-table";
 import { ButtonLink } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/states";
-import { getClients, getProfile, getQuotes } from "@/lib/data";
+import { getClients, getProfile, getQuotes, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Presupuestos" };
@@ -48,6 +48,7 @@ async function QuotesContent({ searchParams }: QuotesPageProps) {
     searchParams,
   ]);
   const demo = isDemo();
+  const today = getToday();
 
   const views = toQuoteViews(quotes, clients, profile);
   const filters = parseQuoteFilters(resolvedParams);
@@ -76,6 +77,7 @@ async function QuotesContent({ searchParams }: QuotesPageProps) {
           totalCount={views.length}
           hasFilters={activeFilters}
           demo={demo}
+          today={today}
         />
       </main>
     </>
