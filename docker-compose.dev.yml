@@ -1,0 +1,16 @@
+# Local development database. Start it with: docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trimestra
+      POSTGRES_PASSWORD: trimestra
+      POSTGRES_DB: trimestra
+    ports:
+      - "5433:5432"
+    volumes:
+      - trimestra-dev-db:/var/lib/postgresql
+
+volumes:
+  trimestra-dev-db:

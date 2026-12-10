@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import {
   AUTH_INPUT_ERROR,
   AuthField,
@@ -21,7 +23,7 @@ function validateEmail(email: string): string | undefined {
   return undefined;
 }
 
-/** Login form UI only; password and magic-link actions use DemoGuardButton. */
+/** Login form: password or magic link. In the demo both buttons open the demo notice. */
 export function LoginForm({ demo }: { demo: boolean }) {
   const baseId = useId();
   const [email, setEmail] = useState("");
@@ -29,6 +31,37 @@ export function LoginForm({ demo }: { demo: boolean }) {
   const [errors, setErrors] = useState<LoginErrors>({});
   const [showErrors, setShowErrors] = useState(false);
   const [mode, setMode] = useState<"password" | "magic">("password");
+  const [status, setStatus] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  // Only same-site paths are allowed as the post-login destination.
+  const requested = searchParams.get("next");
+  const next = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/app";
+
+  async function signInWithPassword() {
+    setPending(true);
+    setStatus(null);
+    const { error } = await authClient.signIn.email({ email: email.trim(), password });
+    setPending(false);
+    if (error) {
+      setStatus({ kind: "error", text: "Email o contraseña incorrectos." });
+      return;
+    }
+    router.push(next);
+  }
+
+  async function sendMagicLink() {
+    setPending(true);
+    setStatus(null);
+    const { error } = await authClient.signIn.magicLink({ email: email.trim(), callbackURL: next });
+    setPending(false);
+    setStatus(
+      error
+        ? { kind: "error", text: "No hemos podido enviar el enlace. Inténtalo de nuevo." }
+        : { kind: "info", text: "Te hemos enviado un enlace para entrar. Caduca en 15 minutos." },
+    );
+  }
 
   const visible = showErrors ? errors : {};
 
@@ -92,7 +125,8 @@ export function LoginForm({ demo }: { demo: boolean }) {
         demo={demo}
         title="El acceso abrirá pronto"
         message="Las cuentas aún no están disponibles. Abre la demo para recorrer la aplicación con datos de ejemplo."
-        onValidate={() => validateFor("password")}
+        onValidate={() => !pending && validateFor("password")}
+        onAction={signInWithPassword}
       >
         Entrar
       </ValidatedDemoGuard>
@@ -102,10 +136,17 @@ export function LoginForm({ demo }: { demo: boolean }) {
         title="Este enlace no se enviará"
         message="En la demo no se envían emails. Crea tu cuenta en la versión alojada para recibir un enlace mágico de acceso."
         variant="secondary"
-        onValidate={() => validateFor("magic")}
+        onValidate={() => !pending && validateFor("magic")}
+        onAction={sendMagicLink}
       >
         Enviarme un enlace mágico
       </ValidatedDemoGuard>
+
+      {status ? (
+        <p role={status.kind === "error" ? "alert" : "status"} className={`m-0 text-sm ${status.kind === "error" ? "text-danger" : "text-success"}`}>
+          {status.text}
+        </p>
+      ) : null}
 
       <p className="m-0 text-center text-sm text-muted">
         ¿No tienes cuenta?{" "}

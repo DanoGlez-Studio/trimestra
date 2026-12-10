@@ -21,6 +21,21 @@ Source-available dashboard for freelancers and the self-employed in Spain: invoi
 | **Hosted** | [trimestra.danoglez.dev](https://trimestra.danoglez.dev): we run and maintain it. |
 | **Self-hosted** | Free: install it on your own server with Docker. |
 
+## Development
+
+Requirements: Node.js 22+, pnpm 10 and Docker.
+
+```bash
+pnpm install
+docker compose -f docker-compose.dev.yml up -d   # PostgreSQL on port 5433
+cp apps/web/.env.example apps/web/.env.local      # then set BETTER_AUTH_SECRET
+pnpm --filter @trimestra/web db:migrate
+pnpm --filter @trimestra/web db:seed               # demo workspace with sample data
+pnpm dev
+```
+
+`TRIMESTRA_MODE` in `.env.local` chooses the edition: `demo` (sample data, no login), `selfhosted` or `hosted` (accounts required). Without an email provider, magic links are printed in the server log.
+
 ## License
 
 Trimestra is **source-available** under the [Functional Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2)](LICENSE.md).

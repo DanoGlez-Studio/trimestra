@@ -16,6 +16,7 @@ export function ValidatedDemoGuard({
   className = "",
   children,
   onValidate,
+  onAction,
 }: {
   demo: boolean;
   title: string;
@@ -24,6 +25,8 @@ export function ValidatedDemoGuard({
   className?: string;
   children: ReactNode;
   onValidate: () => boolean;
+  /** Runs outside the demo once the fields are valid. */
+  onAction?: () => void;
 }) {
   return (
     <span
@@ -35,7 +38,14 @@ export function ValidatedDemoGuard({
         }
       }}
     >
-      <DemoGuardButton demo={demo} title={title} message={message} variant={variant} className="w-full">
+      <DemoGuardButton
+        demo={demo}
+        title={title}
+        message={message}
+        variant={variant}
+        className="w-full"
+        onAction={onAction}
+      >
         {children}
       </DemoGuardButton>
     </span>

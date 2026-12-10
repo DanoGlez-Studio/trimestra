@@ -2,7 +2,10 @@
 
 import { REGIONS, type TaxRegion } from "@trimestra/core";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
+import { authClient } from "@/lib/auth-client";
+import { setWorkspaceRegion } from "@/lib/actions/workspace";
 import {
   AUTH_INPUT_ERROR,
   AuthField,
@@ -52,7 +55,7 @@ function validateRegister(values: {
   return errors;
 }
 
-/** Sign-up form UI only; submission is blocked by DemoGuardButton. */
+/** Sign-up form. In the demo the button opens the demo notice; otherwise it creates the account. */
 export function RegisterForm({ demo, planLabel }: { demo: boolean; planLabel: string | null }) {
   const baseId = useId();
   const [name, setName] = useState("");
@@ -62,6 +65,27 @@ export function RegisterForm({ demo, planLabel }: { demo: boolean; planLabel: st
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [showErrors, setShowErrors] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
+
+  async function createAccount() {
+    if (!region) return;
+    setPending(true);
+    setSubmitError(null);
+    const { error } = await authClient.signUp.email({ name: name.trim(), email: email.trim(), password });
+    if (error) {
+      setPending(false);
+      setSubmitError(
+        error.code === "USER_ALREADY_EXISTS" || error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
+          ? "Ya existe una cuenta con ese email. Entra con tu contraseña o con un enlace mágico."
+          : "No hemos podido crear la cuenta. Inténtalo de nuevo.",
+      );
+      return;
+    }
+    await setWorkspaceRegion(region);
+    router.push("/bienvenida");
+  }
 
   const visible = showErrors ? errors : {};
   const hint = useMemo(() => passwordHint(password), [password]);
@@ -192,10 +216,17 @@ export function RegisterForm({ demo, planLabel }: { demo: boolean; planLabel: st
         demo={demo}
         title="El registro abrirá pronto"
         message="Las cuentas aún no están disponibles. La demo muestra todo lo que podrás hacer cuando abras la tuya."
-        onValidate={runValidation}
+        onValidate={() => !pending && runValidation()}
+        onAction={createAccount}
       >
-        Crear cuenta
+        {pending ? "Creando cuenta…" : "Crear cuenta"}
       </ValidatedDemoGuard>
+
+      {submitError ? (
+        <p role="alert" className="m-0 text-sm text-danger">
+          {submitError}
+        </p>
+      ) : null}
 
       <p className="m-0 text-center text-sm text-muted">
         ¿Ya tienes cuenta?{" "}

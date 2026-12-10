@@ -1,11 +1,24 @@
 import { Suspense } from "react";
 import { DemoBanner } from "@/components/app/demo-banner";
 import { Sidebar } from "@/components/app/sidebar";
+import { ListSkeleton } from "@/components/ui/states";
 import { getExpenses, getInvoices, getProfile } from "@/lib/data";
 import { REGIONS } from "@trimestra/core";
 import { isDemo } from "@/lib/mode";
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
+/**
+ * The app reads the session and the database on every request, so the whole
+ * area streams inside one Suspense boundary; only this skeleton is static.
+ */
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<AppSkeleton />}>
+      <AppShell>{children}</AppShell>
+    </Suspense>
+  );
+}
+
+async function AppShell({ children }: { children: React.ReactNode }) {
   const [profile, invoices, expenses] = await Promise.all([getProfile(), getInvoices(), getExpenses()]);
   const overdue = invoices.filter((i) => i.displayStatus === "overdue").length;
   const missing = expenses.filter((e) => e.missingReceipt).length;
@@ -13,8 +26,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen">
-      {/* usePathname() is request data on dynamic routes, so the sidebar streams in. */}
-      <Suspense fallback={<div className="w-60 shrink-0 bg-chrome max-lg:hidden" aria-hidden="true" />}>
       <Sidebar
         demo={demo}
         user={{
@@ -27,11 +38,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           "/app/gastos": missing ? { count: missing, tone: "warning" } : undefined,
         }}
       />
-      </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
         {demo && <DemoBanner />}
         {children}
       </div>
+    </div>
+  );
+}
+
+function AppSkeleton() {
+  return (
+    <div className="flex min-h-screen">
+      <div className="w-60 shrink-0 bg-chrome max-lg:hidden" aria-hidden="true" />
+      <main className="flex-1 p-7">
+        <ListSkeleton rows={6} label="Cargando" />
+      </main>
     </div>
   );
 }
