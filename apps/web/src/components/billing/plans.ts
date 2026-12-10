@@ -1,0 +1,82 @@
+import type { Cents } from "@trimestra/core";
+
+export type PlanId = "autonomo" | "pro" | "gestoria";
+export type BillingCycle = "month" | "year";
+
+export interface PlanDefinition {
+  id: PlanId;
+  name: string;
+  /** Monthly price in cents, before taxes. */
+  monthlyCents: Cents;
+  /** Yearly price in cents, before taxes. `null` when the plan is monthly-only. */
+  yearlyCents: Cents | null;
+  features: string[];
+  /** Soft seat limit shown in the subscription panel. */
+  seats: number;
+}
+
+export const TRIAL_DAYS = 14;
+
+/** Hosted plans (prices without taxes). */
+export const PLANS: Record<PlanId, PlanDefinition> = {
+  autonomo: {
+    id: "autonomo",
+    name: "Autónomo",
+    monthlyCents: 600,
+    yearlyCents: 6000,
+    seats: 1,
+    features: ["1 usuario", "Facturas y presupuestos", "Modelos trimestrales"],
+  },
+  pro: {
+    id: "pro",
+    name: "Pro",
+    monthlyCents: 1200,
+    yearlyCents: 12000,
+    seats: 3,
+    features: ["3 usuarios", "Facturas ilimitadas", "Cobros con tarjeta en el portal"],
+  },
+  gestoria: {
+    id: "gestoria",
+    name: "Gestoría",
+    monthlyCents: 2900,
+    yearlyCents: null,
+    seats: 10,
+    features: ["Hasta 10 usuarios", "Acceso para tu gestoría", "Prioridad de soporte"],
+  },
+};
+
+export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
+
+export function isPlanId(value: string | undefined | null): value is PlanId {
+  return value === "autonomo" || value === "pro" || value === "gestoria";
+}
+
+export function isBillingCycle(value: string | undefined | null): value is BillingCycle {
+  return value === "month" || value === "year";
+}
+
+/** Resolves plan + cycle from URL params, with sensible defaults. */
+export function resolveCheckoutSelection(
+  planParam: string | undefined,
+  cycleParam: string | undefined,
+): { plan: PlanDefinition; cycle: BillingCycle } {
+  const plan = PLANS[isPlanId(planParam) ? planParam : "pro"];
+  let cycle: BillingCycle = isBillingCycle(cycleParam) ? cycleParam : "year";
+  if (cycle === "year" && plan.yearlyCents === null) {
+    cycle = "month";
+  }
+  return { plan, cycle };
+}
+
+export function planPriceCents(plan: PlanDefinition, cycle: BillingCycle): Cents {
+  if (cycle === "year" && plan.yearlyCents !== null) return plan.yearlyCents;
+  return plan.monthlyCents;
+}
+
+export function cycleLabel(cycle: BillingCycle): string {
+  return cycle === "year" ? "anual" : "mensual";
+}
+
+export function pricePeriodLabel(cycle: BillingCycle): string {
+  return cycle === "year" ? "al año" : "al mes";
+}
