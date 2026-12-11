@@ -348,10 +348,10 @@ export function InvoiceForm({
             </label>
           </Card>
 
-          <Card className="flex flex-col gap-2.5 p-[18px]">
+          <Card className="@container flex flex-col gap-2.5 p-[18px]">
             <h2 className="text-[15px] font-semibold text-ink">Conceptos</h2>
 
-            <div className="hidden grid-cols-[minmax(0,1fr)_70px_110px_110px_32px] gap-2 text-[12px] tracking-wide text-muted uppercase sm:grid">
+            <div className="hidden grid-cols-[minmax(0,1fr)_70px_110px_110px_32px] gap-2 text-[12px] tracking-wide text-muted uppercase @xl:grid">
               <span>Descripción</span>
               <span className="text-right">Cant.</span>
               <span className="text-right">Precio</span>
@@ -367,8 +367,8 @@ export function InvoiceForm({
                 const lineTotal = totals.lineTotals[index] ?? 0;
                 return (
                   <li key={line.id} className="flex flex-col gap-1">
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_70px_110px_110px_32px] sm:items-start">
-                      <div className="flex min-w-0 flex-col gap-1">
+                    <div className="grid grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_32px] items-start gap-2 @xl:grid-cols-[minmax(0,1fr)_70px_110px_110px_32px]">
+                      <div className="col-span-full flex min-w-0 flex-col gap-1 @xl:col-span-1">
                         <input
                           aria-label="Descripción"
                           placeholder="Descripción"
@@ -410,7 +410,7 @@ export function InvoiceForm({
                         aria-label="Quitar línea"
                         disabled={lines.length <= 1 || Boolean(pending)}
                         onClick={() => removeLine(line.id)}
-                        className="flex h-8 items-center justify-center text-lg text-muted disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-[42px] items-center justify-center text-lg text-muted disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         ×
                       </button>

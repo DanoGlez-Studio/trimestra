@@ -100,7 +100,7 @@ export function SubscriptionsPanel({
               <li
                 key={sub.supplier}
                 className="rise grid grid-cols-2 items-center gap-x-3.5 gap-y-3 border-t border-border px-[18px] py-3.5 text-sm @min-[660px]:grid-cols-[minmax(140px,1.4fr)_80px_100px_minmax(110px,1fr)_minmax(110px,1fr)] @min-[900px]:grid-cols-[minmax(140px,1.2fr)_90px_100px_minmax(120px,0.9fr)_minmax(120px,0.9fr)_minmax(200px,1.6fr)]"
-                style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
               >
                 <span className="col-span-2 flex min-w-0 flex-col gap-0.5 @min-[660px]:col-span-1">
                   <span className="flex flex-wrap items-center gap-2">

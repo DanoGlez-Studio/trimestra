@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { ContractSidebar } from "@/components/contracts/contract-sidebar";
 import { ContractWorkspace } from "@/components/contracts/contract-workspace";
 import { DEMO_CONTRACTS } from "@/components/contracts/demo-contracts";
-import { ListSkeleton } from "@/components/ui/states";
+import { ListSkeleton, NotAvailableYet } from "@/components/ui/states";
 import { getClients, getProfile } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
@@ -45,6 +45,17 @@ async function ContratosContent({ searchParams }: ContratosPageProps) {
     searchParams,
   ]);
   const demo = isDemo();
+
+  if (!demo) {
+    return (
+      <>
+        <PageHeader title="Contratos" />
+        <main className="px-7 py-6 max-sm:px-4">
+          <NotAvailableYet hint="Aquí podrás preparar contratos a partir de plantillas con los datos de tus clientes." />
+        </main>
+      </>
+    );
+  }
 
   const contracts = DEMO_CONTRACTS;
   const requestedId = readId(resolvedParams);

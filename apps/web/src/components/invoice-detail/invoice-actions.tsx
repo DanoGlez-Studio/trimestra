@@ -45,8 +45,8 @@ export function InvoiceActions({
   }
 
   return (
-    <div className="flex flex-col lg:items-end gap-2">
-      <div className="flex flex-wrap items-center lg:justify-end gap-2">
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Link
           href={`/app/facturas/${invoiceId}/pdf?download=1`}
           className={buttonClass("secondary")}

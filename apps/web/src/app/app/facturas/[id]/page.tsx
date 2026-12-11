@@ -64,6 +64,7 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
             <InvoiceStatusChip status={invoice.displayStatus} />
           </span>
         }
+        wideActions
         actions={
           <InvoiceActions
             key={invoice.id}
@@ -92,7 +93,7 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
               today={today}
               canRegister={canRegisterPayment}
             />
-            <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />
+            {demo && <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />}
             <InvoiceHistory events={history} />
           </div>
         </div>

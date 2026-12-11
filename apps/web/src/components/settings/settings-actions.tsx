@@ -29,7 +29,12 @@ export function SettingsActions({
           variant="primary"
           title={SAVE_TITLE}
           message={SAVE_MESSAGE}
-          onAction={pending ? undefined : onAction}
+          onAction={
+            onAction &&
+            (() => {
+              if (!pending) onAction();
+            })
+          }
         >
           {pending ? "Guardando…" : "Guardar cambios"}
         </DemoGuardButton>

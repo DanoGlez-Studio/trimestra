@@ -16,6 +16,7 @@ export function PageHeader({
   shortTitle,
   subtitle,
   actions,
+  wideActions = false,
   createAction,
   searchQuery,
 }: {
@@ -24,6 +25,8 @@ export function PageHeader({
   shortTitle?: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  /** Many actions: they take a row of their own instead of pushing the search down. */
+  wideActions?: boolean;
   /** Main "new…" button. Hidden on phones, where the navigation bar has "Crear". */
   createAction?: ReactNode;
   /** Current search, on the results page. */
@@ -47,8 +50,8 @@ export function PageHeader({
             <span className="truncate text-[13px] text-muted lg:whitespace-normal lg:text-sm">{subtitle}</span>
           )}
         </div>
-        <div className="flex items-center gap-1 lg:order-3 lg:gap-4">
-          <SearchField query={searchQuery} className="w-[220px] max-md:hidden lg:w-[300px]" />
+        <div className="flex items-center gap-1 lg:order-3 lg:gap-2.5">
+          <SearchField query={searchQuery} className="w-[220px] max-md:hidden 2xl:w-[300px]" />
           <MobileSearch key={searchQuery} query={searchQuery} />
           <NewsLink latestId={LATEST_NEWS_ID} />
           <ThemeToggle />
@@ -56,7 +59,7 @@ export function PageHeader({
       </div>
       {(actions || createAction) && (
         <div
-          className={`flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 md:px-6 lg:order-2 lg:border-0 lg:p-0 ${
+          className={`flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 md:px-6 ${wideActions ? "lg:order-4 lg:basis-full" : "lg:order-2"} lg:border-0 lg:p-0 ${
             actions ? "" : "max-md:hidden"
           }`}
         >

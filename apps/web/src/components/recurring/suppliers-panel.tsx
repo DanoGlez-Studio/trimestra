@@ -12,12 +12,11 @@ export function SuppliersPanel({ suppliers }: { suppliers: readonly SupplierSumm
           <EmptyState title="Sin proveedores" hint="Los proveedores aparecen al registrar gastos." />
         </div>
       ) : (
-        <div className="overflow-x-auto pb-2">
+        <div className="relative overflow-x-auto pb-2">
           <table className="w-full min-w-[280px] border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
                 <th className="px-[18px] pb-2 font-semibold">Nombre</th>
-                <th className="px-2 pb-2 font-semibold">Categoría</th>
                 <th className="px-2 pb-2 text-right font-semibold">Gastos</th>
                 <th className="px-[18px] pb-2 text-right font-semibold">Total año</th>
               </tr>
@@ -27,10 +26,12 @@ export function SuppliersPanel({ suppliers }: { suppliers: readonly SupplierSumm
                 <tr
                   key={supplier.name}
                   className="rise border-t border-border"
-                  style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                  style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
                 >
-                  <td className="px-[18px] py-2 font-medium text-ink">{supplier.name}</td>
-                  <td className="px-2 py-2 text-muted">{supplier.category}</td>
+                  <td className="px-[18px] py-2">
+                    <span className="block font-medium text-ink">{supplier.name}</span>
+                    <span className="block text-xs text-muted">{supplier.category}</span>
+                  </td>
                   <td className="whitespace-nowrap px-2 py-2 text-right text-muted">
                     {supplier.expenseCount}
                   </td>

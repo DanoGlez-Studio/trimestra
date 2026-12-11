@@ -90,12 +90,12 @@ export function Sidebar({
       </ul>
 
       <div className="mt-auto flex items-center gap-2.5 border-t border-chrome-border px-2 py-3">
-        <span className="flex size-[34px] items-center justify-center bg-brand-blue text-[13px] font-semibold text-white">
+        <span className="flex size-[34px] shrink-0 items-center justify-center bg-action text-[13px] font-semibold text-white">
           {user.initials}
         </span>
-        <span className="flex flex-col gap-0.5 text-[13px]">
-          <span className="font-medium text-white">{user.name}</span>
-          <span className="text-chrome-muted">{user.subtitle}</span>
+        <span className="flex min-w-0 flex-col gap-0.5 text-[13px]">
+          <span className="truncate font-medium text-white">{user.name}</span>
+          <span className="truncate text-chrome-muted" title={user.subtitle}>{user.subtitle}</span>
         </span>
         {!demo && (
           <button
@@ -103,7 +103,7 @@ export function Sidebar({
             onClick={signOut}
             aria-label="Cerrar sesión"
             title="Cerrar sesión"
-            className="ml-auto flex size-9 items-center justify-center text-chrome-muted hover:text-white"
+            className="ml-auto flex size-9 shrink-0 items-center justify-center text-chrome-muted hover:text-white"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />

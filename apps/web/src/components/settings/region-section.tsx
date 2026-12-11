@@ -98,8 +98,8 @@ export function RegionSection({ profile, demo }: { profile: Profile; demo: boole
             </label>
           );
         })}
-        <div className="flex flex-col gap-1 rounded border border-border p-3.5 opacity-60">
-          <strong className="text-ink">Ceuta y Melilla</strong>
+        <div className="flex flex-col gap-1 rounded border border-dashed border-border-strong p-3.5">
+          <strong className="text-muted">Ceuta y Melilla</strong>
           <span className="text-[13px] text-muted">IPSI · próximamente</span>
         </div>
       </div>

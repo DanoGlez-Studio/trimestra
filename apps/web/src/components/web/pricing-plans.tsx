@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { DEMO_URL } from "@/lib/mode";
@@ -11,16 +12,14 @@ type Plan = {
   kind: string;
   name: string;
   priceMonthly: string;
-  priceAnnual: string | null;
+  priceAnnual: string;
   perMonthly: string;
-  perAnnual: string | null;
+  perAnnual: string;
   desc: string;
   items: string[];
   cta: string;
   href: string;
   hot?: boolean;
-  /** Announced but not on sale: shown without a price or a way to buy it. */
-  soon?: boolean;
 };
 
 const PLANS: Plan[] = [
@@ -75,34 +74,6 @@ const PLANS: Plan[] = [
     href: "/registro?plan=autonomo",
     hot: true,
   },
-  {
-    id: "pro",
-    kind: "ALOJADO",
-    name: "Pro",
-    priceMonthly: "12 €",
-    priceAnnual: "120 €",
-    perMonthly: "al mes",
-    perAnnual: "al año",
-    desc: "Estamos preparando un plan con más funciones. Todavía no se puede contratar.",
-    items: ["Portal de clientes"],
-    cta: "Ver en qué trabajamos",
-    href: "/novedades",
-    soon: true,
-  },
-  {
-    id: "gestoria",
-    kind: "ALOJADO",
-    name: "Gestoría",
-    priceMonthly: "29 €",
-    priceAnnual: null,
-    perMonthly: "al mes",
-    perAnnual: null,
-    desc: "Para gestionar varios autónomos desde una sola cuenta. Todavía no se puede contratar.",
-    items: ["Varios autónomos en una cuenta"],
-    cta: "Ver en qué trabajamos",
-    href: "/novedades",
-    soon: true,
-  },
 ];
 
 export function PricingPlans() {
@@ -142,64 +113,55 @@ export function PricingPlans() {
         El precio que ves es el que pagas. El plan alojado incluye 14 días de prueba.
       </p>
 
-      <div className="grid w-full grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid w-full grid-cols-1 gap-[18px] md:grid-cols-3">
         {PLANS.map((plan) => {
-          const annualLocked = period === "annual" && plan.priceAnnual === null;
-          const price =
-            period === "annual" && plan.priceAnnual != null ? plan.priceAnnual : plan.priceMonthly;
-          const per =
-            period === "annual" && plan.perAnnual != null ? plan.perAnnual : plan.perMonthly;
-
+          const annual = period === "annual";
           return (
             <article
               key={plan.id}
-              className={`flex flex-col gap-3.5 p-[26px] ${
-                plan.hot
-                  ? "border border-chrome bg-chrome text-chrome-ink"
-                  : "border border-border bg-surface text-ink"
+              className={`flex flex-col gap-3.5 border p-[26px] ${
+                plan.hot ? "border-chrome bg-chrome text-chrome-ink" : "border-border bg-surface text-ink"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex min-h-[22px] items-center justify-between gap-2">
                 <span className="font-mono text-xs tracking-wider opacity-80">{plan.kind}</span>
                 {plan.hot ? (
-                  <span className="bg-brand px-1.5 py-0.5 text-[11px] font-bold text-chrome">
-                    RECOMENDADO
-                  </span>
+                  <span className="bg-brand px-1.5 py-0.5 text-[11px] font-bold text-chrome">RECOMENDADO</span>
                 ) : null}
               </div>
               <h2 className="m-0 font-display text-[26px] font-bold">{plan.name}</h2>
-              {plan.soon ? (
-                <strong className="font-display text-2xl font-bold">Próximamente</strong>
-              ) : (
-                <div className="flex items-baseline gap-1.5">
-                  <strong className="font-display text-4xl font-bold">{price}</strong>
-                  <span className="text-sm opacity-80">{annualLocked ? "solo mensual" : per}</span>
-                </div>
-              )}
-              <span className="text-sm leading-relaxed opacity-85">{plan.desc}</span>
+              <div className="flex items-baseline gap-1.5">
+                <strong className="whitespace-nowrap font-display text-4xl font-bold">
+                  {annual ? plan.priceAnnual : plan.priceMonthly}
+                </strong>
+                <span className="text-sm opacity-80">{annual ? plan.perAnnual : plan.perMonthly}</span>
+              </div>
+              <p className="m-0 text-sm leading-relaxed opacity-85">{plan.desc}</p>
               <ul className="m-0 flex-1 list-disc space-y-1 pl-[18px] text-sm leading-relaxed">
                 {plan.items.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
               <ButtonLink
-                href={
-                  plan.href.startsWith("/registro")
-                    ? `${plan.href}&cycle=${period === "annual" && plan.priceAnnual ? "year" : "month"}`
-                    : plan.href
-                }
-                variant={plan.hot ? "primary" : "secondary"}
-                className={
-                  plan.hot
-                    ? "border border-brand bg-brand text-center text-[15px] font-semibold text-chrome hover:text-chrome"
-                    : "text-center text-[15px] font-semibold"
-                }
+                href={plan.href.startsWith("/registro") ? `${plan.href}&cycle=${annual ? "year" : "month"}` : plan.href}
+                variant={plan.hot ? "brand" : "secondary"}
+                className="text-[15px] font-semibold"
               >
                 {plan.cta}
               </ButtonLink>
             </article>
           );
         })}
+      </div>
+
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 border border-dashed border-border-strong bg-surface px-[26px] py-5 text-ink">
+        <div className="flex flex-col gap-1">
+          <h2 className="m-0 font-display text-xl font-bold">Próximamente</h2>
+          <p className="m-0 text-sm leading-relaxed text-muted">Estamos preparando más planes.</p>
+        </div>
+        <Link href="/novedades" className="py-1.5 text-sm font-semibold text-link">
+          Ver en qué trabajamos →
+        </Link>
       </div>
     </div>
   );

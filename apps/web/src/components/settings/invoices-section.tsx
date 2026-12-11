@@ -49,67 +49,72 @@ export function InvoicesSection({ demo }: { demo: boolean }) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <h2 className="m-0 text-xl font-semibold text-ink">Logo y plantilla de factura</h2>
-        <div className="flex flex-wrap items-center gap-5">
-          <label className="flex h-[72px] w-[180px] cursor-pointer flex-col items-center justify-center bg-surface-muted text-[13px] text-muted">
-            <span>Tu logo</span>
-            <span className="text-xs">PNG o SVG</span>
-            <input type="file" name="logo" accept="image/png,image/svg+xml,image/jpeg" className="sr-only" />
-          </label>
-          <fieldset className="flex flex-col gap-1.5 border-0 p-0">
-            <legend className="text-[13px] font-medium text-ink">Color de acento</legend>
-            <div className="flex gap-2" role="radiogroup" aria-label="Color de acento">
-              {ACCENTS.map((accent, index) => (
-                <label
-                  key={accent.id}
-                  title={accent.label}
-                  className="cursor-pointer rounded outline-offset-2 has-[:checked]:outline has-[:checked]:outline-2 has-[:checked]:outline-ink"
-                >
-                  <input
-                    type="radio"
-                    name="accent"
-                    value={accent.id}
-                    defaultChecked={index === 0}
-                    className="sr-only"
-                  />
-                  <span className={`block size-9 ${accent.className}`} aria-hidden="true" />
-                  <span className="sr-only">{accent.label}</span>
-                </label>
-              ))}
+      {/* Not saved anywhere yet, and the bank account is made up: only the demo shows it. */}
+      {demo && (
+        <>
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 text-xl font-semibold text-ink">Logo y plantilla de factura</h2>
+            <div className="flex flex-wrap items-center gap-5">
+              <label className="flex h-[72px] w-[180px] cursor-pointer flex-col items-center justify-center bg-surface-muted text-[13px] text-muted">
+                <span>Tu logo</span>
+                <span className="text-xs">PNG o SVG</span>
+                <input type="file" name="logo" accept="image/png,image/svg+xml,image/jpeg" className="sr-only" />
+              </label>
+              <fieldset className="flex flex-col gap-1.5 border-0 p-0">
+                <legend className="text-[13px] font-medium text-ink">Color de acento</legend>
+                <div className="flex gap-2" role="radiogroup" aria-label="Color de acento">
+                  {ACCENTS.map((accent, index) => (
+                    <label
+                      key={accent.id}
+                      title={accent.label}
+                      className="cursor-pointer rounded outline-offset-2 has-[:checked]:outline has-[:checked]:outline-2 has-[:checked]:outline-ink"
+                    >
+                      <input
+                        type="radio"
+                        name="accent"
+                        value={accent.id}
+                        defaultChecked={index === 0}
+                        className="sr-only"
+                      />
+                      <span className={`block size-9 ${accent.className}`} aria-hidden="true" />
+                      <span className="sr-only">{accent.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
-          </fieldset>
-        </div>
-        <Field label="Pie de factura">
-          <TextInput
-            name="footer"
-            defaultValue="Gracias por tu confianza. Inscrito en el RETA."
-          />
-        </Field>
-      </div>
+            <Field label="Pie de factura">
+              <TextInput
+                name="footer"
+                defaultValue="Gracias por tu confianza. Inscrito en el RETA."
+              />
+            </Field>
+          </div>
 
-      <div className="flex flex-col gap-3">
-        <h2 className="m-0 text-xl font-semibold text-ink">Formas de pago</h2>
-        <div className="flex flex-col gap-2.5">
-          <PaymentRow
-            title="Transferencia"
-            detail="ES00 0000 0000 0000 0000 0000"
-            status={<Chip tone="ok">Activa</Chip>}
-          />
-          <PaymentRow
-            title="Tarjeta en el portal del cliente"
-            detail="Conecta tu cuenta de la pasarela de pagos"
-            status={<span className="text-[13px] font-semibold text-link">Conectar</span>}
-          />
-          <PaymentRow
-            title="Bizum y efectivo"
-            detail="Solo se registran a mano"
-            status={<Chip tone="ok">Activa</Chip>}
-          />
-        </div>
-      </div>
+          <div className="flex flex-col gap-3">
+            <h2 className="m-0 text-xl font-semibold text-ink">Formas de pago</h2>
+            <div className="flex flex-col gap-2.5">
+              <PaymentRow
+                title="Transferencia"
+                detail="ES00 0000 0000 0000 0000 0000"
+                status={<Chip tone="ok">Activa</Chip>}
+              />
+              <PaymentRow
+                title="Tarjeta en el portal del cliente"
+                detail="Conecta tu cuenta de la pasarela de pagos"
+                status={<span className="text-[13px] font-semibold text-link">Conectar</span>}
+              />
+              <PaymentRow
+                title="Bizum y efectivo"
+                detail="Solo se registran a mano"
+                status={<Chip tone="ok">Activa</Chip>}
+              />
+            </div>
+          </div>
 
-      <SettingsActions demo={demo} />
+          <SettingsActions demo={demo} />
+        </>
+      )}
     </div>
   );
 }

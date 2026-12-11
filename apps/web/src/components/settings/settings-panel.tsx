@@ -1,3 +1,4 @@
+import { NotAvailableYet } from "@/components/ui/states";
 import type { Profile } from "@/lib/data";
 import { FiscalSection } from "./fiscal-section";
 import { ImportSection } from "./import-section";
@@ -26,9 +27,17 @@ export function SettingsPanel({
     case "facturas":
       return <InvoicesSection demo={demo} />;
     case "usuarios":
-      return <UsersSection profile={profile} demo={demo} />;
+      return demo ? (
+        <UsersSection profile={profile} demo={demo} />
+      ) : (
+        <NotAvailableYet hint="Aquí podrás dar acceso a tu gestoría o a otras personas." />
+      );
     case "importar":
-      return <ImportSection demo={demo} />;
+      return demo ? (
+        <ImportSection demo={demo} />
+      ) : (
+        <NotAvailableYet hint="Aquí podrás traer tus facturas y gastos desde una hoja de cálculo." />
+      );
     case "telemetria":
       return <TelemetrySection />;
     case "plan":

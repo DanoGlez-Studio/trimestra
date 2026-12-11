@@ -54,7 +54,7 @@ export function LegalText({ text }: { text: string }) {
           }
           case "table":
             return (
-              <div key={index} className="overflow-x-auto border border-border bg-surface">
+              <div key={index} className="relative overflow-x-auto border border-border bg-surface">
                 <table className="w-full min-w-[480px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="bg-surface-muted">

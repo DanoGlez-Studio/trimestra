@@ -44,7 +44,7 @@ export function SearchField({
           defaultValue={query}
           autoFocus={autoFocus}
           enterKeyHint="search"
-          placeholder="Buscar facturas, clientes, gastos…"
+          placeholder="Buscar en todo…"
           className="min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none max-md:text-base"
         />
       </label>

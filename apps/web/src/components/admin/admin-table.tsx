@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** Plain data table that scrolls sideways on narrow screens. */
 export function AdminTable({ label, columns, children }: { label: string; columns: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto border-t border-border" role="region" aria-label={label} tabIndex={0}>
+    <div className="relative overflow-x-auto border-t border-border" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full min-w-[760px] border-collapse text-left text-sm">
         <thead className="bg-surface-muted text-[13px] text-muted">
           <tr>

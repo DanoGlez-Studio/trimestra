@@ -83,7 +83,7 @@ export function SubscriptionPlanCard({
           <BillingPortalButton
             demo={demo}
             variant="secondary"
-            className="bg-white text-chrome border-0 font-semibold"
+            className="border-0 bg-white font-semibold text-chrome"
             title="El plan no se cambiará"
             message="En la demo no se gestionan planes ni cobros. Crea tu cuenta en la versión alojada para cambiar de plan."
           >
@@ -92,8 +92,7 @@ export function SubscriptionPlanCard({
         ) : null}
         <BillingPortalButton
           demo={demo}
-          variant="ghost"
-          className="border border-chrome-border !text-chrome-ink"
+          variant="chrome"
           title="El ciclo de facturación no se cambiará"
           message="En la demo no se modifican ciclos de facturación. Crea tu cuenta en la versión alojada para pasar de mensual a anual o al revés."
         >
@@ -101,8 +100,7 @@ export function SubscriptionPlanCard({
         </BillingPortalButton>
         <BillingPortalButton
           demo={demo}
-          variant="ghost"
-          className="border border-chrome-border !text-chrome-ink"
+          variant="chrome"
           title="La suscripción no se cancelará"
           message="En la demo no se cancelan suscripciones. Crea tu cuenta en la versión alojada para gestionar la baja."
         >

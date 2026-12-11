@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { LandingEditions } from "@/components/web/landing-editions";
 import { LandingFeatures } from "@/components/web/landing-features";
+import { LandingPreview } from "@/components/web/landing-preview";
 import { DEMO_URL } from "@/lib/mode";
 
 export const metadata: Metadata = {
@@ -29,53 +30,23 @@ export default function LandingPage() {
           <div className="flex flex-wrap justify-center gap-3">
             <ButtonLink
               href={DEMO_URL}
-              className="bg-brand px-[22px] py-[15px] text-base font-semibold text-chrome hover:text-chrome"
+              variant="brand"
+              className="px-[22px] py-[15px] text-base"
             >
               Probar la demo · sin registro
             </ButtonLink>
             <ButtonLink
               href="/precios"
-              variant="secondary"
-              className="border-chrome-border bg-transparent px-[22px] py-[15px] text-base font-semibold text-chrome-ink hover:text-chrome-ink"
+              variant="chrome"
+              className="px-[22px] py-[15px] text-base"
             >
               Ver precios
             </ButtonLink>
           </div>
-          <code className="border border-chrome-border bg-chrome-raised px-3.5 py-2.5 font-mono text-[13px] text-chrome-soft">
+          <code className="max-w-full overflow-x-auto whitespace-nowrap border border-chrome-border bg-chrome-raised px-3.5 py-2.5 font-mono text-[13px] text-chrome-soft">
             docker run -p 3000:3000 ghcr.io/danoglez-studio/trimestra:latest
           </code>
-          <div className="relative mt-6 h-[280px] w-full max-w-[1060px] overflow-hidden border border-b-0 border-chrome-border shadow-[0_-20px_80px_rgba(22,119,240,0.25)] sm:h-[420px] lg:h-[520px]">
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-full bg-chrome-raised"
-              aria-hidden="true"
-            >
-              <div className="flex h-10 items-center gap-2 border-b border-chrome-border px-4">
-                <span className="size-2.5 rounded-full bg-chrome-border" />
-                <span className="size-2.5 rounded-full bg-chrome-border" />
-                <span className="size-2.5 rounded-full bg-chrome-border" />
-                <span className="ml-3 font-mono text-xs text-chrome-muted">trimestra · demo</span>
-              </div>
-              <div className="grid h-[calc(100%-2.5rem)] grid-cols-[140px_1fr] sm:grid-cols-[180px_1fr]">
-                <div className="border-r border-chrome-border bg-chrome p-4">
-                  <div className="mb-4 h-3 w-20 rounded bg-chrome-border" />
-                  <div className="space-y-2">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="h-2.5 rounded bg-chrome-border/80" style={{ width: `${70 - i * 6}%` }} />
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-4 bg-bg p-5">
-                  <div className="h-4 w-40 rounded bg-border" />
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="h-20 rounded border border-border bg-surface" />
-                    ))}
-                  </div>
-                  <div className="h-32 rounded border border-border bg-surface sm:h-48" />
-                </div>
-              </div>
-            </div>
-          </div>
+          <LandingPreview />
         </div>
       </section>
 
@@ -90,7 +61,7 @@ export default function LandingPage() {
             </h3>
             <ul className="m-0 list-disc space-y-1 pl-[18px] text-[15px] leading-relaxed text-muted">
               <li>Exportar cada factura a PDF a mano</li>
-              <li>Tickets sueltos en carpetas &quot;Desgrabar&quot;</li>
+              <li>Tickets sueltos en carpetas &quot;Desgravar&quot;</li>
               <li>Calcular el trimestre con fórmulas</li>
               <li>Buscar recibos entre carpetas por cliente</li>
             </ul>

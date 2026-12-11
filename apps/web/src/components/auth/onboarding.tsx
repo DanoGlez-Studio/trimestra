@@ -10,12 +10,10 @@ import {
   AuthInput,
   FieldError,
 } from "@/components/auth/fields";
+import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { saveOnboarding } from "@/lib/actions/records";
 import type { Profile } from "@/lib/data";
-
-const NEXT_CTA =
-  "inline-flex min-h-11 items-center justify-center rounded bg-chrome px-5 py-[11px] text-sm font-semibold text-chrome-ink";
 
 const STEPS = ["Datos fiscales", "Región", "Numeración"] as const;
 const REGION_ORDER: TaxRegion[] = ["canarias", "peninsula"];
@@ -277,9 +275,9 @@ export function OnboardingWizard({
           ) : (
             <span />
           )}
-          <button type="button" onClick={goNext} disabled={pending} className={NEXT_CTA}>
+          <Button onClick={goNext} disabled={pending}>
             {nextLabel}
-          </button>
+          </Button>
         </div>
       </section>
     </div>
