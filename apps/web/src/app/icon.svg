@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="-42 -42 84 84">
+  <polygon points="0,-40 34.6,-20 0,0 -34.6,-20" fill="#2DD4C4" />
+  <polygon points="-34.6,-20 0,0 0,40 -34.6,20" fill="#13A89E" />
+  <polygon points="0,0 34.6,-20 34.6,20 0,40" fill="#1677F0" />
+</svg>
