@@ -5,7 +5,7 @@ import { OnboardingWizard } from "@/components/auth/onboarding";
 import { resolveCheckoutSelection } from "@/components/billing/plans";
 import { ListSkeleton } from "@/components/ui/states";
 import { auth } from "@/lib/auth";
-import { isBillingEnabled } from "@/lib/billing/stripe";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getProfile, getToday } from "@/lib/data";
 import { requireAcceptedTerms } from "@/lib/legal/acceptance";
 import { isDemo } from "@/lib/mode";
@@ -34,10 +34,10 @@ async function BienvenidaContent({ searchParams }: BienvenidaPageProps) {
     const session = await auth.api.getSession({ headers: await headers() });
     if (session) await requireAcceptedTerms(session.user.id, `/bienvenida?plan=${plan.id}&cycle=${cycle}`);
   }
-  const profile = await getProfile();
+  const [profile, billing] = await Promise.all([getProfile(), getBillingAccess()]);
   return (
     <OnboardingWizard
-      checkoutHref={isBillingEnabled() ? `/checkout?plan=${plan.id}&cycle=${cycle}` : null}
+      checkoutHref={billing.enabled && !billing.complimentary ? `/checkout?plan=${plan.id}&cycle=${cycle}` : null}
       profile={profile}
       demo={isDemo()}
       yearSuffix={getToday().slice(2, 4)}

@@ -4,6 +4,7 @@ import type { CheckoutCode } from "@/lib/billing/checkout-code";
 import { chargesLabel, discountedCents, discountLabel } from "@/lib/billing/discounts";
 import {
   AVAILABLE_PLANS,
+  checkoutHref,
   cycleLabel,
   planPriceCents,
   type BillingCycle,
@@ -33,8 +34,7 @@ export function CheckoutSummary({
   const price = planPriceCents(plan, cycle);
   const promo = code?.promo ?? null;
   const firstPrice = promo ? discountedCents(price, promo.discount) : price;
-  const href = (planId: string, planCycle: BillingCycle) =>
-    `/checkout?${new URLSearchParams({ plan: planId, cycle: planCycle, ...(promo ? { codigo: promo.code } : {}) })}`;
+  const otherPlans = AVAILABLE_PLANS.filter(({ id }) => id !== plan.id);
   const periodNoun = cycle === "year" ? "Suscripción anual" : "Suscripción mensual";
 
   return (
@@ -45,21 +45,15 @@ export function CheckoutSummary({
           {plan.name} · {cycleLabel(cycle)}
         </strong>
       </div>
-      <nav aria-label="Cambiar de plan" className="flex flex-wrap gap-x-3 gap-y-1.5 text-[13px]">
-        {AVAILABLE_PLANS.filter(({ id }) => id !== plan.id).map(({ id, name }) => (
-          <Link key={id} href={href(id, cycle)} className="text-brand">
-            Cambiar a {name}
-          </Link>
-        ))}
-        {plan.yearlyCents !== null ? (
-          <Link
-            href={href(plan.id, cycle === "year" ? "month" : "year")}
-            className="text-brand"
-          >
-            Pagar {cycle === "year" ? "cada mes" : "cada año"}
-          </Link>
-        ) : null}
-      </nav>
+      {otherPlans.length > 0 ? (
+        <nav aria-label="Cambiar de plan" className="flex flex-wrap gap-x-3 gap-y-1.5 text-[13px]">
+          {otherPlans.map(({ id, name }) => (
+            <Link key={id} href={checkoutHref(id, cycle, promo?.code)} className="text-brand">
+              Cambiar a {name}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <ul className="m-0 list-disc space-y-0.5 pl-[18px] text-sm leading-relaxed text-chrome-soft">
         {plan.features.map((feature) => (
           <li key={feature}>{feature}</li>

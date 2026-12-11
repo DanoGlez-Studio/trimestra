@@ -40,10 +40,11 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
   const [profile, resolvedParams] = await Promise.all([getProfile(), searchParams]);
   const today = getToday();
   const demo = isDemo();
-  const { enabled, subscription } = await getBillingAccess();
+  const { enabled, complimentary, subscription } = await getBillingAccess();
   if (!demo && !enabled) redirect("/app");
   // Existing subscriptions change plan in the portal, not here.
   if (!isEnded(subscription?.status)) redirect("/app/suscripcion");
+  if (complimentary) redirect("/app");
 
   const planRaw = firstParam(resolvedParams.plan);
   const cycleRaw = firstParam(resolvedParams.cycle);
@@ -58,7 +59,7 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
       <CheckoutBillingForm
         profile={profile}
         demo={demo}
-        planId={plan.id}
+        plan={plan}
         cycle={cycle}
         promoCode={code?.promo?.code ?? null}
         error={firstParam(resolvedParams.error) !== undefined}

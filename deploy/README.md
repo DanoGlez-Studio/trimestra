@@ -42,7 +42,7 @@ Environment variables set in each stack (values never go in the repo):
 | `BETTER_AUTH_SECRET` | yes, secret | `openssl rand -base64 32`, different per stack |
 | `BETTER_AUTH_URL` | yes | exact public URL, e.g. `https://trimestra-demo.danoglez.dev` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` (secret), `SMTP_FROM` | no | without `SMTP_HOST` emails are only written to the log and new accounts do not have to confirm their address |
-| `ADMIN_EMAILS` | hosted only | accounts that can open `/app/admin`, separated by commas; empty: nobody |
+| `ADMIN_EMAILS` | hosted only | accounts that can open `/app/admin`, separated by commas; empty: nobody. Their own workspace is free: no subscription needed. The address must be confirmed |
 | `TELEMETRY_DISABLED` | no | self-hosted only; `true` stops the anonymous daily ping |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | hosted only, secret | see [Subscriptions](#subscriptions-hosted-stack) |
 | `STRIPE_AUTOMATIC_TAX` | no | default `true` (Stripe Tax); `false` charges prices without taxes |
