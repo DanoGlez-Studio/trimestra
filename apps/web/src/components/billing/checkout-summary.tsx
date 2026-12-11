@@ -1,10 +1,9 @@
 import { formatDate, formatEUR } from "@trimestra/core";
 import Link from "next/link";
 import {
+  AVAILABLE_PLANS,
   cycleLabel,
-  PLAN_IDS,
   planPriceCents,
-  PLANS,
   type BillingCycle,
   type PlanDefinition,
 } from "./plans";
@@ -35,9 +34,9 @@ export function CheckoutSummary({
         </strong>
       </div>
       <nav aria-label="Cambiar de plan" className="flex flex-wrap gap-x-3 gap-y-1.5 text-[13px]">
-        {PLAN_IDS.filter((id) => id !== plan.id).map((id) => (
+        {AVAILABLE_PLANS.filter(({ id }) => id !== plan.id).map(({ id, name }) => (
           <Link key={id} href={`/checkout?plan=${id}&cycle=${cycle}`} className="text-brand">
-            Cambiar a {PLANS[id].name}
+            Cambiar a {name}
           </Link>
         ))}
         {plan.yearlyCents !== null ? (

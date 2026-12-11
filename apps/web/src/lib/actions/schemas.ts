@@ -69,6 +69,19 @@ export const profileInput = z.object({
   region: z.enum(["canarias", "peninsula"]),
 });
 
+export const onboardingInput = z.object({
+  name: text(200).min(1, "El nombre es obligatorio."),
+  nif: text(20).length(9, "El NIF debe tener 9 caracteres."),
+  address: text(255).min(1, "La dirección fiscal es obligatoria."),
+  region: z.enum(["canarias", "peninsula"]),
+  /** Empty: the series starts at 0001. */
+  firstInvoiceNumber: z
+    .string()
+    .trim()
+    .regex(/^(\d{4,6}-\d{2})?$/, "Escribe el número así: 0012-26."),
+});
+
+export type OnboardingInput = z.infer<typeof onboardingInput>;
 export type ClientInput = z.infer<typeof clientInput>;
 export type InvoiceInput = z.infer<typeof invoiceInput>;
 export type QuoteInput = z.infer<typeof quoteInput>;

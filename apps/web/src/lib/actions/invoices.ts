@@ -58,9 +58,14 @@ async function assignNumber(tx: Tx, workspaceId: string, date: string): Promise<
     .from(schema.invoices)
     .where(and(eq(schema.invoices.workspaceId, workspaceId), like(schema.invoices.number, `%${suffix}`)))
     .for("update");
+  const [workspace] = await tx
+    .select({ first: schema.workspaces.firstInvoiceNumber })
+    .from(schema.workspaces)
+    .where(eq(schema.workspaces.id, workspaceId));
   return nextInvoiceNumber(
     rows.map((r) => r.number),
     year,
+    workspace.first,
   );
 }
 

@@ -114,6 +114,11 @@ export const workspaces = mysqlTable("workspaces", {
   email: varchar("email", { length: 255 }).notNull().default(""),
   phone: varchar("phone", { length: 255 }).notNull().default(""),
   region: mysqlEnum("region", ["canarias", "peninsula"]).notNull().default("peninsula"),
+  /**
+   * First number to use here (`0012-26`), for people who already issued
+   * invoices elsewhere that year. NULL: the series starts at 0001.
+   */
+  firstInvoiceNumber: varchar("first_invoice_number", { length: 32 }),
   /** The shared, read-only workspace used by the demo edition. */
   isDemo: boolean("is_demo").notNull().default(false),
   ...timestamps,

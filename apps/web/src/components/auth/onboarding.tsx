@@ -1,7 +1,7 @@
 "use client";
 
 import { REGIONS, type TaxRegion } from "@trimestra/core";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import {
   AUTH_INPUT,
@@ -10,13 +10,14 @@ import {
   AuthInput,
   FieldError,
 } from "@/components/auth/fields";
-import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
+import { saveOnboarding } from "@/lib/actions/records";
+import type { Profile } from "@/lib/data";
 
 const NEXT_CTA =
   "inline-flex min-h-11 items-center justify-center rounded bg-chrome px-5 py-[11px] text-sm font-semibold text-chrome-ink";
 
-const STEPS = ["Datos fiscales", "Región", "Logo", "Primera factura"] as const;
+const STEPS = ["Datos fiscales", "Región", "Numeración"] as const;
 const REGION_ORDER: TaxRegion[] = ["canarias", "peninsula"];
 
 interface FiscalErrors {
@@ -41,20 +42,58 @@ function validateFiscal(values: {
   return errors;
 }
 
-/** Multi-step onboarding wizard; ends in the checkout, or in /app when there is nothing to pay. */
-export function OnboardingWizard({ checkoutHref }: { checkoutHref: string | null }) {
+/**
+ * Onboarding wizard. Nothing is saved until the last step, which stores
+ * everything at once and goes on to the checkout (or the app, when there is
+ * nothing to pay). The demo only moves on.
+ */
+export function OnboardingWizard({
+  checkoutHref,
+  profile,
+  demo,
+  yearSuffix,
+}: {
+  checkoutHref: string | null;
+  profile: Pick<Profile, "name" | "nif" | "address" | "region">;
+  demo: boolean;
+  /** Two-digit year for the invoice number example, e.g. "26". */
+  yearSuffix: string;
+}) {
   const baseId = useId();
+  const router = useRouter();
   const [step, setStep] = useState(0);
-  const [fullName, setFullName] = useState("");
-  const [nif, setNif] = useState("");
-  const [address, setAddress] = useState("");
-  const [region, setRegion] = useState<TaxRegion>("canarias");
-  const [irpfStarter, setIrpfStarter] = useState(false);
-  const [nextNumber, setNextNumber] = useState("0001-27");
+  const [fullName, setFullName] = useState(profile.name);
+  const [nif, setNif] = useState(profile.nif);
+  const [address, setAddress] = useState(profile.address);
+  const [region, setRegion] = useState<TaxRegion>(profile.region);
+  const [nextNumber, setNextNumber] = useState("");
   const [errors, setErrors] = useState<FiscalErrors>({});
   const [showErrors, setShowErrors] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const visible = showErrors ? errors : {};
+  const isLast = step === STEPS.length - 1;
+
+  async function finish() {
+    if (pending) return;
+    setSaveError(null);
+    if (!demo) {
+      setPending(true);
+      const result = await saveOnboarding({
+        name: fullName,
+        nif,
+        address,
+        region,
+        firstInvoiceNumber: nextNumber,
+      });
+      if (!result.ok) {
+        setPending(false);
+        setSaveError(Object.values(result.fieldErrors ?? {})[0] ?? result.error);
+        return;
+      }
+    }
+    router.push(checkoutHref ?? "/app");
+  }
 
   function goNext() {
     if (step === 0) {
@@ -63,16 +102,27 @@ export function OnboardingWizard({ checkoutHref }: { checkoutHref: string | null
       setShowErrors(true);
       if (Object.keys(next).length > 0) return;
     }
-    setStep((current) => Math.min(STEPS.length - 1, current + 1));
+    if (isLast) {
+      void finish();
+      return;
+    }
+    setStep((current) => current + 1);
   }
 
   function goBack() {
+    setSaveError(null);
     setStep((current) => Math.max(0, current - 1));
   }
 
-  const isLast = step === STEPS.length - 1;
-  const nextLabel =
-    step === 2 ? "Saltar o continuar" : isLast ? (checkoutHref ? "Empezar la prueba gratis" : "Ir a mi panel") : "Continuar";
+  const visible = showErrors ? errors : {};
+
+  const nextLabel = !isLast
+    ? "Continuar"
+    : pending
+      ? "Guardando…"
+      : checkoutHref
+        ? "Guardar y elegir plan"
+        : "Guardar e ir a mi panel";
 
   return (
     <div className="flex min-h-full flex-col items-center gap-7 bg-bg px-6 py-10 text-ink">
@@ -184,62 +234,34 @@ export function OnboardingWizard({ checkoutHref }: { checkoutHref: string | null
                 );
               })}
             </div>
-            <label className="flex items-center gap-2.5 text-sm text-ink">
-              <input
-                type="checkbox"
-                checked={irpfStarter}
-                onChange={(event) => setIrpfStarter(event.target.checked)}
-                className="size-[18px] rounded border-border-strong"
-              />
-              Aplico la retención de IRPF del 7 % (primeros años de actividad)
-            </label>
           </div>
         ) : null}
 
         {step === 2 ? (
           <div className="flex flex-col gap-4">
-            <h1 className="m-0 font-display text-[30px]">Tu logo</h1>
+            <h1 className="m-0 font-display text-[30px]">Numeración de tus facturas</h1>
             <p className="m-0 text-[15px] text-muted">
-              Saldrá en tus facturas y en el portal de tus clientes. Puedes saltarte este paso.
+              Si ya has emitido facturas este año, escribe el número que toca ahora y seguiremos desde ahí.
+              Si empiezas de cero, déjalo vacío.
             </p>
-            <div
-              className="flex h-[180px] w-full items-center justify-center rounded border-2 border-dashed border-border-strong bg-surface-muted text-sm text-muted"
-              role="group"
-              aria-label="Zona para subir el logo"
-            >
-              Arrastra aquí tu logo (PNG o SVG)
-            </div>
-          </div>
-        ) : null}
-
-        {step === 3 ? (
-          <div className="flex flex-col gap-4">
-            <h1 className="m-0 font-display text-[30px]">Tu primera factura</h1>
-            <p className="m-0 text-[15px] text-muted">
-              Empieza por la siguiente que te toque emitir, o importa las que ya tienes.
-            </p>
-            <AuthField label="Número de la siguiente factura" htmlFor={`${baseId}-number`}>
+            <AuthField label="Número de la siguiente factura (opcional)" htmlFor={`${baseId}-number`}>
               <input
                 id={`${baseId}-number`}
                 value={nextNumber}
                 onChange={(event) => setNextNumber(event.target.value)}
+                placeholder={`0012-${yearSuffix}`}
+                aria-describedby={`${baseId}-number-hint`}
                 className={`${AUTH_INPUT} font-mono`}
               />
+              <span id={`${baseId}-number-hint`} className="font-normal text-muted">
+                Cuatro cifras, un guion y el año: 0012-{yearSuffix}.
+              </span>
             </AuthField>
-            {checkoutHref ? null : (
-              <div className="flex flex-wrap gap-2.5">
-                <ButtonLink href="/app/facturas/nueva" className="min-w-[200px] flex-1">
-                  Crear mi primera factura
-                </ButtonLink>
-                <ButtonLink
-                  href="/app/ajustes"
-                  variant="secondary"
-                  className="min-w-[200px] flex-1"
-                >
-                  Importar desde hojas de cálculo
-                </ButtonLink>
-              </div>
-            )}
+            {saveError ? (
+              <p role="alert" className="m-0 text-sm text-danger">
+                {saveError}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -255,15 +277,9 @@ export function OnboardingWizard({ checkoutHref }: { checkoutHref: string | null
           ) : (
             <span />
           )}
-          {isLast ? (
-            <Link href={checkoutHref ?? "/app"} className={NEXT_CTA}>
-              {nextLabel}
-            </Link>
-          ) : (
-            <button type="button" onClick={goNext} className={NEXT_CTA}>
-              {nextLabel}
-            </button>
-          )}
+          <button type="button" onClick={goNext} disabled={pending} className={NEXT_CTA}>
+            {nextLabel}
+          </button>
         </div>
       </section>
     </div>

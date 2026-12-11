@@ -8,10 +8,12 @@ import { nextInvoiceNumber } from "./invoice-number";
 import {
   clientInput,
   expenseInput,
+  onboardingInput,
   profileInput,
   quoteInput,
   type ClientInput,
   type ExpenseInput,
+  type OnboardingInput,
   type ProfileInput,
   type QuoteInput,
 } from "./schemas";
@@ -187,6 +189,21 @@ export async function convertQuoteToInvoice(id: string, today: string): Promise<
 }
 
 /* --------------------------- Fiscal profile -------------------------- */
+
+/** Fiscal data collected right after signing up, before choosing a plan. */
+export async function saveOnboarding(input: OnboardingInput): Promise<ActionResult> {
+  const parsed = onboardingInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  return runAction(async () => {
+    const { workspaceId } = await requireOwner();
+    await db
+      .update(schema.workspaces)
+      .set({ ...parsed.data, firstInvoiceNumber: parsed.data.firstInvoiceNumber || null })
+      .where(eq(schema.workspaces.id, workspaceId));
+    refreshApp();
+    return undefined;
+  });
+}
 
 export async function updateProfile(input: ProfileInput): Promise<ActionResult> {
   const parsed = profileInput.safeParse(input);

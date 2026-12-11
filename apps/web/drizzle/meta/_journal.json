@@ -29,6 +29,13 @@
       "when": 1796986633550,
       "tag": "0003_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796990929880,
+      "tag": "0004_first_invoice_number",
+      "breakpoints": true
     }
   ]
 }

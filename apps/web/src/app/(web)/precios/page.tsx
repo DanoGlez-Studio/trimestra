@@ -6,7 +6,7 @@ import { PricingPlans } from "@/components/web/pricing-plans";
 export const metadata: Metadata = {
   title: "Precios",
   description:
-    "Demo gratis, self-hosted gratis y planes alojados Autónomo, Pro y Gestoría. 14 días de prueba.",
+    "Demo gratis, self-hosted gratis y plan alojado para autónomos desde 6 €/mes. 14 días de prueba.",
 };
 
 export default function PreciosPage() {
@@ -24,8 +24,7 @@ export default function PreciosPage() {
       <PricingPlans />
 
       <p className="m-0 max-w-[640px] text-center text-sm text-muted">
-        Puedes pasar de self-hosted a alojado (y al revés) exportando tus datos. El código es
-        source-available bajo FSL: úsalo en tu negocio, no lo revendás.
+        El código es source-available bajo FSL: úsalo en tu negocio, no lo revendas.
       </p>
 
       <PricingComparison />

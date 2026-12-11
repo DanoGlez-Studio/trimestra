@@ -1,0 +1,1 @@
+ALTER TABLE `workspaces` ADD `first_invoice_number` varchar(32);

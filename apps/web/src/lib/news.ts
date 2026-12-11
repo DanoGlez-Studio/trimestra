@@ -34,13 +34,23 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-bienvenida-guarda-datos",
+    date: "2026-12-11",
+    title: "Tus datos fiscales, desde el primer día",
+    summary: "Al crear tu cuenta ya se guardan tu NIF, tu dirección y tu numeración.",
+    changes: [
+      { kind: "fixed", text: "Los datos fiscales que escribes al registrarte se guardan y salen en tus facturas." },
+      { kind: "new", text: "Si ya has facturado este año, sigue desde el número que te toca." },
+    ],
+  },
+  {
     id: "2026-12-11-suscripciones",
     date: "2026-12-11",
     title: "Suscripciones en la versión alojada",
     summary: "Si usas Trimestra en nuestra web, ya puedes elegir tu plan y gestionarlo tú.",
     changes: [
       { kind: "new", text: "Elige un plan y pruébalo 14 días gratis." },
-      { kind: "new", text: "Cambia de plan o de tarjeta, descarga tus facturas y cancela cuando quieras." },
+      { kind: "new", text: "Cambia de tarjeta, descarga tus facturas y cancela cuando quieras." },
       { kind: "new", text: "Sin un plan activo puedes seguir consultando y descargando tus datos." },
     ],
   },

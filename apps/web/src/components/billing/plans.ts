@@ -11,6 +11,12 @@ export interface PlanDefinition {
   /** Yearly price in cents, before taxes. `null` when the plan is monthly-only. */
   yearlyCents: Cents | null;
   features: string[];
+  /**
+   * Whether it can be bought. Pro and Gestoría wait until they offer something
+   * Autónomo does not: turn one on only when its features work, then run
+   * `stripe:setup` so the customer portal offers it too.
+   */
+  available: boolean;
   /** Soft seat limit shown in the subscription panel. */
   seats: number;
 }
@@ -25,7 +31,8 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     monthlyCents: 600,
     yearlyCents: 6000,
     seats: 1,
-    features: ["1 usuario", "Facturas y presupuestos", "Modelos trimestrales"],
+    available: true,
+    features: ["Facturas y presupuestos en PDF", "Clientes y gastos", "Estimación de impuestos trimestrales"],
   },
   pro: {
     id: "pro",
@@ -33,6 +40,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     monthlyCents: 1200,
     yearlyCents: 12000,
     seats: 3,
+    available: false,
     features: ["3 usuarios", "Facturas ilimitadas", "Cobros con tarjeta en el portal"],
   },
   gestoria: {
@@ -41,11 +49,15 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     monthlyCents: 2900,
     yearlyCents: null,
     seats: 10,
+    available: false,
     features: ["Hasta 10 usuarios", "Acceso para tu gestoría", "Prioridad de soporte"],
   },
 };
 
 export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
+
+/** Plans on sale right now. */
+export const AVAILABLE_PLANS = Object.values(PLANS).filter((plan) => plan.available);
 
 export function isPlanId(value: string | undefined | null): value is PlanId {
   return value === "autonomo" || value === "pro" || value === "gestoria";
@@ -55,12 +67,13 @@ export function isBillingCycle(value: string | undefined | null): value is Billi
   return value === "month" || value === "year";
 }
 
-/** Resolves plan + cycle from URL params, with sensible defaults. */
+/** Resolves plan + cycle from URL params. Plans not on sale fall back to the first one that is. */
 export function resolveCheckoutSelection(
   planParam: string | undefined,
   cycleParam: string | undefined,
 ): { plan: PlanDefinition; cycle: BillingCycle } {
-  const plan = PLANS[isPlanId(planParam) ? planParam : "pro"];
+  const requested = isPlanId(planParam) ? PLANS[planParam] : null;
+  const plan = requested?.available ? requested : AVAILABLE_PLANS[0];
   let cycle: BillingCycle = isBillingCycle(cycleParam) ? cycleParam : "year";
   if (cycle === "year" && plan.yearlyCents === null) {
     cycle = "month";

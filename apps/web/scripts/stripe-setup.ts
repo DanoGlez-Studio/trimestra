@@ -59,7 +59,8 @@ async function main() {
       prices.push(price.id);
       console.log(`${lookupKey}: ${amount / 100} EUR ${same ? "(unchanged)" : "(created)"}`);
     }
-    portalProducts.push({ product: id, prices });
+    // Subscribers can only switch to plans on sale.
+    if (plan.available) portalProducts.push({ product: id, prices });
   }
 
   const features: Stripe.BillingPortal.ConfigurationCreateParams.Features = {
