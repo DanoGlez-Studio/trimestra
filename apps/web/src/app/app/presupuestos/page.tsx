@@ -65,7 +65,7 @@ async function QuotesContent({ searchParams }: QuotesPageProps) {
       <PageHeader
         title="Presupuestos"
         subtitle={subtitle}
-        actions={<ButtonLink href="/app/presupuestos/nuevo">+ Nuevo presupuesto</ButtonLink>}
+        createAction={<ButtonLink href="/app/presupuestos/nuevo">Nuevo presupuesto</ButtonLink>}
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <Suspense fallback={<div className="h-[92px]" aria-hidden="true" />}>

@@ -79,6 +79,7 @@ async function DocumentsContent({ searchParams }: DocumentsPageProps) {
         actions={
           <DemoGuardButton
             demo={demo}
+            variant="primary"
             title="Los archivos no se subirán"
             message="En la demo no se guardan documentos. Crea tu cuenta para subir PDFs y tickets a tu archivo."
           >
@@ -110,7 +111,7 @@ async function DocumentsContent({ searchParams }: DocumentsPageProps) {
 
           <div className="flex min-w-0 flex-[1_1_600px] flex-col gap-3.5">
             <DocumentFolders folders={folders} filters={filters} />
-            <DocumentUploadZone demo={demo} />
+            {demo && <DocumentUploadZone demo={demo} />}
             <DocumentBrowser
               documents={filtered}
               totalCount={archive.length}

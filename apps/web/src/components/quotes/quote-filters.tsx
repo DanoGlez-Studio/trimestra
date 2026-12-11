@@ -153,7 +153,7 @@ export function QuoteFilters({
               : "border-border-strong bg-surface text-ink hover:border-ink/40"
           }`}
         >
-          Todos <span className="opacity-75">{statusCounts.all}</span>
+          Todos <span className="opacity-90">{statusCounts.all}</span>
         </button>
 
         {QUOTE_STATUS_ORDER.map((status) => {
@@ -170,7 +170,7 @@ export function QuoteFilters({
                   : "border-border-strong bg-surface text-ink hover:border-ink/40"
               }`}
             >
-              {QUOTE_STATUS_LABEL[status]} <span className="opacity-75">{statusCounts[status]}</span>
+              {QUOTE_STATUS_LABEL[status]} <span className="opacity-90">{statusCounts[status]}</span>
             </button>
           );
         })}

@@ -5,11 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Client } from "@/lib/data";
 import {
-  DOCUMENT_KIND_FOLDER_LABEL,
-  DOCUMENT_KIND_ORDER,
-  type DocumentKind,
-} from "./archive";
-import {
   type DocumentFiltersState,
   parseDocumentFilters,
   toSearchParams,
@@ -17,6 +12,7 @@ import {
 
 const QUARTERS: readonly Quarter[] = [1, 2, 3, 4];
 
+/** Period and client filters. The type is chosen with the folder cards next to it. */
 export function DocumentTree({
   years,
   clients,
@@ -68,10 +64,6 @@ export function DocumentTree({
     commitFilters({ clientId: filters.clientId === clientId ? null : clientId });
   }
 
-  function selectType(type: DocumentKind | null) {
-    commitFilters({ type: filters.type === type ? null : type });
-  }
-
   return (
     <aside
       aria-label="Árbol de documentos"
@@ -97,10 +89,10 @@ export function DocumentTree({
                 type="button"
                 aria-pressed={yearSelected}
                 onClick={() => selectYear(yearSelected ? null : year)}
-                className={`min-h-9 flex-1 cursor-pointer rounded px-2 py-2 text-left transition-colors ${
+                className={`min-h-9 flex-1 cursor-pointer rounded border-l-2 px-2 py-2 text-left transition-colors ${
                   yearSelected
-                    ? "border-l-2 border-action bg-[var(--chip-info-bg)] font-semibold text-ink"
-                    : "text-ink hover:bg-surface-muted"
+                    ? "border-action bg-highlight font-semibold text-ink"
+                    : "border-transparent text-ink hover:bg-surface-muted"
                 }`}
               >
                 {year}
@@ -115,10 +107,10 @@ export function DocumentTree({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => selectQuarter(year, quarter)}
-                    className={`min-h-8 cursor-pointer rounded py-1.5 pl-8 pr-2 text-left transition-colors ${
+                    className={`min-h-8 cursor-pointer rounded border-l-2 py-1.5 pl-8 pr-2 text-left transition-colors ${
                       selected
-                        ? "border-l-2 border-action bg-[var(--chip-info-bg)] font-semibold text-ink"
-                        : "text-ink hover:bg-surface-muted"
+                        ? "border-action bg-highlight font-semibold text-ink"
+                        : "border-transparent text-ink hover:bg-surface-muted"
                     }`}
                   >
                     T{quarter}
@@ -133,45 +125,27 @@ export function DocumentTree({
       {clients.length === 0 ? (
         <span className="px-2 py-2 text-muted">Sin clientes vinculados</span>
       ) : (
-        clients.map((client) => {
-          const selected = filters.clientId === client.id;
-          return (
-            <button
-              key={client.id}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => selectClient(client.id)}
-              className={`min-h-9 cursor-pointer rounded px-2 py-2 text-left transition-colors ${
-                selected
-                  ? "border-l-2 border-action bg-[var(--chip-info-bg)] font-semibold text-ink"
-                  : "text-ink hover:bg-surface-muted"
-              }`}
-            >
-              {client.name}
-            </button>
-          );
-        })
+        <div className="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
+          {clients.map((client) => {
+            const selected = filters.clientId === client.id;
+            return (
+              <button
+                key={client.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => selectClient(client.id)}
+                className={`min-h-9 cursor-pointer rounded border-l-2 px-2 py-2 text-left transition-colors ${
+                  selected
+                    ? "border-action bg-highlight font-semibold text-ink"
+                    : "border-transparent text-ink hover:bg-surface-muted"
+                }`}
+              >
+                {client.name}
+              </button>
+            );
+          })}
+        </div>
       )}
-
-      <span className="mt-2 px-2 py-1.5 text-xs uppercase tracking-[0.04em] text-muted">Por tipo</span>
-      {DOCUMENT_KIND_ORDER.map((kind) => {
-        const selected = filters.type === kind;
-        return (
-          <button
-            key={kind}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => selectType(kind)}
-            className={`min-h-9 cursor-pointer rounded px-2 py-2 text-left transition-colors ${
-              selected
-                ? "border-l-2 border-action bg-[var(--chip-info-bg)] font-semibold text-ink"
-                : "text-ink hover:bg-surface-muted"
-            }`}
-          >
-            {DOCUMENT_KIND_FOLDER_LABEL[kind]}
-          </button>
-        );
-      })}
     </aside>
   );
 }

@@ -13,7 +13,7 @@ import { isEnded } from "@/lib/billing/subscription";
 import { getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
-export const metadata = { title: "Checkout" };
+export const metadata = { title: "Suscripción" };
 
 interface CheckoutPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,7 +26,7 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
       fallback={
         <CheckoutShell>
           <div className="w-full">
-            <ListSkeleton rows={5} label="Cargando checkout" />
+            <ListSkeleton rows={5} label="Cargando la suscripción" />
           </div>
         </CheckoutShell>
       }

@@ -20,14 +20,20 @@ const FEATURES = [
   {
     title: "Clientes y cobros",
     body: "Envía cada factura por email con su PDF, apunta los cobros, también parciales, y ve qué te deben y desde cuándo.",
-    color: "bg-brand",
+    color: "bg-action",
     path: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6",
   },
   {
     title: "Todo en su sitio",
     body: "Facturas, presupuestos y gastos en un archivo ordenado por año, trimestre y cliente.",
-    color: "bg-action",
+    color: "bg-brand-deep",
     path: "M3 6h6l2 2h10v11H3z",
+  },
+  {
+    title: "También en el móvil",
+    body: "Crea facturas, apunta gastos y mira cómo va el trimestre desde el móvil o la tablet, sin instalar nada.",
+    color: "bg-chrome",
+    path: "M7 2h10v20H7zM11 18h2",
   },
 ] as const;
 

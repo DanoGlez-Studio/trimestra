@@ -47,7 +47,15 @@ function flatRateStart(endIso: string): string {
   return start.toISOString().slice(0, 10);
 }
 
-export function summarizeSocialSecurity(expenses: readonly Expense[], today: string): SocialSecuritySummary {
+/**
+ * `flatRate` is only true in the demo: real accounts cannot tell us yet whether
+ * they have the flat rate, so nothing is said about it.
+ */
+export function summarizeSocialSecurity(
+  expenses: readonly Expense[],
+  today: string,
+  flatRate: boolean,
+): SocialSecuritySummary {
   const contributions = expenses
     .filter((e) => e.category === SOCIAL_SECURITY_CATEGORY)
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -61,14 +69,14 @@ export function summarizeSocialSecurity(expenses: readonly Expense[], today: str
   const yearPaid = paidThisYear.reduce((sum, e) => sum + e.base + e.tax, 0);
 
   const chronological = [...contributions].sort((a, b) => a.date.localeCompare(b.date));
-  const enrollmentDate = chronological[0]?.date ?? null;
+  const enrollmentDate = flatRate ? (chronological[0]?.date ?? null) : null;
   const nextCharge = chronological.find((e) => e.date >= today) ?? null;
 
   const monthlyAmount =
     nextCharge?.base ?? contributions[0]?.base ?? paidThisYear[paidThisYear.length - 1]?.base ?? 0;
 
   const daysRemaining = Math.max(0, daysBetween(today, FLAT_RATE_END));
-  const flatRateActive = today <= FLAT_RATE_END;
+  const flatRateActive = flatRate && today <= FLAT_RATE_END;
   const start = flatRateStart(FLAT_RATE_END);
   const totalDays = Math.max(1, daysBetween(start, FLAT_RATE_END));
   const elapsedDays = Math.min(totalDays, Math.max(0, daysBetween(start, today)));

@@ -40,15 +40,15 @@ export function ExpenseTable({
       <EmptyState
         title="Aún no tienes gastos"
         hint="Sube el PDF o la foto de un ticket para registrar tu primer gasto."
-        actions={<ButtonLink href="/app/gastos/nuevo">+ Nuevo gasto</ButtonLink>}
+        actions={<ButtonLink href="/app/gastos/nuevo">Nuevo gasto</ButtonLink>}
       />
     );
   }
 
   return (
     <Card>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[1040px] border-collapse text-sm">
+      <div className="relative overflow-x-auto">
+        <table className="w-full min-w-[960px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
               <th className="py-3 pl-4 pr-2 font-semibold">Fecha</th>
@@ -68,7 +68,7 @@ export function ExpenseTable({
                 <tr
                   key={expense.id}
                   className="rise row-hover border-t border-border"
-                  style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                  style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
                 >
                   <td className="whitespace-nowrap py-3 pl-4 pr-2 text-ink">{formatDate(expense.date)}</td>
                   <td className="px-2 py-3">

@@ -149,7 +149,7 @@ export function ClientFilters({
                 isSelected ? "bg-surface text-ink shadow-xs" : "bg-transparent text-muted hover:text-ink"
               }`}
             >
-              {option.label} <span className="opacity-70">{kindCounts[option.countKey]}</span>
+              {option.label} <span className="font-normal">{kindCounts[option.countKey]}</span>
             </button>
           );
         })}

@@ -79,7 +79,7 @@ export function PaymentsPanel({
       {due > 0 && (
         <div className="flex items-center justify-between border-t border-dashed border-border-strong py-2.5 text-sm text-muted">
           <span>Pendiente</span>
-          <span className="font-semibold text-[var(--chip-warn-fg)]">{formatEUR(due)}</span>
+          <span className="font-semibold text-warning-text">{formatEUR(due)}</span>
         </div>
       )}
 

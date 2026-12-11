@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ButtonLink } from "./button";
 
 function EmptyCube() {
   return (
@@ -19,6 +20,21 @@ export function EmptyState({ title, hint, actions }: { title: string; hint?: str
       {hint && <span className="text-sm text-muted">{hint}</span>}
       {actions && <div className="flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>
+  );
+}
+
+/** Sections that only have sample data so far: real accounts see this instead of invented records. */
+export function NotAvailableYet({ hint }: { hint: string }) {
+  return (
+    <EmptyState
+      title="Todavía no está disponible"
+      hint={hint}
+      actions={
+        <ButtonLink href="/app/novedades" variant="secondary">
+          Ver en qué trabajamos
+        </ButtonLink>
+      }
+    />
   );
 }
 

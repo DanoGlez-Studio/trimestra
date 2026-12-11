@@ -5,7 +5,9 @@
  * Light theme by default; `data-theme="dark"` on <html> switches the content
  * area. The sidebar is always dark (brand identity).
  */
-:root {
+/* `data-theme="light"` on any element keeps that part light (public website, client portal). */
+:root,
+[data-theme="light"] {
   --bg: #f5f6f8;
   --surface: #ffffff;
   --surface-muted: #eef1f5;
@@ -13,7 +15,7 @@
   --border-strong: #cbd2dc;
   --ink: #0b1220;
   --muted: #4a5568;
-  --subtle: #6b7588;
+  --subtle: #5f697b;
   --action: #0f63d6;
   --action-ink: #ffffff;
   --link: #0f63d6;
@@ -24,6 +26,11 @@
   --danger: #b42318;
   --warning: #f5b942;
   --row-hover: rgba(22, 119, 240, 0.06);
+  /* Amber for text on a normal surface (chips have their own pair below). */
+  --warning-text: #7a4f00;
+  /* Selected options and filled-in fields: unlike chips, they follow the theme. */
+  --highlight-bg: #e6f0fe;
+  --highlight-fg: #0f57b5;
 
   /* Status chips (same in both themes, they sit on their own background). */
   --chip-neutral-bg: #eef1f5;
@@ -41,6 +48,8 @@
   --chrome-bg: #05070d;
   --chrome-raised: #0f1b2b;
   --chrome-border: #1a2333;
+  /* Outline of controls on the dark chrome: visible, unlike the dividers. */
+  --chrome-line: #4a5a73;
   --chrome-ink: #e8eef6;
   --chrome-muted: #8c99ad;
   --chrome-soft: #aeb9c8;
@@ -62,6 +71,9 @@
   --success: #34d399;
   --danger: #f87171;
   --row-hover: rgba(76, 155, 255, 0.08);
+  --warning-text: #f5b942;
+  --highlight-bg: rgba(76, 155, 255, 0.14);
+  --highlight-fg: #9cc8ff;
   color-scheme: dark;
 }
 
@@ -83,9 +95,13 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-highlight: var(--highlight-bg);
+  --color-highlight-ink: var(--highlight-fg);
   --color-chrome: var(--chrome-bg);
   --color-chrome-raised: var(--chrome-raised);
   --color-chrome-border: var(--chrome-border);
+  --color-chrome-line: var(--chrome-line);
   --color-chrome-ink: var(--chrome-ink);
   --color-chrome-muted: var(--chrome-muted);
   --color-chrome-soft: var(--chrome-soft);
@@ -105,15 +121,57 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary button hover from danoglez.dev: shifts and leaves a teal block shadow. */
+/*
+ * Buttons live in the components layer so the utilities a caller adds (colour,
+ * padding, height…) always win. As plain utilities, the winner depended on the
+ * order Tailwind wrote them and some buttons ended up unreadable.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 py-[11px] text-center text-sm;
+  }
+  .btn-primary {
+    @apply bg-action font-semibold text-action-ink;
+  }
+  .btn-brand {
+    @apply bg-brand font-semibold text-chrome;
+  }
+  .btn-secondary {
+    @apply border border-border-strong bg-surface font-medium text-ink;
+  }
+  .btn-chrome {
+    @apply border border-chrome-line bg-transparent font-semibold text-chrome-ink;
+  }
+  .btn-ghost {
+    @apply px-2 font-medium text-link;
+  }
+  .btn-danger {
+    @apply border border-[#f5c2c2] bg-[#fde7e7] font-semibold text-[#b42318];
+  }
+}
+
+/*
+ * Button hover from danoglez.dev: shifts and leaves a block shadow. Teal for the
+ * primary action, neutral for secondary ones so they do not compete with it.
+ */
 .iso {
+  --iso-shadow: var(--brand);
   transition:
     transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.15s;
 }
-.iso:hover {
+.iso-neutral {
+  --iso-shadow: var(--border-strong);
+}
+.iso-brand {
+  --iso-shadow: var(--brand-deep);
+}
+.iso-chrome {
+  --iso-shadow: var(--chrome-line);
+}
+.iso:hover:not(:disabled) {
   transform: translate(-3px, -3px);
-  box-shadow: 3px 3px 0 var(--brand);
+  box-shadow: 3px 3px 0 var(--iso-shadow);
 }
 
 .row-hover {

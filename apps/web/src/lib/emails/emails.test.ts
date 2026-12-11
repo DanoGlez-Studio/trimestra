@@ -4,6 +4,7 @@ import { describeDevice, formatMoment } from "./origin";
 import {
   invoiceEmail,
   invoiceVoidedEmail,
+  loginCodeEmail,
   loginLinkEmail,
   monthlySummaryEmail,
   paymentRegisteredEmail,
@@ -43,6 +44,15 @@ describe("login link email", () => {
 
   it("rejects links that are not http(s)", () => {
     expect(() => loginLinkEmail({ url: "javascript:alert(1)", minutes: 15 })).toThrow();
+  });
+});
+
+describe("login code email", () => {
+  it("carries the code in both versions, but not where a locked phone shows it", () => {
+    const email = loginCodeEmail({ code: "012345", minutes: 10, resetUrl: "https://example.com/recuperar" });
+    expect(email.text).toContain("Código: 012345");
+    expect(email.html).toContain(">012345</div>");
+    expect(email.subject).not.toContain("012345");
   });
 });
 
