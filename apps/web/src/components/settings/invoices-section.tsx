@@ -1,15 +1,6 @@
 import { formatInvoiceNumber } from "@trimestra/core";
 import type { ReactNode } from "react";
 import { Chip } from "@/components/ui/status-chip";
-import { Field, TextInput } from "./field";
-import { SettingsActions } from "./settings-actions";
-
-const ACCENTS = [
-  { id: "action", className: "bg-action", label: "Azul" },
-  { id: "brand", className: "bg-brand-deep", label: "Verde" },
-  { id: "ink", className: "bg-ink", label: "Negro" },
-  { id: "warn", className: "bg-[var(--chip-warn-fg)]", label: "Terracota" },
-] as const;
 
 const SERIES = [
   {
@@ -29,8 +20,8 @@ const SERIES = [
   },
 ] as const;
 
-/** Series, logo/accent template and default payment methods. */
-export function InvoicesSection({ demo }: { demo: boolean }) {
+/** Series and default payment methods. */
+export function InvoicesSection() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
@@ -47,45 +38,6 @@ export function InvoicesSection({ demo }: { demo: boolean }) {
         <p className="m-0 text-[13px] text-muted">
           Las facturas emitidas no se pueden borrar ni renumerar: se anulan con una rectificativa.
         </p>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <h2 className="m-0 text-xl font-semibold text-ink">Logo y plantilla de factura</h2>
-        <div className="flex flex-wrap items-center gap-5">
-          <label className="flex h-[72px] w-[180px] cursor-pointer flex-col items-center justify-center bg-surface-muted text-[13px] text-muted">
-            <span>Tu logo</span>
-            <span className="text-xs">PNG o SVG</span>
-            <input type="file" name="logo" accept="image/png,image/svg+xml,image/jpeg" className="sr-only" />
-          </label>
-          <fieldset className="flex flex-col gap-1.5 border-0 p-0">
-            <legend className="text-[13px] font-medium text-ink">Color de acento</legend>
-            <div className="flex gap-2" role="radiogroup" aria-label="Color de acento">
-              {ACCENTS.map((accent, index) => (
-                <label
-                  key={accent.id}
-                  title={accent.label}
-                  className="cursor-pointer rounded outline-offset-2 has-[:checked]:outline has-[:checked]:outline-2 has-[:checked]:outline-ink"
-                >
-                  <input
-                    type="radio"
-                    name="accent"
-                    value={accent.id}
-                    defaultChecked={index === 0}
-                    className="sr-only"
-                  />
-                  <span className={`block size-9 ${accent.className}`} aria-hidden="true" />
-                  <span className="sr-only">{accent.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-        <Field label="Pie de factura">
-          <TextInput
-            name="footer"
-            defaultValue="Gracias por tu confianza. Inscrito en el RETA."
-          />
-        </Field>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -108,8 +60,6 @@ export function InvoicesSection({ demo }: { demo: boolean }) {
           />
         </div>
       </div>
-
-      <SettingsActions demo={demo} />
     </div>
   );
 }

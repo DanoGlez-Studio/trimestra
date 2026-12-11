@@ -1,4 +1,5 @@
 import type { Profile } from "@/lib/data";
+import { DocumentsSection } from "./documents-section";
 import { FiscalSection } from "./fiscal-section";
 import { ImportSection } from "./import-section";
 import { InvoicesSection } from "./invoices-section";
@@ -24,7 +25,9 @@ export function SettingsPanel({
     case "region":
       return <RegionSection profile={profile} demo={demo} />;
     case "facturas":
-      return <InvoicesSection demo={demo} />;
+      return <InvoicesSection />;
+    case "documentos":
+      return <DocumentsSection demo={demo} />;
     case "usuarios":
       return <UsersSection profile={profile} demo={demo} />;
     case "importar":

@@ -14,6 +14,8 @@ import {
   decimal,
   index,
   int,
+  json,
+  mediumtext,
   mysqlEnum,
   mysqlTable,
   primaryKey,
@@ -200,6 +202,22 @@ export const installations = mysqlTable(
   },
   (t) => [index("installations_last_seen_idx").on(t.lastSeenAt)],
 );
+
+/**
+ * Design of the PDFs, one row per workspace that customised it. Apart from
+ * `workspaces` because the logo is large and only the PDFs need it.
+ */
+export const documentTemplates = mysqlTable("document_templates", {
+  workspaceId: idColumn("workspace_id")
+    .primaryKey()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  /** PNG or JPEG as a data URL. */
+  logo: mediumtext("logo"),
+  /** `DocumentTemplate` (lib/pdf/template); always read through `parseTemplate`. */
+  invoice: json("invoice").notNull(),
+  quote: json("quote").notNull(),
+  ...timestamps,
+});
 
 /* ------------------------------------------------------------------ */
 /* Business data                                                       */

@@ -4,6 +4,7 @@ export const SETTINGS_TABS = [
   { id: "fiscal", label: "Datos fiscales" },
   { id: "region", label: "Región fiscal" },
   { id: "facturas", label: "Facturas" },
+  { id: "documentos", label: "Diseño de documentos" },
   { id: "usuarios", label: "Usuarios y permisos" },
   { id: "importar", label: "Importar" },
   { id: "telemetria", label: "Telemetría", modes: ["selfhosted", "demo"] as const },

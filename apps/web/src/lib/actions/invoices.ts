@@ -235,13 +235,15 @@ export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: s
       { renderInvoicePdf, invoicePdfFilename },
       { sendEmail, isEmailConfigured },
       { invoiceEmail },
+      { getActiveTemplates },
     ] = await Promise.all([
       import("@/lib/data"),
       import("@/lib/pdf/invoice-pdf"),
       import("@/lib/email"),
       import("@/lib/emails/templates"),
+      import("@/lib/data/templates"),
     ]);
-    const [invoice, profile] = await Promise.all([getInvoice(id), getProfile()]);
+    const [invoice, profile, templates] = await Promise.all([getInvoice(id), getProfile(), getActiveTemplates()]);
     if (!invoice) throw new ActionError("La factura no existe.");
     if (invoice.displayStatus === "draft" || invoice.displayStatus === "void") {
       throw new ActionError("Solo se envían facturas emitidas.");
@@ -249,7 +251,7 @@ export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: s
     const to = invoice.client.email.trim();
     if (!to) throw new ActionError("El cliente no tiene email. Añádelo en su ficha.");
 
-    const pdf = await renderInvoicePdf(invoice, profile);
+    const pdf = await renderInvoicePdf(invoice, profile, templates.invoice, templates.logo);
     const filename = invoicePdfFilename(invoice);
     await sendEmail({
       to,
