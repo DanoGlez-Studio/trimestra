@@ -7,6 +7,7 @@ import { db, schema } from "@/db";
 import { sendEmail } from "./email";
 import { requestOrigin } from "./emails/origin";
 import { loginLinkEmail } from "./emails/templates";
+import { areSignupsClosed } from "./mode";
 
 const MAGIC_LINK_MINUTES = 15;
 
@@ -23,6 +24,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    disableSignUp: areSignupsClosed(),
     minPasswordLength: 10,
   },
   session: {
@@ -48,6 +50,8 @@ export const auth = betterAuth({
   plugins: [
     magicLink({
       expiresIn: 60 * MAGIC_LINK_MINUTES,
+      // A magic link for an unknown email would create the account.
+      disableSignUp: areSignupsClosed(),
       sendMagicLink: async ({ email, url }, ctx) => {
         const origin = requestOrigin(ctx?.request?.headers.get("user-agent"));
         await sendEmail({ to: email, ...loginLinkEmail({ url, minutes: MAGIC_LINK_MINUTES, origin }) });
