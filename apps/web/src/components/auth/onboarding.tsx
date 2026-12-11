@@ -125,7 +125,7 @@ export function OnboardingWizard({
         : "Guardar e ir a mi panel";
 
   return (
-    <div className="flex min-h-full flex-col items-center gap-7 bg-bg px-6 py-10 text-ink">
+    <div className="flex min-h-screen flex-col items-center gap-7 bg-bg px-6 py-10 text-ink">
       <div className="flex items-center gap-2.5">
         <Logo size={24} />
         <strong className="font-display text-[19px]">Trimestra</strong>

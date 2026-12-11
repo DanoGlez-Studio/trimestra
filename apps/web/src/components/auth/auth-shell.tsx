@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
+import { DEMO_URL } from "@/lib/mode";
 
 /** Split marketing + form layout shared by /registro and /login. */
 export function AuthShell({
@@ -14,7 +15,7 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-full flex-wrap text-ink">
+    <div className="flex min-h-screen flex-wrap text-ink">
       <aside
         className="flex flex-[1_1_480px] flex-col justify-between gap-10 bg-chrome px-12 py-12 text-chrome-ink max-sm:px-6 max-sm:py-10"
         style={{
@@ -39,7 +40,7 @@ export function AuthShell({
         </div>
         <span className="text-[13px] text-chrome-muted">
           ¿Solo quieres mirar?{" "}
-          <Link href="/app" className="text-brand no-underline">
+          <Link href={DEMO_URL} className="text-brand no-underline">
             Abre la demo
           </Link>
         </span>

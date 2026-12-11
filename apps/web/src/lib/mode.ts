@@ -24,3 +24,9 @@ export function getMode(): Mode {
 export const areSignupsClosed = () => process.env.SIGNUPS_CLOSED === "true";
 
 export const isDemo = () => getMode() === "demo";
+
+/**
+ * The public demo. Use it for every "try the demo" link: `/app` is only the
+ * demo in the demo edition, and asks to sign in everywhere else.
+ */
+export const DEMO_URL = "https://trimestra-demo.danoglez.dev/app";

@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui/button";
+import { DEMO_URL } from "@/lib/mode";
 
 const EDITIONS = [
   {
@@ -7,7 +8,7 @@ const EDITIONS = [
     price: "Gratis",
     body: "La app con datos de ejemplo. Sin registro y sin que se envíe nada al exterior.",
     cta: "Abrir la demo",
-    href: "/app",
+    href: DEMO_URL,
     variant: "secondary" as const,
   },
   {

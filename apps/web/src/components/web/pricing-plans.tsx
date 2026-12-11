@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { DEMO_URL } from "@/lib/mode";
 
 type Period = "monthly" | "annual";
 
@@ -34,7 +35,7 @@ const PLANS: Plan[] = [
     desc: "Datos de ejemplo que se borran cada día. Ideal para enseñárselo a tu gestoría.",
     items: ["Recorre la aplicación", "Nada se envía al exterior", "Sin tarjeta ni cuenta"],
     cta: "Abrir la demo",
-    href: "/app",
+    href: DEMO_URL,
   },
   {
     id: "selfhosted",
