@@ -29,7 +29,7 @@ export function PendingInvoices({ totalDue, invoices }: { totalDue: number; invo
           <EmptyState
             title="No hay cobros pendientes"
             hint="Cuando emitas una factura, aparecerá aquí hasta que la cobres."
-            actions={<ButtonLink href="/app/facturas/nueva">+ Nueva factura</ButtonLink>}
+            actions={<ButtonLink href="/app/facturas/nueva">Nueva factura</ButtonLink>}
           />
         </div>
       ) : (
@@ -37,13 +37,15 @@ export function PendingInvoices({ totalDue, invoices }: { totalDue: number; invo
           <Link
             key={inv.id}
             href={`/app/facturas/${inv.id}`}
-            className="rise row-hover grid grid-cols-[90px_minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-border px-[18px] py-3 text-sm text-ink no-underline"
+            className="rise row-hover grid grid-cols-[90px_minmax(0,1fr)_auto_auto] items-center gap-3 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-y-1 border-t border-border px-[18px] py-3 text-sm text-ink no-underline"
             style={{ animationDelay: `${(0.4 + i * 0.04).toFixed(2)}s` }}
           >
-            <span className="font-mono text-[13px] text-muted">{inv.number}</span>
+            <span className="font-mono text-[13px] text-muted max-sm:order-3">{inv.number}</span>
             <span className="truncate">{inv.clientName}</span>
-            <InvoiceStatusChip status={inv.displayStatus} />
-            <span className="min-w-24 text-right">{formatEUR(inv.due)}</span>
+            <span className="max-sm:order-4 max-sm:justify-self-end">
+              <InvoiceStatusChip status={inv.displayStatus} />
+            </span>
+            <span className="min-w-24 text-right max-sm:order-2">{formatEUR(inv.due)}</span>
           </Link>
         ))
       )}

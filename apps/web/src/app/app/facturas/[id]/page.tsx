@@ -59,8 +59,8 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
       <PageHeader
         title={`Factura ${invoice.number}`}
         subtitle={
-          <span className="flex flex-wrap items-center gap-2">
-            <span>{invoice.client.name}</span>
+          <span className="flex items-center gap-2">
+            <span className="truncate">{invoice.client.name}</span>
             <InvoiceStatusChip status={invoice.displayStatus} />
           </span>
         }

@@ -84,7 +84,7 @@ export function ClientList({
                           : "text-subtle"
                     }`}
                   >
-                    {hasPending ? `Pend. ${formatEUR(item.metrics.pending)}` : "0,00 € pend."}
+                    Pend. {formatEUR(item.metrics.pending)}
                   </span>
                 </span>
               </Link>

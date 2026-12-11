@@ -81,7 +81,7 @@ export function RegionSection({ profile, demo }: { profile: Profile; demo: boole
               key={id}
               className={`flex cursor-pointer flex-col gap-1 rounded border p-3.5 ${
                 selected
-                  ? "border-2 border-action bg-[var(--chip-info-bg)]"
+                  ? "border-2 border-action bg-highlight"
                   : "border-border bg-surface"
               }`}
             >

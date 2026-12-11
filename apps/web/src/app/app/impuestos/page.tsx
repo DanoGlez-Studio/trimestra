@@ -29,7 +29,7 @@ export default function TaxesPage({ searchParams }: TaxesPageProps) {
     <Suspense
       fallback={
         <>
-          <PageHeader title="Impuestos y trimestres" />
+          <PageHeader title="Impuestos y trimestres" shortTitle="Impuestos" />
           <main className="px-7 py-6 max-sm:px-4">
             <ListSkeleton rows={6} label="Cargando impuestos" />
           </main>
@@ -88,6 +88,7 @@ async function TaxesContent({ searchParams }: TaxesPageProps) {
     <>
       <PageHeader
         title="Impuestos y trimestres"
+        shortTitle="Impuestos"
         subtitle={`Región fiscal: ${region.label}`}
         actions={
           <DemoGuardButton

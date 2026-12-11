@@ -24,6 +24,7 @@ export default async function RecurringExpensesPage() {
     <>
       <PageHeader
         title="Recurrentes, proveedores y categorías"
+        shortTitle="Recurrentes"
         subtitle={subtitle}
         actions={
           <DemoGuardButton

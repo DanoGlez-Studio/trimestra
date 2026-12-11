@@ -1,34 +1,69 @@
 import type { ReactNode } from "react";
 import { NewsLink } from "@/components/news/news-link";
 import { LATEST_NEWS_ID } from "@/lib/news";
+import { MobileSearch, SearchField } from "./header-search";
 import { ThemeToggle } from "./theme-toggle";
 
-/** Top bar of every app screen: title, subtitle, global search, news and theme toggle. */
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+/**
+ * Top bar of every app screen: title, subtitle, global search, news and theme toggle.
+ *
+ * Below 1024 px the title and the tools stay fixed in one compact row and the
+ * actions go in a second row that scrolls away with the content; from there up
+ * everything shares a single row (that is what `contents` and `order` do).
+ */
+export function PageHeader({
+  title,
+  shortTitle,
+  subtitle,
+  actions,
+  createAction,
+  searchQuery,
+}: {
+  title: string;
+  /** Replaces a title that does not fit on a phone. */
+  shortTitle?: string;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  /** Main "new…" button. Hidden on phones, where the navigation bar has "Crear". */
+  createAction?: ReactNode;
+  /** Current search, on the results page. */
+  searchQuery?: string;
+}) {
   return (
-    <header className="flex flex-wrap items-center gap-4 border-b border-border bg-surface px-7 py-5">
-      <div className="flex flex-[1_1_260px] flex-col gap-0.5">
-        <h1 className="font-display text-[26px] font-bold">{title}</h1>
-        {subtitle && <span className="text-sm text-muted">{subtitle}</span>}
+    <header className="max-lg:contents lg:flex lg:flex-wrap lg:items-center lg:gap-4 lg:border-b lg:border-border lg:bg-surface lg:px-7 lg:py-5">
+      <div className="sticky top-(--app-top) z-10 flex h-14 shrink-0 items-center gap-1 border-b border-border bg-surface pl-4 pr-2 md:h-16 md:pl-6 lg:contents">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-[1_1_260px]">
+          <h1 className="truncate font-display text-xl font-bold leading-tight md:text-2xl lg:whitespace-normal lg:text-[26px] lg:leading-normal">
+            {shortTitle ? (
+              <>
+                <span className="md:hidden">{shortTitle}</span>
+                <span className="max-md:hidden">{title}</span>
+              </>
+            ) : (
+              title
+            )}
+          </h1>
+          {subtitle && (
+            <span className="truncate text-[13px] text-muted lg:whitespace-normal lg:text-sm">{subtitle}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 lg:order-3 lg:gap-4">
+          <SearchField query={searchQuery} className="w-[220px] max-md:hidden lg:w-[300px]" />
+          <MobileSearch key={searchQuery} query={searchQuery} />
+          <NewsLink latestId={LATEST_NEWS_ID} />
+          <ThemeToggle />
+        </div>
       </div>
-      {actions}
-      <form role="search" action="/app/buscar" className="w-[300px] max-sm:w-full">
-        <label className="flex min-h-[42px] items-center gap-2 rounded border border-border px-3 text-muted">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-4-4" />
-          </svg>
-          <span className="sr-only">Buscar</span>
-          <input
-            type="search"
-            name="q"
-            placeholder="Buscar facturas, clientes, gastos…"
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none"
-          />
-        </label>
-      </form>
-      <NewsLink latestId={LATEST_NEWS_ID} />
-      <ThemeToggle />
+      {(actions || createAction) && (
+        <div
+          className={`flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 md:px-6 lg:order-2 lg:border-0 lg:p-0 ${
+            actions ? "" : "max-md:hidden"
+          }`}
+        >
+          {actions}
+          {createAction && <div className="max-md:hidden">{createAction}</div>}
+        </div>
+      )}
     </header>
   );
 }

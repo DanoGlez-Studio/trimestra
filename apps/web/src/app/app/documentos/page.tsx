@@ -79,6 +79,7 @@ async function DocumentsContent({ searchParams }: DocumentsPageProps) {
         actions={
           <DemoGuardButton
             demo={demo}
+            variant="primary"
             title="Los archivos no se subirán"
             message="En la demo no se guardan documentos. Crea tu cuenta para subir PDFs y tickets a tu archivo."
           >

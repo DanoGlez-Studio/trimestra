@@ -40,7 +40,7 @@ export function ExpenseTable({
       <EmptyState
         title="Aún no tienes gastos"
         hint="Sube el PDF o la foto de un ticket para registrar tu primer gasto."
-        actions={<ButtonLink href="/app/gastos/nuevo">+ Nuevo gasto</ButtonLink>}
+        actions={<ButtonLink href="/app/gastos/nuevo">Nuevo gasto</ButtonLink>}
       />
     );
   }

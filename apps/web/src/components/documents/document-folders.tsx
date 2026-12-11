@@ -27,7 +27,7 @@ export function DocumentFolders({
   filters: DocumentFiltersState;
 }) {
   return (
-    <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
+    <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
       {folders.map((folder) => {
         const selected = filters.type === folder.kind;
         const next: DocumentFiltersState = {
@@ -45,7 +45,7 @@ export function DocumentFolders({
             aria-current={selected ? "true" : undefined}
             className={`rise flex items-center gap-2.5 rounded border p-3.5 transition-colors ${
               selected
-                ? "border-action bg-[var(--chip-info-bg)]"
+                ? "border-action bg-highlight"
                 : "border-border bg-surface hover:border-border-strong"
             }`}
           >

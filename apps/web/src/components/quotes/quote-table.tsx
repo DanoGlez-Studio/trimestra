@@ -64,7 +64,7 @@ export function QuoteTable({
       <EmptyState
         title="Aún no tienes presupuestos"
         hint="Crea tu primer presupuesto para enviarlo a un cliente y convertirlo en factura cuando lo acepte."
-        actions={<ButtonLink href="/app/presupuestos/nuevo">+ Nuevo presupuesto</ButtonLink>}
+        actions={<ButtonLink href="/app/presupuestos/nuevo">Nuevo presupuesto</ButtonLink>}
       />
     );
   }

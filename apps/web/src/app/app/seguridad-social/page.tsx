@@ -33,7 +33,7 @@ export default async function SocialSecurityPage() {
             title="El justificante no se subirá"
             message="En la demo no se guardan archivos. Crea tu cuenta para subir recibos de la Seguridad Social y llevarlos al día."
           >
-            + Subir justificante
+            Subir justificante
           </DemoGuardButton>
         }
       />
