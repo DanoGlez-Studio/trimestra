@@ -162,6 +162,33 @@ export const subscriptions = mysqlTable("subscriptions", {
 });
 
 /* ------------------------------------------------------------------ */
+/* Telemetry (see lib/telemetry)                                       */
+/* ------------------------------------------------------------------ */
+
+/** Values of this installation itself, such as its random telemetry id. */
+export const appMeta = mysqlTable("app_meta", {
+  name: varchar("name", { length: 64 }).primaryKey(),
+  value: varchar("value", { length: 255 }).notNull(),
+});
+
+/**
+ * Hosted edition only: self-hosted installations that sent the anonymous daily
+ * ping. It holds what the ping contains and nothing else: never an IP address.
+ */
+export const installations = mysqlTable(
+  "installations",
+  {
+    id: idColumn("id").primaryKey(),
+    version: varchar("version", { length: 32 }).notNull(),
+    invoicesRange: varchar("invoices_range", { length: 16 }).notNull(),
+    clientsRange: varchar("clients_range", { length: 16 }).notNull(),
+    firstSeenAt: timestamp("first_seen_at", { fsp: 3 }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [index("installations_last_seen_idx").on(t.lastSeenAt)],
+);
+
+/* ------------------------------------------------------------------ */
 /* Business data                                                       */
 /* ------------------------------------------------------------------ */
 
