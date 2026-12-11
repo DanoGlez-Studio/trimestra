@@ -23,6 +23,7 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       STRIPE_AUTOMATIC_TAX: ${STRIPE_AUTOMATIC_TAX:-true}
+      TRUSTED_IP_HEADER: ${TRUSTED_IP_HEADER:-cf-connecting-ip}
       SIGNUPS_CLOSED: ${SIGNUPS_CLOSED:-false}
       TZ: ${TZ:-Europe/Madrid}
     networks:

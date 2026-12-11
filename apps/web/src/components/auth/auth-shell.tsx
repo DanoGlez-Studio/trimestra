@@ -8,7 +8,8 @@ export function AuthShell({
   title,
   children,
 }: {
-  active: "registro" | "login";
+  /** Null on pages that are neither, such as the password reset. */
+  active: "registro" | "login" | null;
   title: string;
   children: ReactNode;
 }) {

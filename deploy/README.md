@@ -41,9 +41,10 @@ Environment variables set in each stack (values never go in the repo):
 | `DATABASE_URL` | yes, secret | `mysql://USER:PASSWORD@HOST:3306/DATABASE` |
 | `BETTER_AUTH_SECRET` | yes, secret | `openssl rand -base64 32`, different per stack |
 | `BETTER_AUTH_URL` | yes | exact public URL, e.g. `https://trimestra-demo.danoglez.dev` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` (secret), `SMTP_FROM` | no | without `SMTP_HOST` emails are only written to the log |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` (secret), `SMTP_FROM` | no | without `SMTP_HOST` emails are only written to the log and new accounts do not have to confirm their address |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | hosted only, secret | see [Subscriptions](#subscriptions-hosted-stack) |
 | `STRIPE_AUTOMATIC_TAX` | no | default `true` (Stripe Tax); `false` charges prices without taxes |
+| `TRUSTED_IP_HEADER` | no | default `cf-connecting-ip` (Cloudflare); header with the visitor's IP, used to limit sign-in attempts |
 | `SIGNUPS_CLOSED` | no | default `false`; `true` stops new accounts, existing ones keep working |
 | `TZ` | no | default `Europe/Madrid` |
 | `IMAGE_TAG` | no | default `latest`; set a short SHA to pin or roll back |
