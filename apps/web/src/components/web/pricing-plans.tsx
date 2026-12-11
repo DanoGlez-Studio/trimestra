@@ -144,7 +144,7 @@ export function PricingPlans() {
       </div>
 
       <p className="m-0 text-center text-sm text-muted">
-        Precios sin impuestos. Los planes alojados incluyen 14 días de prueba.
+        El precio que ves es el que pagas. Los planes alojados incluyen 14 días de prueba.
       </p>
 
       <div className="grid w-full grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-5">

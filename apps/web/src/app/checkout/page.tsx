@@ -7,6 +7,7 @@ import { CheckoutSummary } from "@/components/billing/checkout-summary";
 import { resolveCheckoutSelection, TRIAL_DAYS } from "@/components/billing/plans";
 import { ListSkeleton } from "@/components/ui/states";
 import { getBillingAccess } from "@/lib/billing/access";
+import { isAutomaticTaxEnabled } from "@/lib/billing/stripe";
 import { isEnded } from "@/lib/billing/subscription";
 import { getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
@@ -57,7 +58,7 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
         cycle={cycle}
         error={firstParam(resolvedParams.error) !== undefined}
       />
-      <CheckoutSummary plan={plan} cycle={cycle} trialEndsAt={trialEndsAt} />
+      <CheckoutSummary plan={plan} cycle={cycle} trialEndsAt={trialEndsAt} addsTax={isAutomaticTaxEnabled()} />
     </CheckoutShell>
   );
 }

@@ -8,8 +8,8 @@ const FAQ = [
     a: "Sí. Exportas tus datos en self-hosted e importas en la cuenta alojada, o al contrario. El formato de exportación es el mismo en ambas ediciones.",
   },
   {
-    q: "¿Los precios incluyen impuestos?",
-    a: "No. Todos los precios de esta página se muestran sin impuestos. El IGIC o el IVA aplicable se añade en el momento del cobro según tu domicilio fiscal.",
+    q: "¿Se añade algo al precio?",
+    a: "No. El precio de cada plan es lo que pagas: no se añade ningún impuesto en el momento del cobro.",
   },
 ] as const;
 

@@ -14,11 +14,14 @@ export function CheckoutSummary({
   plan,
   cycle,
   trialEndsAt,
+  addsTax,
 }: {
   plan: PlanDefinition;
   cycle: BillingCycle;
   /** Null when the free trial has already been used. */
   trialEndsAt: string | null;
+  /** Stripe Tax adds VAT or IGIC on top of the price. */
+  addsTax: boolean;
 }) {
   const price = planPriceCents(plan, cycle);
   const periodNoun = cycle === "year" ? "Suscripción anual" : "Suscripción mensual";
@@ -56,18 +59,21 @@ export function CheckoutSummary({
         <span>{periodNoun}</span>
         <span>{formatEUR(price)}</span>
       </div>
-      <div className="flex justify-between text-sm text-chrome-soft">
-        <span>Impuestos según tu región</span>
-        <span>Se calculan en el pago</span>
-      </div>
+      {addsTax ? (
+        <div className="flex justify-between text-sm text-chrome-soft">
+          <span>Impuestos según tu región</span>
+          <span>Se calculan en el pago</span>
+        </div>
+      ) : null}
       <div className="flex items-baseline justify-between border-t border-chrome-border pt-2.5">
-        <span className="text-sm">{trialEndsAt ? "Hoy (prueba)" : "Hoy, más impuestos"}</span>
+        <span className="text-sm">{trialEndsAt ? "Hoy (prueba)" : addsTax ? "Hoy, más impuestos" : "Hoy"}</span>
         <strong className="font-display text-[30px] font-bold">{formatEUR(trialEndsAt ? 0 : price)}</strong>
       </div>
       <p className="m-0 text-xs leading-relaxed text-chrome-muted">
         {trialEndsAt ? `Prueba gratis hasta el ${formatDate(trialEndsAt)}. Después se` : "Se"} cobrará{" "}
         {formatEUR(price)}{" "}
-        {cycle === "year" ? "al año" : "al mes"} más impuestos. Puedes cancelar cuando quieras.
+        {cycle === "year" ? "al año" : "al mes"}
+        {addsTax ? " más impuestos" : ""}. Puedes cancelar cuando quieras.
       </p>
     </aside>
   );

@@ -6,7 +6,7 @@ import { PricingPlans } from "@/components/web/pricing-plans";
 export const metadata: Metadata = {
   title: "Precios",
   description:
-    "Demo gratis, self-hosted gratis y planes alojados Autónomo, Pro y Gestoría. Precios sin impuestos y 14 días de prueba.",
+    "Demo gratis, self-hosted gratis y planes alojados Autónomo, Pro y Gestoría. 14 días de prueba.",
 };
 
 export default function PreciosPage() {

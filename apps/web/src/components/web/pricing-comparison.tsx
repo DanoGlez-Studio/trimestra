@@ -28,7 +28,7 @@ const ROWS: { feature: string; cells: string[] }[] = [
     cells: ["—", "Tú", "Sí", "Sí", "Sí"],
   },
   {
-    feature: "Precio (sin impuestos)",
+    feature: "Precio",
     cells: ["Gratis", "Gratis", "6 €/mes", "12 €/mes", "29 €/mes"],
   },
 ];
