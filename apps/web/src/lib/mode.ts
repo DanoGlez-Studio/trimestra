@@ -30,3 +30,10 @@ export const isDemo = () => getMode() === "demo";
  * demo in the demo edition, and asks to sign in everywhere else.
  */
 export const DEMO_URL = "https://trimestra-demo.danoglez.dev/app";
+
+/**
+ * The public website. Social cards need absolute URLs, and pages are rendered
+ * when the image is built, before any install sets its own address, so links
+ * shared from every edition show the card served from here.
+ */
+export const SITE_URL = "https://trimestra.danoglez.dev";
