@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextInvoiceNumber } from "./invoice-number";
-import { clientInput, expenseInput, invoiceInput, paymentInput } from "./schemas";
+import { clientInput, expenseInput, invoiceInput, onboardingInput, paymentInput } from "./schemas";
 
 describe("nextInvoiceNumber", () => {
   it("starts the yearly series at 0001", () => {
@@ -14,6 +14,33 @@ describe("nextInvoiceNumber", () => {
 
   it("ignores numbers that do not follow the pattern", () => {
     expect(nextInvoiceNumber(["Borrador", "abc-26", "0004-26"], 2026)).toBe("0005-26");
+  });
+});
+
+describe("first invoice number", () => {
+  it("continues a series started elsewhere, only in its own year", () => {
+    expect(nextInvoiceNumber([], 2026, "0012-26")).toBe("0012-26");
+    expect(nextInvoiceNumber(["0012-26"], 2026, "0012-26")).toBe("0013-26");
+    expect(nextInvoiceNumber([], 2027, "0012-26")).toBe("0001-27");
+  });
+
+  it("never goes back below a number already issued", () => {
+    expect(nextInvoiceNumber(["0020-26"], 2026, "0012-26")).toBe("0021-26");
+  });
+});
+
+describe("onboarding validation", () => {
+  const valid = { name: "Ana", nif: "00000000T", address: "Calle 1", region: "canarias", firstInvoiceNumber: "" };
+
+  it("accepts an empty or well formed number", () => {
+    expect(onboardingInput.safeParse(valid).success).toBe(true);
+    expect(onboardingInput.safeParse({ ...valid, firstInvoiceNumber: "0012-26" }).success).toBe(true);
+  });
+
+  it("requires the fiscal data and rejects other number formats", () => {
+    expect(onboardingInput.safeParse({ ...valid, nif: "" }).success).toBe(false);
+    expect(onboardingInput.safeParse({ ...valid, address: " " }).success).toBe(false);
+    expect(onboardingInput.safeParse({ ...valid, firstInvoiceNumber: "F-12" }).success).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 import { formatDate } from "@trimestra/core";
 import { Chip, type ChipTone } from "@/components/ui/status-chip";
 import { BillingPortalButton } from "./billing-portal-button";
-import { PLANS, cycleLabel } from "./plans";
+import { AVAILABLE_PLANS, PLANS, cycleLabel } from "./plans";
 import { daysUntil, subscriptionPriceLabel, type SubscriptionView } from "./subscription-view";
 
 function statusChip(subscription: SubscriptionView, today: string): { label: string; tone: ChipTone } {
@@ -79,15 +79,17 @@ export function SubscriptionPlanCard({
       ) : null}
 
       <div className="flex flex-wrap gap-2.5">
-        <BillingPortalButton
-          demo={demo}
-          variant="secondary"
-          className="bg-white text-chrome border-0 font-semibold"
-          title="El plan no se cambiará"
-          message="En la demo no se gestionan planes ni cobros. Crea tu cuenta en la versión alojada para cambiar de plan."
-        >
-          Cambiar de plan
-        </BillingPortalButton>
+        {demo || AVAILABLE_PLANS.length > 1 ? (
+          <BillingPortalButton
+            demo={demo}
+            variant="secondary"
+            className="bg-white text-chrome border-0 font-semibold"
+            title="El plan no se cambiará"
+            message="En la demo no se gestionan planes ni cobros. Crea tu cuenta en la versión alojada para cambiar de plan."
+          >
+            Cambiar de plan
+          </BillingPortalButton>
+        ) : null}
         <BillingPortalButton
           demo={demo}
           variant="ghost"

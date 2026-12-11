@@ -1,39 +1,14 @@
 const ROWS: { feature: string; cells: string[] }[] = [
-  {
-    feature: "Facturas y presupuestos",
-    cells: ["Sí", "Sí", "Sí", "Sí", "Sí"],
-  },
-  {
-    feature: "Gastos e impuestos trimestrales",
-    cells: ["Sí", "Sí", "Sí", "Sí", "Sí"],
-  },
-  {
-    feature: "Usuarios",
-    cells: ["—", "Ilimitados", "1", "Varios", "Gestoría + 10"],
-  },
-  {
-    feature: "Portal de clientes con pago",
-    cells: ["Vista", "Sí", "—", "Sí", "Sí"],
-  },
-  {
-    feature: "Facturas recurrentes",
-    cells: ["Vista", "Sí", "—", "Sí", "Sí"],
-  },
-  {
-    feature: "Acceso gestoría / Verifactu",
-    cells: ["Vista", "Sí", "—", "Sí", "Sí"],
-  },
-  {
-    feature: "Copias de seguridad gestionadas",
-    cells: ["—", "Tú", "Sí", "Sí", "Sí"],
-  },
-  {
-    feature: "Precio",
-    cells: ["Gratis", "Gratis", "6 €/mes", "12 €/mes", "29 €/mes"],
-  },
+  { feature: "Facturas y presupuestos en PDF", cells: ["Sí", "Sí", "Sí"] },
+  { feature: "Clientes, cobros y gastos", cells: ["Sí", "Sí", "Sí"] },
+  { feature: "Estimación de impuestos trimestrales", cells: ["Sí", "Sí", "Sí"] },
+  { feature: "Guarda tus datos", cells: ["Se borran cada día", "Sí", "Sí"] },
+  { feature: "Envío de facturas por email", cells: ["—", "Con tu servidor de correo", "Sí"] },
+  { feature: "Quién mantiene el servidor", cells: ["Nosotros", "Tú", "Nosotros"] },
+  { feature: "Precio", cells: ["Gratis", "Gratis", "6 €/mes o 60 €/año"] },
 ];
 
-const COLS = ["Demo", "Self-hosted", "Autónomo", "Pro", "Gestoría"] as const;
+const COLS = ["Demo", "Self-hosted", "Autónomo"] as const;
 
 export function PricingComparison() {
   return (

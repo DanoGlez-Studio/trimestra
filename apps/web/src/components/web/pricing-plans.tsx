@@ -18,6 +18,8 @@ type Plan = {
   cta: string;
   href: string;
   hot?: boolean;
+  /** Announced but not on sale: shown without a price or a way to buy it. */
+  soon?: boolean;
 };
 
 const PLANS: Plan[] = [
@@ -30,7 +32,7 @@ const PLANS: Plan[] = [
     perMonthly: "sin registro",
     perAnnual: "sin registro",
     desc: "Datos de ejemplo que se borran cada día. Ideal para enseñárselo a tu gestoría.",
-    items: ["Todas las pantallas", "Nada se envía al exterior", "Sin tarjeta ni cuenta"],
+    items: ["Recorre la aplicación", "Nada se envía al exterior", "Sin tarjeta ni cuenta"],
     cta: "Abrir la demo",
     href: "/app",
   },
@@ -44,8 +46,8 @@ const PLANS: Plan[] = [
     perAnnual: "para siempre",
     desc: "En tu servidor con Docker. Tus datos nunca salen de tu máquina.",
     items: [
-      "Todas las funciones",
-      "Usuarios ilimitados",
+      "Facturas, presupuestos y gastos",
+      "Impuestos trimestrales",
       "Actualizaciones desde GitHub",
       "Soporte de la comunidad",
     ],
@@ -62,13 +64,15 @@ const PLANS: Plan[] = [
     perAnnual: "al año",
     desc: "Facturas, presupuestos, gastos e impuestos trimestrales. Nosotros nos ocupamos del servidor.",
     items: [
-      "1 usuario",
-      "Facturas, presupuestos y gastos",
-      "Impuestos trimestrales",
+      "Facturas y presupuestos en PDF",
+      "Envío de facturas por email",
+      "Cobros, clientes y gastos",
+      "Estimación de impuestos trimestrales",
       "14 días de prueba",
     ],
     cta: "Empezar prueba",
     href: "/registro?plan=autonomo",
+    hot: true,
   },
   {
     id: "pro",
@@ -78,17 +82,11 @@ const PLANS: Plan[] = [
     priceAnnual: "120 €",
     perMonthly: "al mes",
     perAnnual: "al año",
-    desc: "Todo Autónomo más portal de clientes, facturas recurrentes, gestoría y Verifactu.",
-    items: [
-      "Portal de clientes con pago online",
-      "Facturas recurrentes",
-      "Acceso para la gestoría",
-      "Verifactu",
-      "14 días de prueba",
-    ],
-    cta: "Empezar con Pro",
-    href: "/registro?plan=pro",
-    hot: true,
+    desc: "Estamos preparando un plan con más funciones. Todavía no se puede contratar.",
+    items: ["Portal de clientes"],
+    cta: "Ver en qué trabajamos",
+    href: "/novedades",
+    soon: true,
   },
   {
     id: "gestoria",
@@ -98,15 +96,11 @@ const PLANS: Plan[] = [
     priceAnnual: null,
     perMonthly: "al mes",
     perAnnual: null,
-    desc: "Una gestoría gestiona hasta 10 autónomos desde una sola cuenta.",
-    items: [
-      "Hasta 10 autónomos",
-      "Vista consolidada por cliente",
-      "Exportación del trimestre",
-      "14 días de prueba",
-    ],
-    cta: "Empezar con Gestoría",
-    href: "/registro?plan=gestoria",
+    desc: "Para gestionar varios autónomos desde una sola cuenta. Todavía no se puede contratar.",
+    items: ["Varios autónomos en una cuenta"],
+    cta: "Ver en qué trabajamos",
+    href: "/novedades",
+    soon: true,
   },
 ];
 
@@ -144,7 +138,7 @@ export function PricingPlans() {
       </div>
 
       <p className="m-0 text-center text-sm text-muted">
-        El precio que ves es el que pagas. Los planes alojados incluyen 14 días de prueba.
+        El precio que ves es el que pagas. El plan alojado incluye 14 días de prueba.
       </p>
 
       <div className="grid w-full grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-5">
@@ -173,12 +167,14 @@ export function PricingPlans() {
                 ) : null}
               </div>
               <h2 className="m-0 font-display text-[26px] font-bold">{plan.name}</h2>
-              <div className="flex items-baseline gap-1.5">
-                <strong className="font-display text-4xl font-bold">{price}</strong>
-                <span className="text-sm opacity-80">
-                  {annualLocked ? "solo mensual" : per}
-                </span>
-              </div>
+              {plan.soon ? (
+                <strong className="font-display text-2xl font-bold">Próximamente</strong>
+              ) : (
+                <div className="flex items-baseline gap-1.5">
+                  <strong className="font-display text-4xl font-bold">{price}</strong>
+                  <span className="text-sm opacity-80">{annualLocked ? "solo mensual" : per}</span>
+                </div>
+              )}
               <span className="text-sm leading-relaxed opacity-85">{plan.desc}</span>
               <ul className="m-0 flex-1 list-disc space-y-1 pl-[18px] text-sm leading-relaxed">
                 {plan.items.map((item) => (

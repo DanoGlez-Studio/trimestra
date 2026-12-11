@@ -6,7 +6,7 @@ import { LandingFeatures } from "@/components/web/landing-features";
 export const metadata: Metadata = {
   title: "Facturas, gastos e impuestos para autónomos",
   description:
-    "Panel para autónomos en España: facturas, gastos con foto del ticket e impuestos trimestrales con IGIC e IVA. Source-available (FSL).",
+    "Panel para autónomos en España: facturas, gastos e impuestos trimestrales con IGIC e IVA. Source-available (FSL).",
 };
 
 export default function LandingPage() {
@@ -22,7 +22,7 @@ export default function LandingPage() {
             <span className="text-brand">sin hojas de cálculo.</span>
           </h1>
           <p className="m-0 max-w-[680px] text-lg leading-relaxed text-chrome-soft sm:text-xl">
-            El panel para autónomos en España que factura, guarda tus tickets y te dice cada
+            El panel para autónomos en España que factura, ordena tus gastos y te dice cada
             trimestre cuánto vas a pagar a Hacienda. Con IGIC de serie para Canarias.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -98,10 +98,10 @@ export default function LandingPage() {
             <span className="text-[13px] font-semibold text-brand">CON TRIMESTRA</span>
             <h3 className="m-0 font-display text-[26px] font-bold">Un panel que lo ordena solo</h3>
             <ul className="m-0 list-disc space-y-1 pl-[18px] text-[15px] leading-relaxed text-chrome-soft">
-              <li>PDF profesional al emitir, con tu logo</li>
-              <li>Foto del ticket y gasto guardado en su trimestre</li>
+              <li>PDF profesional de cada factura</li>
+              <li>Cada gasto, guardado en su trimestre</li>
               <li>Modelos 130 y 420 (o 303) estimados al día</li>
-              <li>Importa tus hojas actuales en minutos</li>
+              <li>Lo que te deben, siempre a la vista</li>
             </ul>
           </div>
         </div>
@@ -114,8 +114,8 @@ export default function LandingPage() {
           Gratis si te lo instalas tú.
         </h2>
         <p className="m-0 max-w-[620px] text-lg leading-relaxed text-muted">
-          Trimestra es source-available bajo licencia FSL. Si prefieres no preocuparte de servidores
-          ni copias de seguridad, te lo alojamos nosotros.
+          Trimestra es source-available bajo licencia FSL. Si prefieres no preocuparte de
+          servidores, te lo alojamos nosotros.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <ButtonLink href="/precios" className="px-[22px] py-[15px] font-semibold">

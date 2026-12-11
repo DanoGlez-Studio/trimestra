@@ -1,11 +1,11 @@
 const FAQ = [
   {
     q: "¿Qué pasa con mis datos si cancelo?",
-    a: "Puedes exportar facturas, gastos, clientes y documentos antes de cancelar. Tras la baja conservamos una copia durante un tiempo limitado por si vuelves; después se elimina. Si prefieres borrarlo todo de inmediato, puedes pedirlo desde Ajustes o escribiéndonos.",
+    a: "Tu cuenta pasa a solo lectura: puedes seguir entrando para consultar tus datos y descargar tus facturas y presupuestos en PDF. Para volver a crear o modificar, activa de nuevo tu plan.",
   },
   {
     q: "¿Puedo pasar de self-hosted a hosted (y al revés)?",
-    a: "Sí. Exportas tus datos en self-hosted e importas en la cuenta alojada, o al contrario. El formato de exportación es el mismo en ambas ediciones.",
+    a: "Todavía no hay una herramienta para traspasar los datos de una versión a otra.",
   },
   {
     q: "¿Se añade algo al precio?",
