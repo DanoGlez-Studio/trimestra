@@ -4,9 +4,9 @@ import { normalizePromoCode, PROMO_CODE_PATTERN } from "@/lib/billing/discounts"
 
 /** Validation for every write. Amounts arrive as integer cents. */
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida.");
-const cents = z.number().int("Importe no válido.").min(0, "El importe no puede ser negativo.").max(100_000_000_00);
-const text = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres.`);
+export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida.");
+export const cents = z.number().int("Importe no válido.").min(0, "El importe no puede ser negativo.").max(100_000_000_00);
+export const text = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres.`);
 
 export const clientInput = z.object({
   name: text(200).min(1, "El nombre es obligatorio."),
@@ -24,7 +24,7 @@ export const documentLine = z.object({
   unitPrice: cents,
 });
 
-const documentBase = {
+export const documentBase = {
   clientId: z.string().min(1, "Elige un cliente."),
   date: isoDate,
   lines: z.array(documentLine).min(1, "Añade al menos un concepto.").max(200),

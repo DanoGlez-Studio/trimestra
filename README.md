@@ -9,6 +9,7 @@ Source-available dashboard for freelancers and the self-employed in Spain: invoi
 - **Invoices and quotes**: VAT or IGIC, IRPF withholding, PDF export, and quotes that turn into invoices.
 - **Email and payments**: send invoices by email with the PDF attached, and record full or partial payments.
 - **Clients and expenses**: keep them in one place and search across everything.
+- **Import from Excel or CSV**: bring in existing invoices, quotes, expenses and clients, and review them before saving.
 - **Quarterly taxes**: income and expense summary, estimates for the quarterly returns (VAT, IGIC and IRPF) and a filing calendar. The estimates are a guide; Trimestra does not file returns.
 - **AI agents**: connect Claude, Cursor and others with a personal key, read-only or with permission to prepare drafts.
 - **Account security**: two-step verification by email.
@@ -47,6 +48,10 @@ pnpm dev
 ### Product news
 
 `/novedades` (public) and `/app/novedades` show what is new and what is coming. When a change is worth telling users about, add an entry at the top of `NEWS` in [`apps/web/src/lib/news.ts`](apps/web/src/lib/news.ts), in Spanish and without technical terms. A new `id` turns on the unread dot in the app header. Keep `ROADMAP` in the same file up to date.
+
+### Importing spreadsheets
+
+Settings → Import reads `.xlsx` and `.csv` files in the browser and saves only what the person reviews. The formats it recognises are in [`apps/web/src/lib/import`](apps/web/src/lib/import): one sheet per invoice or quote (`document-sheet.ts`), yearly expense summaries by month (`monthly-sheet.ts`) and lists (`table-sheet.ts`).
 
 ### AI agents
 
