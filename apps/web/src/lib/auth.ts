@@ -5,6 +5,10 @@ import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
 import { db, schema } from "@/db";
 import { sendEmail } from "./email";
+import { requestOrigin } from "./emails/origin";
+import { loginLinkEmail } from "./emails/templates";
+
+const MAGIC_LINK_MINUTES = 15;
 
 /**
  * Authentication with Better Auth: email + password and magic links.
@@ -43,13 +47,10 @@ export const auth = betterAuth({
   },
   plugins: [
     magicLink({
-      expiresIn: 60 * 15,
-      sendMagicLink: async ({ email, url }) => {
-        await sendEmail({
-          to: email,
-          subject: "Tu enlace para entrar en Trimestra",
-          text: `Hola:\n\nEntra en Trimestra con este enlace (caduca en 15 minutos):\n${url}\n\nSi no lo has pedido tú, ignora este email.`,
-        });
+      expiresIn: 60 * MAGIC_LINK_MINUTES,
+      sendMagicLink: async ({ email, url }, ctx) => {
+        const origin = requestOrigin(ctx?.request?.headers.get("user-agent"));
+        await sendEmail({ to: email, ...loginLinkEmail({ url, minutes: MAGIC_LINK_MINUTES, origin }) });
       },
     }),
     // Must be last: lets server actions set the session cookie.

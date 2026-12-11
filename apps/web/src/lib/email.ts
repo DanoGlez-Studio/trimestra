@@ -1,10 +1,15 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
+import { LOGO_CID, LOGO_PNG_BASE64 } from "./emails/logo";
 
 export interface OutgoingEmail {
   to: string;
   subject: string;
   text: string;
+  /** Without it the message goes out as plain text only. */
+  html?: string;
+  /** Replaces the display name of SMTP_FROM; the address never changes. */
+  fromName?: string;
   replyTo?: string;
   attachments?: { filename: string; content: Uint8Array; contentType: string }[];
 }
@@ -37,6 +42,12 @@ export function isEmailConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST);
 }
 
+function sender(fromName?: string): string | { name: string; address: string } {
+  const from = process.env.SMTP_FROM ?? "Trimestra <no-reply@localhost>";
+  if (!fromName) return from;
+  return { name: fromName, address: /<([^<>]+)>\s*$/.exec(from)?.[1] ?? from.trim() };
+}
+
 export async function sendEmail(message: OutgoingEmail): Promise<void> {
   const smtp = getTransporter();
   if (!smtp) {
@@ -49,15 +60,29 @@ export async function sendEmail(message: OutgoingEmail): Promise<void> {
     return;
   }
   await smtp.sendMail({
-    from: process.env.SMTP_FROM ?? "Trimestra <no-reply@localhost>",
+    from: sender(message.fromName),
     to: message.to,
     replyTo: message.replyTo,
     subject: message.subject,
     text: message.text,
-    attachments: message.attachments?.map((a) => ({
-      filename: a.filename,
-      content: Buffer.from(a.content),
-      contentType: a.contentType,
-    })),
+    html: message.html,
+    attachments: [
+      ...(message.attachments ?? []).map((a) => ({
+        filename: a.filename,
+        content: Buffer.from(a.content),
+        contentType: a.contentType,
+      })),
+      ...(message.html?.includes(`cid:${LOGO_CID}`)
+        ? [
+            {
+              filename: "trimestra.png",
+              content: Buffer.from(LOGO_PNG_BASE64, "base64"),
+              contentType: "image/png",
+              contentDisposition: "inline" as const,
+              cid: LOGO_CID,
+            },
+          ]
+        : []),
+    ],
   });
 }
