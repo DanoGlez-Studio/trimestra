@@ -1,6 +1,6 @@
 import { type QuarterRef, isInQuarter, quarterOf } from "./dates";
 import { type Cents, percentOf } from "./money";
-import { INCOME_TAX_PREPAYMENT_PERCENT } from "./tax";
+import { findDocumentRate, INCOME_TAX_PREPAYMENT_PERCENT, type IndirectTax, REGIONS, type TaxRegion } from "./tax";
 
 export interface IssuedInvoiceForTax {
   date: string;
@@ -24,7 +24,7 @@ export interface QuarterSummary {
   netIncome: Cents;
   outputTax: Cents;
   inputTax: Cents;
-  /** Indirect tax to pay (IGIC model 420 or IVA model 303). Negative = to offset. */
+  /** All indirect tax together. Screens use `estimateIndirectTaxes`, which separates IVA and IGIC. */
   indirectTaxResult: Cents;
   /** Estimated income tax prepayment (model 130). Never negative. */
   incomeTaxPrepayment: Cents;
@@ -83,4 +83,51 @@ export function summarizeQuarter(
     indirectTaxResult: outputTax - inputTax,
     incomeTaxPrepayment: Math.max(0, prepayment),
   };
+}
+
+export interface IndirectTaxEstimate {
+  region: TaxRegion;
+  tax: IndirectTax;
+  /** Quarterly return: 420 for IGIC, 303 for IVA. */
+  model: string;
+  outputTax: Cents;
+  inputTax: Cents;
+  /** To pay. Negative = to offset. */
+  result: Cents;
+}
+
+/**
+ * Indirect tax of a quarter, one estimate per tax: somebody who moves between
+ * regions files IVA and IGIC in different returns, and they never offset each
+ * other. Usually there is only one, and a quarter keeps the tax it was invoiced
+ * with even if the region changes later.
+ *
+ * Expenses do not record which tax they carry: they go with the only tax of the
+ * quarter or, when it mixes both, with the one of the current region.
+ */
+export function estimateIndirectTaxes(
+  ref: QuarterRef,
+  invoices: { date: string; taxRateId: string; tax: Cents }[],
+  expenses: ExpenseForTax[],
+  currentRegion: TaxRegion,
+): IndirectTaxEstimate[] {
+  const charged = invoices
+    .filter((i) => isInQuarter(i.date, ref))
+    .map((i) => ({ region: findDocumentRate(i.taxRateId).region, tax: i.tax }));
+  const others = new Set(charged.map((i) => i.region).filter((region) => region !== currentRegion));
+  const usesCurrent = others.size === 0 || charged.some((i) => i.region === currentRegion);
+  const regions = usesCurrent ? [currentRegion, ...others] : [...others];
+  const inputTax = sum(expenses.filter((e) => e.deductible && isInQuarter(e.date, ref)).map((e) => e.tax));
+
+  return regions.map((region, index) => {
+    const output = sum(charged.filter((i) => i.region === region).map((i) => i.tax));
+    const input = index === 0 ? inputTax : 0;
+    const { tax, quarterlyModel } = REGIONS[region];
+    return { region, tax, model: quarterlyModel, outputTax: output, inputTax: input, result: output - input };
+  });
+}
+
+/** What the indirect taxes add to the quarter's bill: one to offset does not reduce the other. */
+export function indirectTaxTotal(taxes: IndirectTaxEstimate[]): Cents {
+  return taxes.length === 1 ? taxes[0].result : sum(taxes.map((t) => Math.max(0, t.result)));
 }

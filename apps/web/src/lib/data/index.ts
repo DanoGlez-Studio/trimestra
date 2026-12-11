@@ -7,7 +7,7 @@ import "server-only";
 import {
   computeInvoiceTotals,
   deriveInvoiceStatus,
-  findRate,
+  findDocumentRate,
   type InvoiceStatus,
   type InvoiceTotals,
 } from "@trimestra/core";
@@ -112,10 +112,10 @@ const getRawInvoices = cache(async (): Promise<Invoice[]> => {
 
 /** Invoices with client, totals and derived status, newest first. */
 export const getInvoices = cache(async (): Promise<InvoiceView[]> => {
-  const [profile, clients, invoices] = await Promise.all([getProfile(), getClients(), getRawInvoices()]);
+  const [clients, invoices] = await Promise.all([getClients(), getRawInvoices()]);
   const today = getToday();
   return invoices.map((invoice) => {
-    const rate = findRate(profile.region, invoice.taxRateId);
+    const rate = findDocumentRate(invoice.taxRateId);
     const totals = computeInvoiceTotals({
       lines: invoice.lines,
       taxPercent: rate.percent,

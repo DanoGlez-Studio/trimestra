@@ -1,23 +1,22 @@
 import Link from "next/link";
 import {
   formatEUR,
+  indirectTaxTotal,
   INCOME_TAX_MODEL,
   quarterMonthsLabel,
   type QuarterSummary,
-  type IndirectTax,
+  type IndirectTaxEstimate,
 } from "@trimestra/core";
 
 export function QuarterCard({
   summary,
-  indirectModel,
-  indirectTax,
+  indirectTaxes,
 }: {
   summary: QuarterSummary;
-  indirectModel: string;
-  indirectTax: IndirectTax;
+  indirectTaxes: IndirectTaxEstimate[];
 }) {
   const { year, quarter } = summary.ref;
-  const total = summary.incomeTaxPrepayment + summary.indirectTaxResult;
+  const total = summary.incomeTaxPrepayment + indirectTaxTotal(indirectTaxes);
 
   return (
     <section
@@ -53,12 +52,14 @@ export function QuarterCard({
         </span>
         <span>{formatEUR(summary.incomeTaxPrepayment)}</span>
       </div>
-      <div className="flex justify-between text-sm">
-        <span>
-          Modelo {indirectModel} · {indirectTax}
-        </span>
-        <span>{formatEUR(summary.indirectTaxResult)}</span>
-      </div>
+      {indirectTaxes.map(({ model, tax, result }) => (
+        <div key={model} className="flex justify-between text-sm">
+          <span>
+            Modelo {model} · {tax}
+          </span>
+          <span>{formatEUR(result)}</span>
+        </div>
+      ))}
       <div className="flex items-baseline justify-between border-t border-chrome-border pt-1.5">
         <span className="text-sm">Total</span>
         <span className="font-display text-[28px] font-bold">{formatEUR(total)}</span>

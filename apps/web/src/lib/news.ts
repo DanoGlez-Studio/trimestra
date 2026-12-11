@@ -34,6 +34,17 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-cambio-region-fiscal",
+    date: "2026-12-11",
+    title: "Cambia de región fiscal sin perder nada",
+    summary: "Si te mudas, tus facturas y presupuestos anteriores conservan su impuesto y su importe.",
+    changes: [
+      { kind: "fixed", text: "Tus facturas, presupuestos y PDF se abren con normalidad después de cambiar de región fiscal." },
+      { kind: "improved", text: "Si en un trimestre tienes facturas con IVA y con IGIC, ves por separado lo que toca en el modelo 303 y en el 420." },
+      { kind: "improved", text: "Si un borrador lleva el impuesto de tu región anterior, te avisamos para que lo revises antes de emitirlo." },
+    ],
+  },
+  {
     id: "2026-12-11-diseno-documentos",
     date: "2026-12-11",
     title: "Tus facturas y presupuestos, a tu manera",

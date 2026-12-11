@@ -1,4 +1,4 @@
-import { findRate, formatEUR } from "@trimestra/core";
+import { findDocumentRate, formatEUR } from "@trimestra/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InvoiceDocument } from "@/components/portal/invoice-document";
@@ -47,7 +47,7 @@ async function PortalInvoiceContent({ params, searchParams }: PortalInvoicePageP
     notFound();
   }
 
-  const taxRate = findRate(profile.region, invoice.taxRateId);
+  const taxRate = findDocumentRate(invoice.taxRateId);
 
   return (
     <>

@@ -2,14 +2,20 @@ import { describe, expect, it } from "vitest";
 import {
   computeInvoiceTotals,
   deriveInvoiceStatus,
+  estimateIndirectTaxes,
   filingDeadline,
+  findDocumentRate,
+  findRate,
   formatDate,
   formatEUR,
   formatInvoiceNumber,
   formatLongDate,
+  indirectTaxTotal,
+  isRateOfRegion,
   parseEUR,
   quarterOf,
   quarterRange,
+  REGIONS,
   summarizeQuarter,
 } from "./index";
 
@@ -127,5 +133,53 @@ describe("expense categories", () => {
     expect(merged[0]).toBe("Software y suscripciones");
     expect(merged.filter((c) => c === "Otros")).toHaveLength(1);
     expect(merged.at(-1)).toBe("Coworking");
+  });
+});
+
+describe("tax rates", () => {
+  it("finds the rate of a document whatever the current region is", () => {
+    expect(findDocumentRate("iva-21")).toMatchObject({ percent: 21, region: "peninsula", tax: "IVA" });
+    expect(findDocumentRate("igic-7")).toMatchObject({ percent: 7, region: "canarias", tax: "IGIC" });
+    expect(() => findDocumentRate("iva-99")).toThrow("iva-99");
+  });
+
+  it("only offers the rates of the current region to new documents", () => {
+    expect(isRateOfRegion("canarias", "igic-7")).toBe(true);
+    expect(isRateOfRegion("canarias", "iva-21")).toBe(false);
+    expect(() => findRate("canarias", "iva-21")).toThrow();
+  });
+
+  it("never repeats a rate id between regions", () => {
+    const ids = Object.values(REGIONS).flatMap((r) => r.rates.map((rate) => rate.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("indirect taxes of a quarter", () => {
+  const ref = { year: 2026, quarter: 4 } as const;
+  const iva = { date: "2026-10-05", taxRateId: "iva-21", tax: 21000 };
+  const igic = { date: "2026-12-05", taxRateId: "igic-7", tax: 3500 };
+  const expense = { date: "2026-11-05", base: 100000, tax: 7000, deductible: true };
+
+  it("separates IVA and IGIC, with the expenses in the current region", () => {
+    const taxes = estimateIndirectTaxes(ref, [iva, igic], [expense], "canarias");
+    expect(taxes).toMatchObject([
+      { tax: "IGIC", model: "420", outputTax: 3500, inputTax: 7000, result: -3500 },
+      { tax: "IVA", model: "303", outputTax: 21000, inputTax: 0, result: 21000 },
+    ]);
+    // The IGIC to offset does not reduce the IVA to pay.
+    expect(indirectTaxTotal(taxes)).toBe(21000);
+  });
+
+  it("keeps the tax a past quarter was invoiced with, expenses included", () => {
+    const taxes = estimateIndirectTaxes(ref, [iva], [expense], "canarias");
+    expect(taxes).toMatchObject([{ model: "303", outputTax: 21000, inputTax: 7000, result: 14000 }]);
+    expect(indirectTaxTotal(taxes)).toBe(14000);
+  });
+
+  it("uses the current region without invoices, and ignores other quarters and non-deductible expenses", () => {
+    const outside = [{ ...iva, date: "2026-09-30" }];
+    const taxes = estimateIndirectTaxes(ref, outside, [{ ...expense, deductible: false }], "canarias");
+    expect(taxes).toMatchObject([{ model: "420", outputTax: 0, inputTax: 0 }]);
   });
 });

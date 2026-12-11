@@ -1,4 +1,4 @@
-import { computeInvoiceTotals, findRate } from "@trimestra/core";
+import { computeInvoiceTotals, findDocumentRate } from "@trimestra/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PortalFooter } from "@/components/portal/portal-footer";
@@ -49,7 +49,7 @@ async function PortalQuoteContent({ params, searchParams }: PortalQuotePageProps
     notFound();
   }
 
-  const taxRate = findRate(profile.region, quote.taxRateId);
+  const taxRate = findDocumentRate(quote.taxRateId);
   const totals = computeInvoiceTotals({
     lines: quote.lines,
     taxPercent: taxRate.percent,

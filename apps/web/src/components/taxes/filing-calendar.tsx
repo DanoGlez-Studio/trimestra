@@ -9,11 +9,12 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Chip, type ChipTone } from "@/components/ui/status-chip";
 
 const QUARTERS: readonly Quarter[] = [1, 2, 3, 4];
+const LIST = new Intl.ListFormat("es");
 
 export function FilingCalendar({
   year,
   incomeModel,
-  indirectModel,
+  indirectModels,
   indirectTax,
   today,
   selectedQuarter,
@@ -21,7 +22,8 @@ export function FilingCalendar({
 }: {
   year: number;
   incomeModel: string;
-  indirectModel: string;
+  /** Indirect tax returns of a quarter: two if it mixes IVA and IGIC. */
+  indirectModels: (quarter: Quarter) => string[];
   indirectTax: IndirectTax;
   today: string;
   selectedQuarter: Quarter;
@@ -47,7 +49,7 @@ export function FilingCalendar({
               >
                 <span className="font-mono text-[13px]">{formatDate(deadline)}</span>
                 <span>
-                  Modelos {incomeModel} y {indirectModel} · T{quarter}
+                  Modelos {LIST.format([incomeModel, ...indirectModels(quarter)])} · T{quarter}
                 </span>
                 <Chip tone={tone}>{label}</Chip>
               </li>

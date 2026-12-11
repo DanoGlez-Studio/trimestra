@@ -12,7 +12,15 @@ export const DEMO_ERROR = "En la demo no se guardan cambios.";
 const READ_ONLY_ERROR = "Tu acceso a este espacio es de solo lectura.";
 const NO_PLAN_ERROR = "Necesitas una suscripción activa para guardar cambios. Puedes activarla en Plan y facturación.";
 
-export class ActionError extends Error {}
+/** Expected failure, shown to the user; `fieldErrors` marks the fields to review. */
+export class ActionError extends Error {
+  constructor(
+    message: string,
+    readonly fieldErrors?: Record<string, string>,
+  ) {
+    super(message);
+  }
+}
 
 /** The person may edit this workspace: never in the demo, never for viewers. */
 async function requireEditor(): Promise<CurrentWorkspace> {
@@ -57,7 +65,7 @@ export async function runAction<T>(body: () => Promise<T>): Promise<ActionResult
   try {
     return { ok: true, data: await body() };
   } catch (error) {
-    if (error instanceof ActionError) return { ok: false, error: error.message };
+    if (error instanceof ActionError) return { ok: false, error: error.message, fieldErrors: error.fieldErrors };
     // redirect() and notFound() use thrown errors; let Next handle them.
     if (error && typeof error === "object" && "digest" in error) throw error;
     console.error("[action]", error);
