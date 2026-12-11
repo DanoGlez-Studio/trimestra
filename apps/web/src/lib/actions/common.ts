@@ -10,6 +10,8 @@ export type ActionResult<T = undefined> =
 
 export const DEMO_ERROR = "En la demo no se guardan cambios.";
 const READ_ONLY_ERROR = "Tu acceso a este espacio es de solo lectura.";
+const AGENT_READ_ONLY_ERROR = "Esta clave es de solo lectura. Crea otra con permiso de escritura en Ajustes, Agentes de IA.";
+const AGENT_FORBIDDEN_ERROR = "Un agente de IA no puede hacer este cambio. Hazlo en la web.";
 const NO_PLAN_ERROR = "Necesitas una suscripción activa para guardar cambios. Puedes activarla en Plan y facturación.";
 
 /** Expected failure, shown to the user; `fieldErrors` marks the fields to review. */
@@ -27,6 +29,7 @@ async function requireEditor(): Promise<CurrentWorkspace> {
   const workspace = await getCurrentWorkspace();
   if (workspace.demo) throw new ActionError(DEMO_ERROR);
   if (workspace.role === "viewer") throw new ActionError(READ_ONLY_ERROR);
+  if (workspace.agent && !workspace.agent.canWrite) throw new ActionError(AGENT_READ_ONLY_ERROR);
   return workspace;
 }
 
@@ -40,9 +43,21 @@ export async function requireWritableWorkspace(): Promise<CurrentWorkspace> {
   return workspace;
 }
 
+/**
+ * The signed-in person, never an AI agent: for anything that concerns the
+ * account itself rather than its invoices, clients or expenses.
+ */
+export async function requirePerson(): Promise<CurrentWorkspace & { userId: string }> {
+  const workspace = await getCurrentWorkspace();
+  if (workspace.demo || !workspace.userId) throw new ActionError(DEMO_ERROR);
+  if (workspace.agent) throw new ActionError(AGENT_FORBIDDEN_ERROR);
+  return { ...workspace, userId: workspace.userId };
+}
+
 /** For the fiscal profile, which can be filled in before choosing a plan. */
 export async function requireOwner(): Promise<CurrentWorkspace> {
   const workspace = await requireEditor();
+  if (workspace.agent) throw new ActionError(AGENT_FORBIDDEN_ERROR);
   if (workspace.role !== "owner") throw new ActionError("Solo la persona titular puede hacer este cambio.");
   return workspace;
 }

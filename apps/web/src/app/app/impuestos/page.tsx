@@ -1,12 +1,4 @@
-import {
-  estimateIndirectTaxes,
-  filingDeadline,
-  INCOME_TAX_MODEL,
-  isInQuarter,
-  type Quarter,
-  REGIONS,
-  summarizeQuarter,
-} from "@trimestra/core";
+import { INCOME_TAX_MODEL, type Quarter, REGIONS } from "@trimestra/core";
 import { Suspense } from "react";
 import { DemoGuardButton } from "@/components/app/demo-guard";
 import { PageHeader } from "@/components/app/page-header";
@@ -18,6 +10,7 @@ import { TaxSummaryTiles } from "@/components/taxes/tax-summary";
 import { ListSkeleton } from "@/components/ui/states";
 import { getExpenses, getInvoices, getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
+import { estimateQuarter, taxableInvoices } from "@/lib/taxes";
 
 export const metadata = { title: "Impuestos y trimestres" };
 
@@ -56,40 +49,10 @@ async function TaxesContent({ searchParams }: TaxesPageProps) {
   const ref = { year: filters.year, quarter: filters.quarter };
   const region = REGIONS[profile.region];
 
-  const activeInvoices = invoices.filter(
-    (inv) => inv.displayStatus !== "draft" && inv.displayStatus !== "void",
-  );
-
-  const taxInvoices = activeInvoices.map((inv) => ({
-    date: inv.date,
-    base: inv.totals.base,
-    tax: inv.totals.tax,
-    irpf: inv.totals.irpf,
-  }));
-
-  const taxExpenses = expenses.map((e) => ({
-    date: e.date,
-    base: e.base,
-    tax: e.tax,
-    deductible: e.deductible,
-  }));
-
-  const summary = summarizeQuarter(ref, taxInvoices, taxExpenses);
-
-  const indirectTaxesOf = (quarter: Quarter) =>
-    estimateIndirectTaxes(
-      { year: filters.year, quarter },
-      activeInvoices.map((inv) => ({ date: inv.date, taxRateId: inv.taxRateId, tax: inv.totals.tax })),
-      taxExpenses,
-      profile.region,
-    );
-  const indirectTaxes = indirectTaxesOf(filters.quarter);
-
-  const irpfWithheld = taxInvoices
-    .filter((inv) => isInQuarter(inv.date, ref))
-    .reduce((sum, inv) => sum + inv.irpf, 0);
-
-  const deadline = filingDeadline(ref);
+  const activeInvoices = taxableInvoices(invoices);
+  const { summary, indirectTaxes, irpfWithheld, deadline } = estimateQuarter(ref, invoices, expenses, profile.region);
+  const modelsOf = (quarter: Quarter) =>
+    estimateQuarter({ year: filters.year, quarter }, invoices, expenses, profile.region).indirectTaxes.map((t) => t.model);
   const years = getAvailableYears(
     [...activeInvoices.map((inv) => inv.date), ...expenses.map((e) => e.date)],
     today,
@@ -135,7 +98,7 @@ async function TaxesContent({ searchParams }: TaxesPageProps) {
         <FilingCalendar
           year={filters.year}
           incomeModel={INCOME_TAX_MODEL}
-          indirectModels={(quarter) => indirectTaxesOf(quarter).map((t) => t.model)}
+          indirectModels={modelsOf}
           indirectTax={region.tax}
           today={today}
           selectedQuarter={filters.quarter}

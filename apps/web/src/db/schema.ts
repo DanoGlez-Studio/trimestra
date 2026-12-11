@@ -178,6 +178,35 @@ export const workspaceMembers = mysqlTable(
 );
 
 /**
+ * Keys that let an AI agent act for a person in a workspace (see `lib/agents`).
+ * Only the hash is stored, so a copy of the database cannot be used to connect.
+ * Revoking a key deletes its row.
+ */
+export const agentTokens = mysqlTable(
+  "agent_tokens",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    userId: idColumn("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Chosen by the person, to tell their keys apart. */
+    name: varchar("name", { length: 80 }).notNull(),
+    /** SHA-256 of the key, in hexadecimal. */
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    /** Last characters of the key, shown in the list. */
+    hint: varchar("hint", { length: 8 }).notNull(),
+    scope: mysqlEnum("scope", ["read", "write"]).notNull(),
+    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    lastUsedAt: timestamp("last_used_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [index("agent_tokens_user_idx").on(t.userId, t.workspaceId), index("agent_tokens_workspace_idx").on(t.workspaceId)],
+);
+
+/**
  * Hosted edition only: the Stripe subscription of each workspace. Stripe is the
  * source of truth; this row is a copy kept up to date by `lib/billing/sync`.
  * The row is created with just the customer, before the first checkout.

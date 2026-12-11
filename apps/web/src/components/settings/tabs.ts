@@ -7,6 +7,7 @@ export const SETTINGS_TABS = [
   { id: "documentos", label: "Diseño de documentos" },
   { id: "seguridad", label: "Seguridad" },
   { id: "usuarios", label: "Usuarios y permisos" },
+  { id: "agentes", label: "Agentes de IA" },
   { id: "importar", label: "Importar" },
   { id: "telemetria", label: "Telemetría", modes: ["selfhosted", "demo"] as const },
   { id: "plan", label: "Plan y facturación", modes: ["hosted", "demo"] as const },

@@ -1,5 +1,6 @@
 import { NotAvailableYet } from "@/components/ui/states";
 import type { Profile } from "@/lib/data";
+import { AgentsSection } from "./agents-section";
 import { DocumentsSection } from "./documents-section";
 import { FiscalSection } from "./fiscal-section";
 import { ImportSection } from "./import-section";
@@ -38,6 +39,8 @@ export function SettingsPanel({
       ) : (
         <NotAvailableYet hint="Aquí podrás dar acceso a tu gestoría o a otras personas." />
       );
+    case "agentes":
+      return <AgentsSection demo={demo} />;
     case "importar":
       return demo ? (
         <ImportSection demo={demo} />

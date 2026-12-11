@@ -16,8 +16,8 @@ const SUBSCRIPTION_PAGE = "/app/suscripcion";
 
 /** Only the owner of the workspace handles its subscription. */
 async function requireBillingOwner(): Promise<string> {
-  const { workspaceId, role, demo } = await getCurrentWorkspace();
-  if (demo || !isBillingEnabled()) redirect("/app");
+  const { workspaceId, role, demo, agent } = await getCurrentWorkspace();
+  if (demo || agent || !isBillingEnabled()) redirect("/app");
   if (role !== "owner") redirect(`${SUBSCRIPTION_PAGE}?error=owner`);
   return workspaceId;
 }

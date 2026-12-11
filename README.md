@@ -40,6 +40,10 @@ pnpm dev
 
 `/novedades` (public) and `/app/novedades` show what is new and what is coming. When a change is worth telling users about, add an entry at the top of `NEWS` in [`apps/web/src/lib/news.ts`](apps/web/src/lib/news.ts), in Spanish and without technical terms. A new `id` turns on the unread dot in the app header. Keep `ROADMAP` in the same file up to date.
 
+### AI agents
+
+People can connect Claude, Cursor and other AI agents to their data with a personal key. The user guide is at `/agentes`; how it works and how to extend it, in [docs/ai-agents.md](docs/ai-agents.md).
+
 ## License
 
 Trimestra is **source-available** under the [Functional Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2)](LICENSE.md).
