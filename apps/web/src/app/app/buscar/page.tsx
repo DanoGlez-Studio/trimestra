@@ -9,7 +9,7 @@ import { EMPTY_QUOTE_FILTERS, filterQuotes, toQuoteViews } from "@/components/qu
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ListSkeleton } from "@/components/ui/states";
 import { InvoiceStatusChip, QuoteStatusChip } from "@/components/ui/status-chip";
-import { getClients, getExpenses, getInvoices, getProfile, getQuotes } from "@/lib/data";
+import { getClients, getExpenses, getInvoices, getQuotes } from "@/lib/data";
 
 export const metadata = { title: "Buscar" };
 
@@ -64,12 +64,11 @@ async function SearchContent({ searchParams }: SearchPageProps) {
     );
   }
 
-  const [invoices, quotes, clients, expenses, profile] = await Promise.all([
+  const [invoices, quotes, clients, expenses] = await Promise.all([
     getInvoices(),
     getQuotes(),
     getClients(),
     getExpenses(),
-    getProfile(),
   ]);
 
   const listHref = (path: string) => `${path}?q=${encodeURIComponent(query)}`;
@@ -89,7 +88,7 @@ async function SearchContent({ searchParams }: SearchPageProps) {
     {
       title: "Presupuestos",
       href: listHref("/app/presupuestos"),
-      results: filterQuotes(toQuoteViews(quotes, clients, profile), { ...EMPTY_QUOTE_FILTERS, query }).map((quote) => ({
+      results: filterQuotes(toQuoteViews(quotes, clients), { ...EMPTY_QUOTE_FILTERS, query }).map((quote) => ({
         id: quote.id,
         href: `/app/presupuestos?q=${encodeURIComponent(quote.number)}`,
         title: `${quote.number} · ${quote.client.name}`,

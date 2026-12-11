@@ -1,4 +1,4 @@
-import { computeInvoiceTotals, findRate } from "@trimestra/core";
+import { computeInvoiceTotals, findDocumentRate } from "@trimestra/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AttentionCards } from "@/components/portal/attention-cards";
@@ -53,7 +53,7 @@ async function DocumentosContent({ searchParams }: DocumentosPageProps) {
   const clientQuotes = quotes
     .filter((quote) => quote.clientId === clientId && quote.status !== "draft")
     .map((quote) => {
-      const rate = findRate(profile.region, quote.taxRateId);
+      const rate = findDocumentRate(quote.taxRateId);
       const totals = computeInvoiceTotals({
         lines: quote.lines,
         taxPercent: rate.percent,

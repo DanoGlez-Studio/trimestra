@@ -7,6 +7,7 @@ import { PendingInvoices } from "@/components/dashboard/pending-invoices";
 import { QuarterCard } from "@/components/dashboard/quarter-card";
 import { getExpenses, getInvoices, getProfile, getToday } from "@/lib/data";
 import {
+  estimateIndirectTaxes,
   filingDeadline,
   formatEUR,
   formatLongDate,
@@ -15,7 +16,6 @@ import {
   monthShort,
   parseISODate,
   quarterOf,
-  REGIONS,
   summarizeQuarter,
 } from "@trimestra/core";
 
@@ -30,7 +30,6 @@ export default async function DashboardPage() {
   const year = todayDate.getUTCFullYear();
   const monthIndex = todayDate.getUTCMonth();
   const quarter = quarterOf(today);
-  const region = REGIONS[profile.region];
   const firstName = profile.name.split(/\s+/)[0] ?? profile.name;
 
   const activeInvoices = invoices.filter(
@@ -59,6 +58,13 @@ export default async function DashboardPage() {
     })),
   );
 
+  const indirectTaxes = estimateIndirectTaxes(
+    quarter,
+    activeInvoices.map((inv) => ({ date: inv.date, taxRateId: inv.taxRateId, tax: inv.totals.tax })),
+    expenses,
+    profile.region,
+  );
+
   const pending = invoices.filter((inv) => inv.due > 0 && PENDING_STATUSES.has(inv.displayStatus));
   const totalDue = pending.reduce((sum, inv) => sum + inv.due, 0);
 
@@ -76,14 +82,16 @@ export default async function DashboardPage() {
       tone: "danger",
       sortKey: deadlineIso,
     },
-    {
-      day: deadlineDay,
-      month: deadlineMon,
-      title: `Modelo ${region.quarterlyModel} · ${region.tax} del T${quarter.quarter}`,
-      subtitle: `Estimado ${formatEUR(quarterSummary.indirectTaxResult)}`,
-      tone: "danger",
-      sortKey: deadlineIso,
-    },
+    ...indirectTaxes.map(
+      ({ model, tax, result }): DeadlineItem => ({
+        day: deadlineDay,
+        month: deadlineMon,
+        title: `Modelo ${model} · ${tax} del T${quarter.quarter}`,
+        subtitle: `Estimado ${formatEUR(result)}`,
+        tone: "danger",
+        sortKey: deadlineIso,
+      }),
+    ),
   ];
 
   for (const expense of expenses.filter((e) => e.missingReceipt)) {
@@ -148,8 +156,7 @@ export default async function DashboardPage() {
           <MonthChart year={year} months={monthlyBars} />
           <QuarterCard
             summary={quarterSummary}
-            indirectModel={region.quarterlyModel}
-            indirectTax={region.tax}
+            indirectTaxes={indirectTaxes}
           />
         </div>
 

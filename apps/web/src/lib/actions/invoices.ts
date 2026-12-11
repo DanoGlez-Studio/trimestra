@@ -1,12 +1,13 @@
 "use server";
 
-import { computeInvoiceTotals, findRate } from "@trimestra/core";
+import { computeInvoiceTotals, findDocumentRate } from "@trimestra/core";
 import { and, eq, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
 import { ActionError, fieldErrorsOf, requireWritableWorkspace, runAction, type ActionResult } from "./common";
 import { nextInvoiceNumber } from "./invoice-number";
 import { invoiceInput, paymentInput, type InvoiceInput, type PaymentInput } from "./schemas";
+import { assertDraftCanBeIssued, assertRateOfRegion, regionOf } from "./tax-rate";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -78,6 +79,7 @@ export async function createInvoice(input: InvoiceInput, options: { issue: boole
     const id = crypto.randomUUID();
     await db.transaction(async (tx) => {
       await assertClientInWorkspace(tx, parsed.data.clientId, workspaceId);
+      assertRateOfRegion(await regionOf(tx, workspaceId), parsed.data.taxRateId);
       const number = options.issue ? await assignNumber(tx, workspaceId, parsed.data.date) : null;
       const { lines, ...fields } = parsed.data;
       await tx.insert(schema.invoices).values({
@@ -104,6 +106,7 @@ export async function updateDraftInvoice(id: string, input: InvoiceInput): Promi
       const invoice = await lockInvoice(tx, id, workspaceId);
       if (invoice.status !== "draft") throw new ActionError("Una factura emitida no se puede editar. Crea una rectificativa.");
       await assertClientInWorkspace(tx, parsed.data.clientId, workspaceId);
+      assertRateOfRegion(await regionOf(tx, workspaceId), parsed.data.taxRateId);
       const { lines, ...fields } = parsed.data;
       await tx.update(schema.invoices).set(fields).where(eq(schema.invoices.id, id));
       await replaceLines(tx, id, lines);
@@ -120,6 +123,7 @@ export async function issueInvoice(id: string): Promise<ActionResult<{ number: s
     const number = await db.transaction(async (tx) => {
       const invoice = await lockInvoice(tx, id, workspaceId);
       if (invoice.status !== "draft") throw new ActionError("La factura ya está emitida.");
+      assertDraftCanBeIssued(await regionOf(tx, workspaceId), invoice.taxRateId);
       const assigned = await assignNumber(tx, workspaceId, invoice.date);
       await tx.update(schema.invoices).set({ number: assigned, status: "issued" }).where(eq(schema.invoices.id, id));
       return assigned;
@@ -151,7 +155,7 @@ export async function voidInvoice(id: string): Promise<ActionResult> {
   });
 }
 
-/** Copies an invoice into a new draft dated today. */
+/** Copies an invoice into a new draft dated today. A tax of another region is kept, and reviewed before issuing. */
 export async function duplicateInvoice(id: string, today: string): Promise<ActionResult<{ id: string }>> {
   return runAction(async () => {
     const { workspaceId } = await requireWritableWorkspace();
@@ -199,14 +203,10 @@ export async function registerPayment(input: PaymentInput): Promise<ActionResult
       if (invoice.status === "draft" || invoice.status === "void") {
         throw new ActionError("Solo se registran cobros en facturas emitidas.");
       }
-      const [workspace] = await tx
-        .select({ region: schema.workspaces.region })
-        .from(schema.workspaces)
-        .where(eq(schema.workspaces.id, workspaceId));
       const lines = await tx.select().from(schema.invoiceLines).where(eq(schema.invoiceLines.invoiceId, invoice.id));
       const { total } = computeInvoiceTotals({
         lines,
-        taxPercent: findRate(workspace.region, invoice.taxRateId).percent,
+        taxPercent: findDocumentRate(invoice.taxRateId).percent,
         irpfPercent: invoice.irpfPercent,
       });
       const [{ paid }] = await tx

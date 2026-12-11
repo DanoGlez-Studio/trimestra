@@ -67,8 +67,31 @@ export const INCOME_TAX_PREPAYMENT_PERCENT = 20;
 
 export const IRPF_RATES = [0, 7, 15] as const;
 
+/** A rate a new document of this region can use. Throws when the region does not have it. */
 export function findRate(region: TaxRegion, rateId: string): TaxRate {
   const rate = REGIONS[region].rates.find((r) => r.id === rateId);
   if (!rate) throw new Error(`Unknown tax rate "${rateId}" for region "${region}"`);
   return rate;
+}
+
+export function isRateOfRegion(region: TaxRegion, rateId: string): boolean {
+  return REGIONS[region].rates.some((r) => r.id === rateId);
+}
+
+export interface DocumentRate extends TaxRate {
+  region: TaxRegion;
+  tax: IndirectTax;
+}
+
+/**
+ * The rate an existing document was made with, whatever the current region of
+ * the workspace is: changing region must never alter or hide past documents.
+ * Rate ids are unique across regions.
+ */
+export function findDocumentRate(rateId: string): DocumentRate {
+  for (const { region, tax, rates } of Object.values(REGIONS)) {
+    const rate = rates.find((r) => r.id === rateId);
+    if (rate) return { ...rate, region, tax };
+  }
+  throw new Error(`Unknown tax rate "${rateId}"`);
 }

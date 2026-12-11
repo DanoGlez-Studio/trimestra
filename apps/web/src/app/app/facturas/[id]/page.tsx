@@ -1,4 +1,4 @@
-import { findRate } from "@trimestra/core";
+import { findDocumentRate } from "@trimestra/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -49,7 +49,7 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
 
   const demo = isDemo();
   const today = getToday();
-  const taxRate = findRate(profile.region, invoice.taxRateId);
+  const taxRate = findDocumentRate(invoice.taxRateId);
   const history = buildInvoiceHistory(invoice, today);
   const canRegisterPayment =
     invoice.displayStatus !== "draft" && invoice.displayStatus !== "void";

@@ -13,7 +13,7 @@ import { QuoteSummaryTiles } from "@/components/quotes/quote-summary";
 import { QuoteTable } from "@/components/quotes/quote-table";
 import { ButtonLink } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/states";
-import { getClients, getProfile, getQuotes, getToday } from "@/lib/data";
+import { getClients, getQuotes, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Presupuestos" };
@@ -41,16 +41,15 @@ export default function QuotesPage({ searchParams }: QuotesPageProps) {
 }
 
 async function QuotesContent({ searchParams }: QuotesPageProps) {
-  const [quotes, clients, profile, resolvedParams] = await Promise.all([
+  const [quotes, clients, resolvedParams] = await Promise.all([
     getQuotes(),
     getClients(),
-    getProfile(),
     searchParams,
   ]);
   const demo = isDemo();
   const today = getToday();
 
-  const views = toQuoteViews(quotes, clients, profile);
+  const views = toQuoteViews(quotes, clients);
   const filters = parseQuoteFilters(resolvedParams);
   const filtered = filterQuotes(views, filters);
   const summary = summarizeQuotes(filtered);

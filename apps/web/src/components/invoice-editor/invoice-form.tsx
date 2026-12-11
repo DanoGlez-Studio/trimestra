@@ -4,8 +4,10 @@ import {
   REGIONS,
   IRPF_RATES,
   computeInvoiceTotals,
+  findDocumentRate,
   findRate,
   formatEUR,
+  isRateOfRegion,
   type InvoiceLine,
 } from "@trimestra/core";
 import Link from "next/link";
@@ -119,7 +121,12 @@ export function InvoiceForm({
   const [date, setDate] = useState(defaults.date);
   const [dueDate, setDueDate] = useState(defaults.dueDate);
   const [lines, setLines] = useState<DraftLine[]>(() => draftLinesFromInvoice(defaults.lines ?? []));
-  const [taxRateId, setTaxRateId] = useState(defaults.taxRateId ?? region.defaultRateId);
+  const [taxRateId, setTaxRateId] = useState(
+    defaults.taxRateId && isRateOfRegion(profile.region, defaults.taxRateId) ? defaults.taxRateId : region.defaultRateId,
+  );
+  /** Set when the draft was made with the tax of another region, so it has to be chosen again. */
+  const previousRate =
+    defaults.taxRateId && !isRateOfRegion(profile.region, defaults.taxRateId) ? findDocumentRate(defaults.taxRateId) : null;
   const [irpfPercent, setIrpfPercent] = useState(defaults.irpfPercent ?? 0);
   const [paymentMethod, setPaymentMethod] = useState(
     defaults.paymentMethod && paymentOptions.includes(defaults.paymentMethod)
@@ -450,6 +457,13 @@ export function InvoiceForm({
               </select>
               {visibleErrors.taxRateId && <FieldError>{visibleErrors.taxRateId}</FieldError>}
             </label>
+
+            {previousRate && (
+              <p role="status" className="rounded bg-surface-muted px-3 py-2 text-[13px] text-ink">
+                Este borrador llevaba {previousRate.label}. Tu región fiscal usa {region.tax}: revisa el tipo antes de
+                emitir.
+              </p>
+            )}
 
             {taxRate.exemptionNote && (
               <p className="rounded bg-surface-muted px-3 py-2 text-[13px] text-muted italic">

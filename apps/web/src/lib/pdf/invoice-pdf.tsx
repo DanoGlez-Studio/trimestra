@@ -1,4 +1,4 @@
-import { findRate, type InvoiceStatus, type InvoiceTotals } from "@trimestra/core";
+import { findDocumentRate, type InvoiceStatus, type InvoiceTotals } from "@trimestra/core";
 import type { Client, Invoice, Profile } from "@/lib/data/types";
 import { renderDocumentPdf } from "./document-pdf";
 import { DEFAULT_TEMPLATES, type DocumentTemplate } from "./template";
@@ -26,7 +26,7 @@ export async function renderInvoicePdf(
   template: DocumentTemplate = DEFAULT_TEMPLATES.invoice,
   logo: string | null = null,
 ): Promise<Uint8Array> {
-  const taxRate = findRate(profile.region, invoice.taxRateId);
+  const taxRate = findDocumentRate(invoice.taxRateId);
   return renderDocumentPdf(
     {
       kind: "invoice",

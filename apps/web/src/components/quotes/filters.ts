@@ -1,11 +1,11 @@
 import {
   computeInvoiceTotals,
-  findRate,
+  findDocumentRate,
   type Cents,
   type InvoiceTotals,
   type QuoteStatus,
 } from "@trimestra/core";
-import type { Client, Profile, Quote } from "@/lib/data";
+import type { Client, Quote } from "@/lib/data";
 
 export interface QuoteView extends Quote {
   client: Client;
@@ -110,18 +110,17 @@ function matchesNonStatusFilters(quote: QuoteView, filters: QuoteFiltersState, n
   return true;
 }
 
-/** Joins quotes with clients and computes totals for the profile's tax region. */
+/** Joins quotes with clients and computes totals with the rate each quote was made with. */
 export function toQuoteViews(
   quotes: readonly Quote[],
   clients: readonly Client[],
-  profile: Profile,
 ): QuoteView[] {
   const byId = new Map(clients.map((c) => [c.id, c]));
   return quotes
     .map((quote) => {
       const client = byId.get(quote.clientId);
       if (!client) return null;
-      const rate = findRate(profile.region, quote.taxRateId);
+      const rate = findDocumentRate(quote.taxRateId);
       const totals = computeInvoiceTotals({
         lines: quote.lines,
         taxPercent: rate.percent,

@@ -1,7 +1,9 @@
 import {
+  estimateIndirectTaxes,
   filingDeadline,
   INCOME_TAX_MODEL,
   isInQuarter,
+  type Quarter,
   REGIONS,
   summarizeQuarter,
 } from "@trimestra/core";
@@ -74,6 +76,15 @@ async function TaxesContent({ searchParams }: TaxesPageProps) {
 
   const summary = summarizeQuarter(ref, taxInvoices, taxExpenses);
 
+  const indirectTaxesOf = (quarter: Quarter) =>
+    estimateIndirectTaxes(
+      { year: filters.year, quarter },
+      activeInvoices.map((inv) => ({ date: inv.date, taxRateId: inv.taxRateId, tax: inv.totals.tax })),
+      taxExpenses,
+      profile.region,
+    );
+  const indirectTaxes = indirectTaxesOf(filters.quarter);
+
   const irpfWithheld = taxInvoices
     .filter((inv) => isInQuarter(inv.date, ref))
     .reduce((sum, inv) => sum + inv.irpf, 0);
@@ -109,7 +120,7 @@ async function TaxesContent({ searchParams }: TaxesPageProps) {
         <TaxSummaryTiles
           summary={summary}
           irpfWithheld={irpfWithheld}
-          indirectTax={region.tax}
+          indirectTaxes={indirectTaxes}
         />
 
         <ModelEstimateCards
@@ -117,16 +128,14 @@ async function TaxesContent({ searchParams }: TaxesPageProps) {
           irpfWithheld={irpfWithheld}
           deadline={deadline}
           today={today}
-          indirectModel={region.quarterlyModel}
-          indirectTax={region.tax}
-          regionLabel={region.label}
+          indirectTaxes={indirectTaxes}
           demo={demo}
         />
 
         <FilingCalendar
           year={filters.year}
           incomeModel={INCOME_TAX_MODEL}
-          indirectModel={region.quarterlyModel}
+          indirectModels={(quarter) => indirectTaxesOf(quarter).map((t) => t.model)}
           indirectTax={region.tax}
           today={today}
           selectedQuarter={filters.quarter}

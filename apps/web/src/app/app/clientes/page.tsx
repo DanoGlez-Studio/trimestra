@@ -16,7 +16,7 @@ import {
 } from "@/components/clients/filters";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ListSkeleton } from "@/components/ui/states";
-import { getClients, getInvoices, getProfile, getQuotes } from "@/lib/data";
+import { getClients, getInvoices, getQuotes } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Clientes" };
@@ -44,11 +44,10 @@ export default function ClientsPage({ searchParams }: ClientsPageProps) {
 }
 
 async function ClientsContent({ searchParams }: ClientsPageProps) {
-  const [clients, invoices, quotes, profile, resolvedParams] = await Promise.all([
+  const [clients, invoices, quotes, resolvedParams] = await Promise.all([
     getClients(),
     getInvoices(),
     getQuotes(),
-    getProfile(),
     searchParams,
   ]);
   const demo = isDemo();
@@ -61,7 +60,7 @@ async function ClientsContent({ searchParams }: ClientsPageProps) {
   const activeFilters = hasActiveClientFilters(filters);
 
   const clientQuotes = selected
-    ? getClientQuotes(quotes, selected.client.id, profile.region)
+    ? getClientQuotes(quotes, selected.client.id)
     : [];
 
   const countLabel = `${filtered.length} ${filtered.length === 1 ? "cliente" : "clientes"}`;

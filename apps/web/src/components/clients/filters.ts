@@ -1,4 +1,4 @@
-import { type Cents, computeInvoiceTotals, findRate, type TaxRegion } from "@trimestra/core";
+import { type Cents, computeInvoiceTotals, findDocumentRate } from "@trimestra/core";
 import type { Client, InvoiceView, Quote } from "@/lib/data";
 
 export type ClientKindFilter = "empresa" | "particular";
@@ -228,12 +228,11 @@ export function resolveSelectedClient(
 export function getClientQuotes(
   quotes: readonly Quote[],
   clientId: string,
-  region: TaxRegion,
 ): QuoteView[] {
   return quotes
     .filter((q) => q.clientId === clientId)
     .map((quote) => {
-      const rate = findRate(region, quote.taxRateId);
+      const rate = findDocumentRate(quote.taxRateId);
       const totals = computeInvoiceTotals({
         lines: quote.lines,
         taxPercent: rate.percent,

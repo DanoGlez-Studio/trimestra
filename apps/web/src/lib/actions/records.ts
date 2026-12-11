@@ -17,6 +17,7 @@ import {
   type ProfileInput,
   type QuoteInput,
 } from "./schemas";
+import { assertRateOfRegion, regionOf } from "./tax-rate";
 
 /* Clients, expenses, quotes and the workspace's fiscal profile. */
 
@@ -110,6 +111,7 @@ export async function createQuote(input: QuoteInput): Promise<ActionResult<{ id:
         .from(schema.clients)
         .where(and(eq(schema.clients.id, parsed.data.clientId), eq(schema.clients.workspaceId, workspaceId)));
       if (!client) throw new ActionError("El cliente no existe.");
+      assertRateOfRegion(await regionOf(tx, workspaceId), parsed.data.taxRateId);
       const existing = await tx
         .select({ number: schema.quotes.number })
         .from(schema.quotes)
@@ -146,7 +148,10 @@ export async function setQuoteStatus(
   });
 }
 
-/** Turns an accepted quote into a draft invoice with the same client and lines. */
+/**
+ * Turns an accepted quote into a draft invoice with the same client, lines and
+ * tax. If the region changed since, the tax is reviewed before issuing.
+ */
 export async function convertQuoteToInvoice(id: string, today: string): Promise<ActionResult<{ invoiceId: string }>> {
   return runAction(async () => {
     const { workspaceId } = await requireWritableWorkspace();
