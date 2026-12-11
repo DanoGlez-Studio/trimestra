@@ -1,25 +1,33 @@
 # Trimestra
 
-Source-available dashboard for freelancers and the self-employed in Spain: invoices, quotes, expenses, quarterly taxes (VAT, IGIC and IRPF) and a client portal. Self-host it with Docker or use the hosted version.
+Source-available dashboard for freelancers and the self-employed in Spain: invoices, quotes, expenses and quarterly taxes (VAT, IGIC and IRPF). Self-host it with Docker or use the hosted version.
 
-> **Status:** in design. There is no usable release yet.
+> **Status:** early release. You can use it today, and new features are added often. It does **not** send invoice records to the Spanish Tax Agency (Verifactu): check whether that is mandatory for you before invoicing with it.
 
-## Planned features
+## Features
 
-- **Invoices and quotes**: numbering series, VAT or IGIC (including exemptions), IRPF withholding, PDF export, partial payments and recurring invoices.
-- **Expenses**: add them from a photo or PDF of the receipt, with categories, tax-deductible flags and recurring subscriptions.
-- **Quarterly taxes**: income and expense summary, estimates for the quarterly tax returns and a filing calendar.
-- **Social Security**: self-employed contributions, including the flat-rate period.
-- **Clients and client portal**: each client can view, download and pay their invoices, and accept quotes.
-- **Contracts and documents**: fillable templates and an archive organised by year, quarter and client.
+- **Invoices and quotes**: VAT or IGIC, IRPF withholding, PDF export, and quotes that turn into invoices.
+- **Email and payments**: send invoices by email with the PDF attached, and record full or partial payments.
+- **Clients and expenses**: keep them in one place and search across everything.
+- **Quarterly taxes**: income and expense summary, estimates for the quarterly returns (VAT, IGIC and IRPF) and a filing calendar. The estimates are a guide; Trimestra does not file returns.
+- **AI agents**: connect Claude, Cursor and others with a personal key, read-only or with permission to prepare drafts.
+- **Account security**: two-step verification by email.
+
+### Coming next
+
+- **Client portal**: clients will view, download and pay their invoices, and accept quotes.
+- **Receipts**: add an expense from a photo or PDF.
+- **Contracts**: templates filled in with the client's details.
+
+The demo already shows some of these screens with sample data. What is new is listed at [trimestra.danoglez.dev/novedades](https://trimestra.danoglez.dev/novedades) (in Spanish).
 
 ## Ways to use it
 
 | Option | For |
 |---|---|
-| **Demo** | Trying it out with sample data, no sign-up needed. |
-| **Hosted** | [trimestra.danoglez.dev](https://trimestra.danoglez.dev): we run and maintain it. |
-| **Self-hosted** | Free: install it on your own server with Docker. |
+| **Demo** | [trimestra-demo.danoglez.dev](https://trimestra-demo.danoglez.dev): try it with sample data, no sign-up needed. It resets every day. |
+| **Hosted** | [trimestra.danoglez.dev](https://trimestra.danoglez.dev): we run and maintain it. Paid, with a 14-day free trial. |
+| **Self-hosted** | Free: [install it on your own server](https://trimestra.danoglez.dev/instalar) with Docker. |
 
 ## Development
 
