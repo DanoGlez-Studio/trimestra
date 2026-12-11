@@ -1,10 +1,13 @@
 import { addDays } from "@trimestra/core";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CheckoutBillingForm } from "@/components/billing/checkout-billing-form";
 import { CheckoutShell } from "@/components/billing/checkout-shell";
 import { CheckoutSummary } from "@/components/billing/checkout-summary";
 import { resolveCheckoutSelection, TRIAL_DAYS } from "@/components/billing/plans";
 import { ListSkeleton } from "@/components/ui/states";
+import { getBillingAccess } from "@/lib/billing/access";
+import { isEnded } from "@/lib/billing/subscription";
 import { getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
@@ -14,7 +17,7 @@ interface CheckoutPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-/** Hosted plan checkout (UI only; Stripe comes later). Filters live in the URL. */
+/** Hosted plan checkout (payment itself happens in Stripe Checkout). Plan and cycle live in the URL. */
 export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
   return (
     <Suspense
@@ -35,15 +38,25 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
   const [profile, resolvedParams] = await Promise.all([getProfile(), searchParams]);
   const today = getToday();
   const demo = isDemo();
+  const { enabled, subscription } = await getBillingAccess();
+  if (!demo && !enabled) redirect("/app");
+  // Existing subscriptions change plan in the portal, not here.
+  if (!isEnded(subscription?.status)) redirect("/app/suscripcion");
 
   const planRaw = firstParam(resolvedParams.plan);
   const cycleRaw = firstParam(resolvedParams.cycle);
   const { plan, cycle } = resolveCheckoutSelection(planRaw, cycleRaw);
-  const trialEndsAt = addDays(today, TRIAL_DAYS);
+  const trialEndsAt = subscription?.stripeSubscriptionId ? null : addDays(today, TRIAL_DAYS);
 
   return (
     <CheckoutShell>
-      <CheckoutBillingForm profile={profile} demo={demo} />
+      <CheckoutBillingForm
+        profile={profile}
+        demo={demo}
+        planId={plan.id}
+        cycle={cycle}
+        error={firstParam(resolvedParams.error) !== undefined}
+      />
       <CheckoutSummary plan={plan} cycle={cycle} trialEndsAt={trialEndsAt} />
     </CheckoutShell>
   );

@@ -1,12 +1,15 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/app/page-header";
-import {
-  getDemoSubscription,
-  isSubscriptionStatus,
-  type SubscriptionStatus,
-} from "@/components/billing/demo-subscription";
+import { BillingPortalButton } from "@/components/billing/billing-portal-button";
+import { getDemoSubscription, isSubscriptionStatus } from "@/components/billing/demo-subscription";
 import { SubscriptionPanel } from "@/components/billing/subscription-panel";
+import type { SubscriptionStatus } from "@/components/billing/subscription-view";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ListSkeleton } from "@/components/ui/states";
+import { getBillingAccess } from "@/lib/billing/access";
+import { getSubscriptionView } from "@/lib/billing/view";
 import { getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
@@ -17,7 +20,7 @@ interface SubscriptionPageProps {
 }
 
 /**
- * Hosted subscription management (UI only).
+ * Hosted subscription. Changes happen in the Stripe customer portal.
  * Demo status variants: `?status=trial|active|past_due` (default: trial).
  */
 export default function SubscriptionPage({ searchParams }: SubscriptionPageProps) {
@@ -39,10 +42,14 @@ export default function SubscriptionPage({ searchParams }: SubscriptionPageProps
 
 async function SubscriptionContent({ searchParams }: SubscriptionPageProps) {
   const resolvedParams = await searchParams;
-  const today = getToday();
   const demo = isDemo();
   const status = parseStatus(firstParam(resolvedParams.status));
-  const subscription = getDemoSubscription(today, status);
+  const { enabled, subscription: row } = await getBillingAccess();
+  // After the request-time read above: the date cannot be prerendered.
+  const today = getToday();
+  if (!demo && !enabled) redirect("/app");
+  const subscription = demo ? getDemoSubscription(today, status) : await getSubscriptionView(row);
+  const error = firstParam(resolvedParams.error);
 
   return (
     <>
@@ -51,7 +58,31 @@ async function SubscriptionContent({ searchParams }: SubscriptionPageProps) {
         subtitle="Plan actual, método de pago y facturas de la suscripción"
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
-        <SubscriptionPanel subscription={subscription} today={today} demo={demo} />
+        {error ? (
+          <p role="alert" className="m-0 text-sm text-danger">
+            {error === "owner"
+              ? "Solo la persona titular puede gestionar la suscripción."
+              : "No hemos podido abrir la página de gestión. Inténtalo de nuevo en unos minutos."}
+          </p>
+        ) : null}
+        {subscription ? (
+          <SubscriptionPanel subscription={subscription} today={today} demo={demo} />
+        ) : (
+          <Card className="flex flex-col items-start gap-3 p-[22px]">
+            <h2 className="m-0 text-lg font-semibold text-ink">No tienes una suscripción activa</h2>
+            <p className="m-0 text-sm text-muted">
+              Puedes consultar y descargar tus datos. Para crear o modificar, elige un plan.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <ButtonLink href="/checkout">Elegir plan</ButtonLink>
+              {row?.stripeSubscriptionId ? (
+                <BillingPortalButton demo={demo} title="" message="">
+                  Ver facturas anteriores
+                </BillingPortalButton>
+              ) : null}
+            </div>
+          </Card>
+        )}
       </main>
     </>
   );

@@ -1,7 +1,6 @@
 import { formatDate } from "@trimestra/core";
-import { DemoGuardButton } from "@/components/app/demo-guard";
-import type { DemoSubscription } from "./demo-subscription";
-import { daysUntil } from "./demo-subscription";
+import { BillingPortalButton } from "./billing-portal-button";
+import { daysUntil, type SubscriptionView } from "./subscription-view";
 
 /** Top banner for trial remaining days or a failed payment. */
 export function SubscriptionStatusBanner({
@@ -9,7 +8,7 @@ export function SubscriptionStatusBanner({
   today,
   demo,
 }: {
-  subscription: DemoSubscription;
+  subscription: SubscriptionView;
   today: string;
   demo: boolean;
 }) {
@@ -25,14 +24,14 @@ export function SubscriptionStatusBanner({
             Actualiza el método de pago para no perder el acceso a Trimestra.
           </span>
         </div>
-        <DemoGuardButton
+        <BillingPortalButton
           demo={demo}
           variant="danger"
           title="El método de pago no se actualizará"
           message="En la demo no se conecta con la pasarela de pagos. Crea tu cuenta en la versión alojada para gestionar cobros de verdad."
         >
           Actualizar pago
-        </DemoGuardButton>
+        </BillingPortalButton>
       </div>
     );
   }
@@ -45,7 +44,10 @@ export function SubscriptionStatusBanner({
         <strong>
           {days} {days === 1 ? "día" : "días"}
         </strong>{" "}
-        (hasta el {formatDate(subscription.trialEndsAt)}). No se cobrará nada hasta entonces.
+        (hasta el {formatDate(subscription.trialEndsAt)}).{" "}
+        {subscription.cancelAtPeriodEnd
+          ? "Has cancelado la suscripción: no se cobrará nada."
+          : "No se cobrará nada hasta entonces."}
       </div>
     );
   }

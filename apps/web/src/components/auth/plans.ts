@@ -3,6 +3,7 @@
 const PLAN_LABELS: Record<string, string> = {
   autonomo: "Autónomo",
   pro: "Pro",
+  gestoria: "Gestoría",
   selfhosted: "Instálalo tú",
   "self-hosted": "Instálalo tú",
   demo: "Pruébalo ya",

@@ -3,6 +3,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { resolvePlanLabel } from "@/components/auth/plans";
 import { RegisterForm } from "@/components/auth/register-form";
 import { ListSkeleton } from "@/components/ui/states";
+import { resolveCheckoutSelection } from "@/components/billing/plans";
 import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Crear cuenta" };
@@ -31,10 +32,13 @@ async function RegistroContent({ searchParams }: RegistroPageProps) {
   const plan = Array.isArray(raw) ? raw[0] : raw;
   const planLabel = resolvePlanLabel(plan);
   const demo = isDemo();
+  // Keep the chosen plan through the onboarding, up to the checkout.
+  const { plan: selected, cycle } = resolveCheckoutSelection(plan, Array.isArray(params.cycle) ? params.cycle[0] : params.cycle);
+  const nextHref = `/bienvenida?plan=${selected.id}&cycle=${cycle}`;
 
   return (
     <AuthShell active="registro" title="Crea tu cuenta">
-      <RegisterForm demo={demo} planLabel={planLabel} />
+      <RegisterForm demo={demo} planLabel={planLabel} nextHref={nextHref} />
     </AuthShell>
   );
 }

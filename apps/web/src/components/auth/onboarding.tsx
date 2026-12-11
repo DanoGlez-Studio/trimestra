@@ -41,8 +41,8 @@ function validateFiscal(values: {
   return errors;
 }
 
-/** Multi-step onboarding wizard; final step navigates to /app. */
-export function OnboardingWizard() {
+/** Multi-step onboarding wizard; ends in the checkout, or in /app when there is nothing to pay. */
+export function OnboardingWizard({ checkoutHref }: { checkoutHref: string | null }) {
   const baseId = useId();
   const [step, setStep] = useState(0);
   const [fullName, setFullName] = useState("");
@@ -72,7 +72,7 @@ export function OnboardingWizard() {
 
   const isLast = step === STEPS.length - 1;
   const nextLabel =
-    step === 2 ? "Saltar o continuar" : isLast ? "Ir a mi panel" : "Continuar";
+    step === 2 ? "Saltar o continuar" : isLast ? (checkoutHref ? "Empezar la prueba gratis" : "Ir a mi panel") : "Continuar";
 
   return (
     <div className="flex min-h-full flex-col items-center gap-7 bg-bg px-6 py-10 text-ink">
@@ -226,18 +226,20 @@ export function OnboardingWizard() {
                 className={`${AUTH_INPUT} font-mono`}
               />
             </AuthField>
-            <div className="flex flex-wrap gap-2.5">
-              <ButtonLink href="/app/facturas/nueva" className="min-w-[200px] flex-1">
-                Crear mi primera factura
-              </ButtonLink>
-              <ButtonLink
-                href="/app/ajustes"
-                variant="secondary"
-                className="min-w-[200px] flex-1"
-              >
-                Importar desde hojas de cálculo
-              </ButtonLink>
-            </div>
+            {checkoutHref ? null : (
+              <div className="flex flex-wrap gap-2.5">
+                <ButtonLink href="/app/facturas/nueva" className="min-w-[200px] flex-1">
+                  Crear mi primera factura
+                </ButtonLink>
+                <ButtonLink
+                  href="/app/ajustes"
+                  variant="secondary"
+                  className="min-w-[200px] flex-1"
+                >
+                  Importar desde hojas de cálculo
+                </ButtonLink>
+              </div>
+            )}
           </div>
         ) : null}
 
@@ -254,7 +256,7 @@ export function OnboardingWizard() {
             <span />
           )}
           {isLast ? (
-            <Link href="/app" className={NEXT_CTA}>
+            <Link href={checkoutHref ?? "/app"} className={NEXT_CTA}>
               {nextLabel}
             </Link>
           ) : (

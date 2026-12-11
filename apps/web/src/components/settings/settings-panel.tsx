@@ -1,5 +1,4 @@
 import type { Profile } from "@/lib/data";
-import type { Mode } from "@/lib/mode";
 import { FiscalSection } from "./fiscal-section";
 import { ImportSection } from "./import-section";
 import { InvoicesSection } from "./invoices-section";
@@ -13,12 +12,10 @@ import { UsersSection } from "./users-section";
 export function SettingsPanel({
   tab,
   profile,
-  mode,
   demo,
 }: {
   tab: SettingsTabId;
   profile: Profile;
-  mode: Mode;
   demo: boolean;
 }) {
   switch (tab) {
@@ -35,7 +32,7 @@ export function SettingsPanel({
     case "telemetria":
       return <TelemetrySection />;
     case "plan":
-      return <PlanSection mode={mode} demo={demo} />;
+      return <PlanSection />;
     default: {
       const _exhaustive: never = tab;
       return _exhaustive;

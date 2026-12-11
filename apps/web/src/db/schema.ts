@@ -134,6 +134,28 @@ export const workspaceMembers = mysqlTable(
   (t) => [primaryKey({ columns: [t.workspaceId, t.userId] }), index("members_user_idx").on(t.userId)],
 );
 
+/**
+ * Hosted edition only: the Stripe subscription of each workspace. Stripe is the
+ * source of truth; this row is a copy kept up to date by `lib/billing/sync`.
+ * The row is created with just the customer, before the first checkout.
+ */
+export const subscriptions = mysqlTable("subscriptions", {
+  workspaceId: idColumn("workspace_id")
+    .primaryKey()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }).notNull().unique(),
+  /** NULL until the first checkout is completed. */
+  stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }).unique(),
+  planId: mysqlEnum("plan_id", ["autonomo", "pro", "gestoria"]),
+  cycle: mysqlEnum("cycle", ["month", "year"]),
+  /** Stripe status as is: trialing, active, past_due, canceled, unpaid… */
+  status: varchar("status", { length: 32 }),
+  trialEndsAt: timestamp("trial_ends_at", { fsp: 3 }),
+  currentPeriodEnd: timestamp("current_period_end", { fsp: 3 }),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  ...timestamps,
+});
+
 /* ------------------------------------------------------------------ */
 /* Business data                                                       */
 /* ------------------------------------------------------------------ */

@@ -42,8 +42,27 @@ Environment variables set in each stack (values never go in the repo):
 | `BETTER_AUTH_SECRET` | yes, secret | `openssl rand -base64 32`, different per stack |
 | `BETTER_AUTH_URL` | yes | exact public URL, e.g. `https://trimestra-demo.danoglez.dev` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` (secret), `SMTP_FROM` | no | without `SMTP_HOST` emails are only written to the log |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | hosted only, secret | see [Subscriptions](#subscriptions-hosted-stack) |
+| `STRIPE_AUTOMATIC_TAX` | no | default `true` (Stripe Tax); `false` charges prices without taxes |
 | `TZ` | no | default `Europe/Madrid` |
 | `IMAGE_TAG` | no | default `latest`; set a short SHA to pin or roll back |
+
+## Subscriptions (hosted stack)
+
+Plans and prices live in `apps/web/src/components/billing/plans.ts`; Stripe holds the subscriptions and a copy is kept in the `subscriptions` table.
+
+**While `STRIPE_SECRET_KEY` is empty, nothing is charged and every account has full access.** Once it is set, accounts without a subscription become read-only: they can still view and download their data. That includes accounts created before Stripe was enabled.
+
+Set it up with **test** keys first, then repeat with live keys. Test and live customers are not interchangeable: empty the `subscriptions` table when switching.
+
+1. In Stripe, activate **Tax** and add your tax registrations (or set `STRIPE_AUTOMATIC_TAX=false`). With automatic tax on and Stripe Tax not configured, the checkout fails instead of charging without taxes. Check with your tax adviser how VAT and IGIC apply.
+2. Set `STRIPE_SECRET_KEY` in the stack and redeploy.
+3. Create the products, prices and customer portal, from the container's console: `node ./scripts/stripe-setup.mjs`. Run it again whenever `plans.ts` changes; existing subscribers keep their price.
+4. In **Developers › Webhooks**, add the endpoint `https://trimestra.danoglez.dev/api/stripe/webhook` with these events, and put its signing secret in `STRIPE_WEBHOOK_SECRET`:
+   `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`.
+5. In **Settings › Billing › Subscriptions and emails**, choose to cancel the subscription when all payment retries fail. Until then the account keeps access with a warning.
+
+To test renewals and failed payments locally, forward events with `stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook`.
 
 ## GitHub secrets
 
