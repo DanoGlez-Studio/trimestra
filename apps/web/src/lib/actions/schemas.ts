@@ -1,5 +1,6 @@
 import { IRPF_RATES, REGIONS } from "@trimestra/core";
 import { z } from "zod";
+import { normalizePromoCode, PROMO_CODE_PATTERN } from "@/lib/billing/discounts";
 
 /** Validation for every write. Amounts arrive as integer cents. */
 
@@ -81,6 +82,49 @@ export const onboardingInput = z.object({
     .regex(/^(\d{4,6}-\d{2})?$/, "Escribe el número así: 0012-26."),
 });
 
+const discountFields = {
+  kind: z.enum(["percent", "amount"]),
+  /** A whole percentage, or cents when `kind` is `amount`. */
+  value: z.number({ error: "Indica el descuento." }).int("Sin decimales.").min(1, "Debe ser mayor que 0.").max(1_000_00),
+  duration: z.enum(["once", "repeating", "forever"]),
+  /** Only when `duration` is `repeating`. */
+  months: z.number().int().min(1, "Mínimo 1 mes.").max(36, "Máximo 36 meses.").nullable(),
+};
+
+function checkDiscount(
+  { kind, value, duration, months }: { kind: string; value: number; duration: string; months: number | null },
+  ctx: z.RefinementCtx,
+) {
+  const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+  if (kind === "percent" && value > 100) issue("value", "Como máximo, 100 %.");
+  if (duration === "repeating" && months === null) issue("months", "Indica cuántos meses.");
+}
+
+export const discountInput = z.object(discountFields).superRefine(checkDiscount);
+
+export const promoCodeInput = z
+  .object({
+    ...discountFields,
+    code: z
+      .string()
+      .transform(normalizePromoCode)
+      .pipe(z.string().regex(PROMO_CODE_PATTERN, "De 3 a 40 letras sin acentos, números o guiones.")),
+    /** Null: no limit. */
+    maxUses: z.number().int("Sin decimales.").min(1, "Mínimo 1 uso.").max(100_000, "Máximo 100.000 usos.").nullable(),
+    startsOn: isoDate.nullable(),
+    /** Last day it works. */
+    endsOn: isoDate.nullable(),
+    newCustomersOnly: z.boolean(),
+  })
+  .superRefine((input, ctx) => {
+    checkDiscount(input, ctx);
+    if (input.startsOn && input.endsOn && input.endsOn < input.startsOn) {
+      ctx.addIssue({ code: "custom", path: ["endsOn"], message: "Debe ser igual o posterior al inicio." });
+    }
+  });
+
+export type DiscountInput = z.infer<typeof discountInput>;
+export type PromoCodeInput = z.infer<typeof promoCodeInput>;
 export type OnboardingInput = z.infer<typeof onboardingInput>;
 export type ClientInput = z.infer<typeof clientInput>;
 export type InvoiceInput = z.infer<typeof invoiceInput>;

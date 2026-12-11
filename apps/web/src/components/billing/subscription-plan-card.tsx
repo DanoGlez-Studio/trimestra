@@ -57,6 +57,9 @@ export function SubscriptionPlanCard({
         {plan.name} · {subscriptionPriceLabel(subscription.planId, subscription.cycle)}
       </strong>
       <span className="text-sm text-chrome-soft">{renewCopy(subscription)}</span>
+      {subscription.discount ? (
+        <span className="text-sm text-chrome-soft">Descuento: {subscription.discount}</span>
+      ) : null}
       <span className="text-[13px] text-chrome-muted">
         Ciclo {cycleLabel(subscription.cycle)}
       </span>

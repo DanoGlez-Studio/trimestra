@@ -1,6 +1,25 @@
 import "server-only";
-import { and, count, desc, eq, gte, like, or, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  not,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { db, schema } from "@/db";
+import { promoCodeStatus, type PromoCode, type PromoCodeStatus } from "@/lib/billing/discounts";
+import { listPromoCodes } from "@/lib/billing/promo-codes";
+import { isBillingEnabled, stripeCustomerUrl } from "@/lib/billing/stripe";
+import { getSubscriptionView } from "@/lib/billing/view";
 import { requireAdmin } from "./access";
 import { summarizeSubscriptions } from "./summary";
 
@@ -10,6 +29,43 @@ import { summarizeSubscriptions } from "./summary";
  * an account uses, never its invoices, clients or amounts.
  */
 const { user, session, workspaceMembers, subscriptions, invoices, clients, installations } = schema;
+
+const discountColumns = {
+  discountPercent: subscriptions.discountPercent,
+  discountCents: subscriptions.discountCents,
+  discountDuration: subscriptions.discountDuration,
+  discountEndsAt: subscriptions.discountEndsAt,
+};
+
+/** Filters of the list of people, as they appear in the URL (`?plan=`). */
+export const PLAN_FILTERS = {
+  activas: "Suscripción activa",
+  prueba: "En prueba",
+  impagadas: "Con pago fallido",
+  bajas: "Dadas de baja",
+  "sin-plan": "Sin plan",
+  descuento: "Con descuento",
+} as const;
+
+export type PlanFilter = keyof typeof PLAN_FILTERS;
+
+export const isPlanFilter = (value: unknown): value is PlanFilter =>
+  typeof value === "string" && Object.hasOwn(PLAN_FILTERS, value);
+
+const FILTER_CONDITIONS: Record<PlanFilter, () => SQL | undefined> = {
+  activas: () => eq(subscriptions.status, "active"),
+  prueba: () => eq(subscriptions.status, "trialing"),
+  impagadas: () => inArray(subscriptions.status, ["past_due", "unpaid"]),
+  // Includes those who keep access until the end of what they paid.
+  bajas: () => or(eq(subscriptions.status, "canceled"), eq(subscriptions.cancelAtPeriodEnd, true)),
+  "sin-plan": () => or(isNull(subscriptions.status), inArray(subscriptions.status, ["incomplete", "incomplete_expired"])),
+  descuento: () =>
+    and(
+      isNotNull(subscriptions.discountDuration),
+      or(isNull(subscriptions.discountEndsAt), gt(subscriptions.discountEndsAt, new Date())),
+      not(inArray(subscriptions.status, ["canceled", "incomplete_expired"])),
+    ),
+};
 
 export const USERS_LIMIT = 200;
 /** An installation that has not been heard from in this time is no longer counted as active. */
@@ -23,7 +79,12 @@ export async function getAdminStats() {
     db.select({ total: count() }).from(user),
     db.select({ total: count() }).from(user).where(gte(user.createdAt, daysAgo(30))),
     db
-      .select({ status: subscriptions.status, planId: subscriptions.planId, cycle: subscriptions.cycle })
+      .select({
+        status: subscriptions.status,
+        planId: subscriptions.planId,
+        cycle: subscriptions.cycle,
+        ...discountColumns,
+      })
       .from(subscriptions),
     db.select({ total: count() }).from(installations),
     db.select({ total: count() }).from(installations).where(gte(installations.lastSeenAt, daysAgo(ACTIVE_DAYS))),
@@ -31,14 +92,14 @@ export async function getAdminStats() {
   return {
     users: users.total,
     newUsers: recent.total,
-    subscriptions: summarizeSubscriptions(subs),
+    subscriptions: summarizeSubscriptions(subs, new Date()),
     installations: installs.total,
     activeInstallations: activeInstalls.total,
   };
 }
 
-/** Newest accounts first, optionally filtered by name or email. */
-export async function getAdminUsers(search: string) {
+/** Newest accounts first, optionally filtered by name, email or discount code, and by plan. */
+export async function getAdminUsers(search: string, filter: PlanFilter | null) {
   await requireAdmin();
   const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
 
@@ -70,6 +131,10 @@ export async function getAdminUsers(search: string) {
       cycle: subscriptions.cycle,
       status: subscriptions.status,
       cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+      currentPeriodEnd: subscriptions.currentPeriodEnd,
+      trialEndsAt: subscriptions.trialEndsAt,
+      promoCode: subscriptions.promoCode,
+      ...discountColumns,
       invoices: invoiceCount.total,
       clients: clientCount.total,
     })
@@ -79,12 +144,60 @@ export async function getAdminUsers(search: string) {
     .leftJoin(lastVisit, eq(lastVisit.userId, user.id))
     .leftJoin(invoiceCount, eq(invoiceCount.workspaceId, workspaceMembers.workspaceId))
     .leftJoin(clientCount, eq(clientCount.workspaceId, workspaceMembers.workspaceId))
-    .where(search ? or(like(user.name, pattern), like(user.email, pattern)) : undefined)
+    .where(
+      and(
+        search
+          ? or(like(user.name, pattern), like(user.email, pattern), eq(subscriptions.promoCode, search.toUpperCase()))
+          : undefined,
+        filter ? FILTER_CONDITIONS[filter]() : undefined,
+      ),
+    )
     .orderBy(desc(user.createdAt))
     .limit(USERS_LIMIT);
 }
 
 export type AdminUser = Awaited<ReturnType<typeof getAdminUsers>>[number];
+
+/** One account and its subscription, read live from Stripe; null when there is no such account. */
+export async function getAdminUser(id: string) {
+  await requireAdmin();
+  const [row] = await db
+    .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, subscription: subscriptions })
+    .from(user)
+    .leftJoin(workspaceMembers, and(eq(workspaceMembers.userId, user.id), eq(workspaceMembers.role, "owner")))
+    .leftJoin(subscriptions, eq(subscriptions.workspaceId, workspaceMembers.workspaceId))
+    .where(eq(user.id, id))
+    .limit(1);
+  if (!row) return null;
+
+  const { subscription, ...person } = row;
+  const billing = isBillingEnabled();
+  return {
+    ...person,
+    /** Our copy, with the Stripe ids and status. Null when they never opened the checkout. */
+    subscription,
+    /** What the customer sees in “Plan y facturación”. Null without a subscription in force. */
+    view: billing ? await getSubscriptionView(subscription) : null,
+    stripeUrl: billing && subscription ? stripeCustomerUrl(subscription.stripeCustomerId) : null,
+  };
+}
+
+export type AdminUserDetail = NonNullable<Awaited<ReturnType<typeof getAdminUser>>>;
+
+/** Discount codes, newest first; null when they could not be loaded. */
+export async function getAdminPromoCodes(): Promise<{ promo: PromoCode; status: PromoCodeStatus }[] | null> {
+  await requireAdmin();
+  if (!isBillingEnabled()) return null;
+  try {
+    const now = new Date();
+    return (await listPromoCodes()).map((promo) => ({ promo, status: promoCodeStatus(promo, now) }));
+  } catch (error) {
+    console.error("[billing] codes", error);
+    return null;
+  }
+}
+
+export type AdminPromoCode = NonNullable<Awaited<ReturnType<typeof getAdminPromoCodes>>>[number];
 
 export async function getAdminInstallations() {
   await requireAdmin();

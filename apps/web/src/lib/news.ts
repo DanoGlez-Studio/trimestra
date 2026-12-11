@@ -34,6 +34,16 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-codigos-descuento",
+    date: "2026-12-11",
+    title: "Códigos de descuento",
+    summary: "Si te suscribes en nuestra web y tienes un código, ya puedes usarlo al elegir tu plan.",
+    changes: [
+      { kind: "new", text: "Escribe tu código antes de pagar y ve cuánto se te cobrará y cuándo." },
+      { kind: "new", text: "Consulta en Plan y facturación el descuento que tienes y hasta cuándo dura." },
+    ],
+  },
+  {
     id: "2026-12-11-repaso-visual",
     date: "2026-12-11",
     title: "Un repaso a todas las pantallas",

@@ -4,9 +4,13 @@
  */
 import type Stripe from "stripe";
 import { isBillingCycle, isPlanId, type BillingCycle, type PlanId } from "@/components/billing/plans";
+import { toDiscount, type DiscountDuration, type PromoCodeHistory } from "./discounts";
 
 /** Marks the products, prices and portal configuration that belong to this app. */
 export const STRIPE_APP = "trimestra";
+
+/** Stripe product of a plan. */
+export const productId = (planId: PlanId) => `${STRIPE_APP}_${planId}`;
 
 export function priceLookupKey(planId: PlanId, cycle: BillingCycle): string {
   return `${STRIPE_APP}_${planId}_${cycle}`;
@@ -36,9 +40,30 @@ export interface SubscriptionFields {
   trialEndsAt: Date | null;
   currentPeriodEnd: Date | null;
   cancelAtPeriodEnd: boolean;
+  /** Current discount, if any: a percentage or a fixed amount. */
+  discountPercent: number | null;
+  discountCents: number | null;
+  discountDuration: DiscountDuration | null;
+  /** Only for discounts that last some months. */
+  discountEndsAt: Date | null;
+  /** Code used when subscribing, kept after its discount ends. */
+  promoCode: string | null;
 }
 
 const toDate = (seconds: number | null | undefined) => (seconds ? new Date(seconds * 1000) : null);
+
+/** Discounts must come expanded (`discounts.source.coupon`); we never give more than one at a time. */
+function toDiscountFields(subscription: Stripe.Subscription) {
+  const discount = subscription.discounts.find((item) => typeof item !== "string");
+  const coupon = discount?.source.coupon;
+  const fields = coupon && typeof coupon !== "string" ? toDiscount(coupon) : null;
+  return {
+    discountPercent: fields?.percentOff ?? null,
+    discountCents: fields?.amountOffCents ?? null,
+    discountDuration: fields?.duration ?? null,
+    discountEndsAt: toDate(fields && discount?.end),
+  };
+}
 
 /** Our view of a Stripe subscription, or null when it is not one of our plans. */
 export function toSubscriptionFields(subscription: Stripe.Subscription): SubscriptionFields | null {
@@ -55,9 +80,19 @@ export function toSubscriptionFields(subscription: Stripe.Subscription): Subscri
       currentPeriodEnd: toDate(item.current_period_end),
       // The customer portal may schedule the end with `cancel_at` instead of the flag.
       cancelAtPeriodEnd: subscription.cancel_at_period_end || subscription.cancel_at !== null,
+      ...toDiscountFields(subscription),
+      promoCode: subscription.metadata.promo_code ?? null,
     };
   }
   return null;
+}
+
+/** What an account's subscriptions to our plans say about the codes it may use. */
+export function promoCodeHistory(subscriptions: Stripe.Subscription[]): PromoCodeHistory {
+  return {
+    hadSubscription: subscriptions.length > 0,
+    usedPromoCodeIds: subscriptions.flatMap((subscription) => subscription.metadata.promo_code_id ?? []),
+  };
 }
 
 /** The subscription that counts: one with access, then one not ended, then the newest. */

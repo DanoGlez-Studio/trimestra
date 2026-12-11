@@ -19,12 +19,15 @@ export function CheckoutBillingForm({
   demo,
   planId,
   cycle,
+  promoCode,
   error,
 }: {
   profile: Profile;
   demo: boolean;
   planId: PlanId;
   cycle: BillingCycle;
+  /** Checked discount code, if any. */
+  promoCode: string | null;
   error: boolean;
 }) {
   return (
@@ -89,6 +92,7 @@ export function CheckoutBillingForm({
           <form action={startCheckout} className="flex flex-col gap-3">
             <input type="hidden" name="plan" value={planId} />
             <input type="hidden" name="cycle" value={cycle} />
+            {promoCode ? <input type="hidden" name="codigo" value={promoCode} /> : null}
             <p className="m-0 text-sm text-muted">
               Allí indicarás también los datos de facturación para la factura de tu suscripción.
             </p>
