@@ -34,6 +34,17 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-recuperar-contrasena",
+    date: "2026-12-11",
+    title: "Recupera tu contraseña",
+    summary: "Si olvidas tu contraseña, ya puedes crear otra desde tu correo.",
+    changes: [
+      { kind: "new", text: "Pide un enlace para elegir una contraseña nueva en la pantalla de entrar." },
+      { kind: "new", text: "Confirma tu correo una vez para proteger tu cuenta." },
+      { kind: "fixed", text: "Entrar con un enlace ya no anula tu contraseña si has confirmado tu correo." },
+    ],
+  },
+  {
     id: "2026-12-11-bienvenida-guarda-datos",
     date: "2026-12-11",
     title: "Tus datos fiscales, desde el primer día",

@@ -42,10 +42,23 @@ export function LoginForm({ demo }: { demo: boolean }) {
   async function signInWithPassword() {
     setPending(true);
     setStatus(null);
-    const { error } = await authClient.signIn.email({ email: email.trim(), password });
+    const { error } = await authClient.signIn.email({ email: email.trim(), password, callbackURL: next });
     setPending(false);
+    if (error?.code === "EMAIL_NOT_VERIFIED") {
+      setStatus({
+        kind: "info",
+        text: "Antes de entrar, confirma tu correo: acabamos de enviarte un enlace. Mira también en el correo no deseado.",
+      });
+      return;
+    }
     if (error) {
-      setStatus({ kind: "error", text: "Email o contraseña incorrectos." });
+      setStatus({
+        kind: "error",
+        text:
+          error.status === 429
+            ? "Demasiados intentos seguidos. Espera un momento y vuelve a probar."
+            : "Email o contraseña incorrectos.",
+      });
       return;
     }
     router.push(next);
@@ -120,6 +133,10 @@ export function LoginForm({ demo }: { demo: boolean }) {
           <FieldError id={`${baseId}-password-error`}>{visible.password}</FieldError>
         ) : null}
       </AuthField>
+
+      <Link href="/recuperar" className="self-start text-sm font-medium text-link no-underline">
+        He olvidado mi contraseña
+      </Link>
 
       <ValidatedDemoGuard
         demo={demo}

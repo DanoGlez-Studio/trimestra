@@ -4,7 +4,8 @@ import { renderHtml, renderText, type EmailContent } from "./layout";
 /**
  * Every email Trimestra can send, from the "Correos" artboards in the design.
  *
- * Only `loginLinkEmail` and `invoiceEmail` are sent today. The others are ready
+ * Only the account emails (sign-in, verification, password) and `invoiceEmail`
+ * are sent today. The others are ready
  * for the features that will trigger them (client portal, reminders, billing).
  */
 export interface RenderedEmail {
@@ -313,6 +314,43 @@ export function loginLinkEmail(p: { url: string; minutes: number; origin?: Reque
       note: { text: "Si no has pedido entrar, ignora este correo: sin el enlace nadie puede acceder a tu cuenta." },
     },
     "Recibes este correo porque alguien ha pedido entrar con tu dirección.",
+  );
+}
+
+/** Sent on sign-up, and again when someone with an unconfirmed address signs in. */
+export function verifyEmailEmail(p: { url: string; hours: number }): RenderedEmail {
+  return toAccount(
+    "Confirma tu correo",
+    {
+      preheader: `Un clic y tu cuenta queda lista. El enlace caduca en ${p.hours} horas.`,
+      title: "Confirma tu correo",
+      paragraphs: [
+        "Hola:",
+        `Confirma que esta dirección es tuya para entrar en tu cuenta de Trimestra. El enlace caduca en ${p.hours} horas.`,
+      ],
+      action: { label: "Confirmar mi correo", url: p.url },
+      note: { text: "Si no has creado una cuenta en Trimestra, ignora este correo." },
+    },
+    "Recibes este correo porque alguien ha usado esta dirección en Trimestra.",
+  );
+}
+
+/** Someone signed up with an address that already has an account: only its owner is told. */
+export function existingAccountEmail(p: { loginUrl: string; resetUrl: string }): RenderedEmail {
+  return toAccount(
+    "Ya tienes una cuenta en Trimestra",
+    {
+      preheader: "Puedes entrar con ella; no hace falta crear otra.",
+      title: "Ya tienes una cuenta",
+      paragraphs: [
+        "Hola:",
+        "Alguien ha intentado crear una cuenta con esta dirección, pero ya tienes una. No hemos cambiado nada.",
+      ],
+      action: { label: "Entrar en Trimestra", url: p.loginUrl },
+      secondaryAction: { label: "He olvidado mi contraseña", url: p.resetUrl },
+      note: { text: "Si no has sido tú, ignora este correo: tu cuenta sigue igual." },
+    },
+    "Recibes este correo porque alguien ha usado esta dirección en Trimestra.",
   );
 }
 

@@ -1,11 +1,9 @@
 "use client";
 
-import { REGIONS, type TaxRegion } from "@trimestra/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { setWorkspaceRegion } from "@/lib/actions/workspace";
 import {
   AUTH_INPUT_ERROR,
   AuthField,
@@ -14,13 +12,10 @@ import {
 } from "@/components/auth/fields";
 import { ValidatedDemoGuard } from "@/components/auth/validated-demo-guard";
 
-const REGION_ORDER: TaxRegion[] = ["canarias", "peninsula"];
-
 interface RegisterErrors {
   name?: string;
   email?: string;
   password?: string;
-  region?: string;
   terms?: string;
 }
 
@@ -35,7 +30,6 @@ function validateRegister(values: {
   name: string;
   email: string;
   password: string;
-  region: TaxRegion | "";
   terms: boolean;
 }): RegisterErrors {
   const errors: RegisterErrors = {};
@@ -50,7 +44,6 @@ function validateRegister(values: {
   } else if (values.password.length < 10) {
     errors.password = "La contraseña debe tener al menos 10 caracteres.";
   }
-  if (!values.region) errors.region = "Elige tu región fiscal.";
   if (!values.terms) errors.terms = "Debes aceptar los términos y la política de privacidad.";
   return errors;
 }
@@ -70,19 +63,23 @@ export function RegisterForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [region, setRegion] = useState<TaxRegion | "">("");
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [showErrors, setShowErrors] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const router = useRouter();
 
   async function createAccount() {
-    if (!region) return;
     setPending(true);
     setSubmitError(null);
-    const { error } = await authClient.signUp.email({ name: name.trim(), email: email.trim(), password });
+    const { data, error } = await authClient.signUp.email({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      callbackURL: nextHref,
+    });
     if (error) {
       setPending(false);
       setSubmitError(
@@ -92,7 +89,12 @@ export function RegisterForm({
       );
       return;
     }
-    await setWorkspaceRegion(region);
+    // No session yet: the address has to be confirmed first.
+    if (!data.token) {
+      setPending(false);
+      setSentTo(email.trim());
+      return;
+    }
     router.push(nextHref);
   }
 
@@ -100,10 +102,29 @@ export function RegisterForm({
   const hint = useMemo(() => passwordHint(password), [password]);
 
   function runValidation(): boolean {
-    const next = validateRegister({ name, email, password, region, terms });
+    const next = validateRegister({ name, email, password, terms });
     setErrors(next);
     setShowErrors(true);
     return Object.keys(next).length === 0;
+  }
+
+  if (sentTo) {
+    return (
+      <div role="status" className="flex flex-col gap-3 text-[15px] leading-relaxed text-muted">
+        <strong className="text-ink">Revisa tu correo</strong>
+        <p className="m-0">
+          Hemos enviado un enlace a <strong className="text-ink">{sentTo}</strong>. Ábrelo para confirmar tu dirección y
+          terminar de crear la cuenta. Caduca en 24 horas.
+        </p>
+        <p className="m-0 text-sm">
+          Si no lo ves, mira en el correo no deseado. Para recibir otro, entra con tu email y tu contraseña en{" "}
+          <Link href="/login" className="font-medium text-link no-underline">
+            Entrar
+          </Link>
+          .
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -169,40 +190,6 @@ export function RegisterForm({
           <FieldError id={`${baseId}-password-error`}>{visible.password}</FieldError>
         ) : null}
       </AuthField>
-
-      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-0.5 text-[13px] font-medium text-ink">Región fiscal</legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-required="true">
-          {REGION_ORDER.map((id) => {
-            const config = REGIONS[id];
-            const selected = region === id;
-            return (
-              <label
-                key={id}
-                className={`flex cursor-pointer flex-col gap-1 rounded border p-3.5 ${
-                  selected
-                    ? "border-2 border-action bg-[var(--chip-info-bg)]"
-                    : "border-border bg-surface"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="region"
-                  value={id}
-                  checked={selected}
-                  onChange={() => setRegion(id)}
-                  className="sr-only"
-                />
-                <strong className="text-sm text-ink">{config.label}</strong>
-                <span className="text-[12px] font-normal text-muted">
-                  {config.tax} · modelos {config.quarterlyModel} y {config.annualModel}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        {visible.region ? <FieldError id={`${baseId}-region-error`}>{visible.region}</FieldError> : null}
-      </fieldset>
 
       <label className="flex items-start gap-2.5 text-sm font-normal text-ink">
         <input
