@@ -2,6 +2,7 @@ const ROWS: { feature: string; cells: string[] }[] = [
   { feature: "Facturas y presupuestos en PDF", cells: ["Sí", "Sí", "Sí"] },
   { feature: "Clientes, cobros y gastos", cells: ["Sí", "Sí", "Sí"] },
   { feature: "Estimación de impuestos trimestrales", cells: ["Sí", "Sí", "Sí"] },
+  { feature: "Importar desde Excel o CSV", cells: ["Solo probarlo", "Sí", "Sí"] },
   { feature: "Guarda tus datos", cells: ["Se borran cada día", "Sí", "Sí"] },
   { feature: "Envío de facturas por email", cells: ["—", "Con tu servidor de correo", "Sí"] },
   { feature: "Conexión con asistentes de IA", cells: ["—", "Sí", "Sí"] },

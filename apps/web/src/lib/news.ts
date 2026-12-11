@@ -34,6 +34,18 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-importar-excel",
+    date: "2026-12-11",
+    title: "Trae tus datos desde Excel",
+    summary: "Importa tus facturas, presupuestos, gastos y clientes sin volver a escribirlos.",
+    changes: [
+      { kind: "new", text: "Elige un Excel o un CSV en Ajustes, Importar, y revisa lo que hemos encontrado antes de guardarlo." },
+      { kind: "new", text: "Sirve para listas, para facturas con una hoja cada una y para resúmenes de gastos por meses." },
+      { kind: "new", text: "Te avisamos si hay números repetidos, totales que no cuadran o datos que ya tenías." },
+      { kind: "new", text: "Tus facturas conservan su número, y la siguiente que emitas continúa la serie." },
+    ],
+  },
+  {
     id: "2026-12-11-pago-mensual-anual",
     date: "2026-12-11",
     title: "Elige mejor entre pago mensual y anual",

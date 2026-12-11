@@ -42,11 +42,7 @@ export function SettingsPanel({
     case "agentes":
       return <AgentsSection demo={demo} />;
     case "importar":
-      return demo ? (
-        <ImportSection demo={demo} />
-      ) : (
-        <NotAvailableYet hint="Aquí podrás traer tus facturas y gastos desde una hoja de cálculo." />
-      );
+      return <ImportSection demo={demo} />;
     case "telemetria":
       return <TelemetrySection />;
     case "plan":
