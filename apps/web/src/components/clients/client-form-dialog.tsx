@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DemoGuardButton } from "@/components/app/demo-guard";
 import { Button, buttonClass } from "@/components/ui/button";
 import { createClient, updateClient } from "@/lib/actions/records";
@@ -49,7 +49,8 @@ export function ClientFormDialog({
   client,
 }: {
   open: boolean;
-  onClose: () => void;
+  /** `created` is true when it closes because a new client was saved, which also navigates to it. */
+  onClose: (created?: boolean) => void;
   demo: boolean;
   /** When set, the dialog edits this client; otherwise it creates a new one. */
   client?: Client;
@@ -67,7 +68,7 @@ export function ClientFormDialog({
   return (
     <dialog
       ref={dialogRef}
-      onClose={onClose}
+      onClose={() => onClose()}
       aria-labelledby={`${baseId}-title`}
       className="m-auto w-[480px] max-w-[calc(100vw-32px)] rounded border border-border bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,18,32,0.18)] backdrop:bg-[rgba(5,7,13,0.45)]"
     >
@@ -93,7 +94,7 @@ function ClientFormFields({
   baseId: string;
   demo: boolean;
   client?: Client;
-  onClose: () => void;
+  onClose: (created?: boolean) => void;
 }) {
   const router = useRouter();
   const editing = Boolean(client);
@@ -139,7 +140,7 @@ function ClientFormFields({
     if (!editing) {
       router.push(`/app/clientes?id=${result.data.id}`);
     }
-    onClose();
+    onClose(!editing);
     setPending(false);
   }
 
@@ -156,7 +157,7 @@ function ClientFormFields({
       </strong>
 
       {error ? (
-        <p role="alert" className="m-0 rounded border border-danger/30 bg-[#fde7e7] px-3 py-2.5 text-sm text-danger">
+        <p role="alert" className="m-0 rounded border border-[#f5c2c2] bg-[#fde7e7] px-3 py-2.5 text-sm text-[#b42318]">
           {error}
         </p>
       ) : null}
@@ -265,7 +266,7 @@ function ClientFormFields({
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 pt-1">
-        <button type="button" className={buttonClass("secondary")} onClick={onClose} disabled={pending}>
+        <button type="button" className={buttonClass("secondary")} onClick={() => onClose()} disabled={pending}>
           Cancelar
         </button>
         <DemoGuardButton
@@ -289,7 +290,7 @@ export function NewClientButton({
   demo,
   variant = "primary",
   className = "",
-  children = "+ Nuevo cliente",
+  children = "Nuevo cliente",
 }: {
   demo: boolean;
   variant?: "primary" | "secondary";
@@ -304,6 +305,27 @@ export function NewClientButton({
       </Button>
       <ClientFormDialog open={open} onClose={() => setOpen(false)} demo={demo} />
     </>
+  );
+}
+
+/** Opens the create-client dialog when the URL asks for it (`?nuevo=1`), as the "Crear" menu does. */
+export function NewClientFromUrl({ demo }: { demo: boolean }) {
+  return useSearchParams().has("nuevo") ? <OpenNewClientDialog demo={demo} /> : null;
+}
+
+function OpenNewClientDialog({ demo }: { demo: boolean }) {
+  const router = useRouter();
+  const created = useRef(false);
+  return (
+    <ClientFormDialog
+      open
+      demo={demo}
+      onClose={(wasCreated) => {
+        if (wasCreated) created.current = true;
+        // Saving already navigates to the new client; going back here would undo it.
+        if (!created.current) router.replace("/app/clientes", { scroll: false });
+      }}
+    />
   );
 }
 

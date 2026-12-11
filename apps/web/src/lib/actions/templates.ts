@@ -17,7 +17,7 @@ export async function saveDocumentTemplates(input: DocumentTemplates): Promise<A
   return runAction(async () => {
     const { workspaceId } = await requireWritableWorkspace();
     if (!(await getBillingAccess()).canCustomizeDocuments) {
-      throw new ActionError("Personalizar tus documentos está incluido en el plan Pro.");
+      throw new ActionError("Tu plan todavía no permite personalizar tus documentos.");
     }
     const values = {
       logo: parsed.data.logo,

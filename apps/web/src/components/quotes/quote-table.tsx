@@ -64,7 +64,7 @@ export function QuoteTable({
       <EmptyState
         title="Aún no tienes presupuestos"
         hint="Crea tu primer presupuesto para enviarlo a un cliente y convertirlo en factura cuando lo acepte."
-        actions={<ButtonLink href="/app/presupuestos/nuevo">+ Nuevo presupuesto</ButtonLink>}
+        actions={<ButtonLink href="/app/presupuestos/nuevo">Nuevo presupuesto</ButtonLink>}
       />
     );
   }
@@ -72,7 +72,7 @@ export function QuoteTable({
   return (
     <div className="flex flex-col gap-3">
       {error ? (
-        <p role="alert" className="m-0 rounded border border-danger/30 bg-[#fde7e7] px-3 py-2.5 text-sm text-danger">
+        <p role="alert" className="m-0 rounded border border-[#f5c2c2] bg-[#fde7e7] px-3 py-2.5 text-sm text-[#b42318]">
           {error}
         </p>
       ) : null}
@@ -83,7 +83,7 @@ export function QuoteTable({
       ) : null}
 
       <Card>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
@@ -100,7 +100,8 @@ export function QuoteTable({
             </thead>
             <tbody>
               {quotes.map((quote, index) => {
-                const href = `/app/presupuestos/${quote.id}`;
+                // There is no quote screen yet: the row opens its PDF.
+                const pdf = { href: `/app/presupuestos/${quote.id}/pdf`, target: "_blank", rel: "noopener" };
                 const isExpired = quote.status === "expired";
                 const busy = pendingId === quote.id;
 
@@ -108,50 +109,50 @@ export function QuoteTable({
                   <tr
                     key={quote.id}
                     className="rise row-hover border-t border-border"
-                    style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                    style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
                   >
                     <td className="p-0">
-                      <Link
-                        href={href}
+                      <a
+                        {...pdf}
                         className="block py-3 pl-4 pr-2 font-mono text-[13px] font-medium text-link hover:underline"
                       >
                         {quote.number}
-                      </Link>
+                      </a>
                     </td>
                     <td className="p-0">
-                      <Link href={href} tabIndex={-1} className="block whitespace-nowrap px-2 py-3 text-ink">
+                      <a {...pdf} tabIndex={-1} className="block whitespace-nowrap px-2 py-3 text-ink">
                         {formatDate(quote.date)}
-                      </Link>
+                      </a>
                     </td>
                     <td className="p-0">
-                      <Link href={href} tabIndex={-1} className="block px-2 py-3 text-ink">
+                      <a {...pdf} tabIndex={-1} className="block px-2 py-3 text-ink">
                         {quote.client.name}
-                      </Link>
+                      </a>
                     </td>
                     <td className="p-0">
-                      <Link
-                        href={href}
+                      <a
+                        {...pdf}
                         tabIndex={-1}
                         className={`block whitespace-nowrap px-2 py-3 ${
                           isExpired ? "font-medium text-danger" : "text-ink"
                         }`}
                       >
                         {formatDate(quote.validUntil)}
-                      </Link>
+                      </a>
                     </td>
                     <td className="p-0">
-                      <Link
-                        href={href}
+                      <a
+                        {...pdf}
                         tabIndex={-1}
                         className="block whitespace-nowrap px-2 py-3 text-right font-semibold text-ink"
                       >
                         {formatEUR(quote.totals.total)}
-                      </Link>
+                      </a>
                     </td>
                     <td className="p-0">
-                      <Link href={href} tabIndex={-1} className="block px-2 py-3">
+                      <a {...pdf} tabIndex={-1} className="block px-2 py-3">
                         <QuoteStatusChip status={quote.status} />
-                      </Link>
+                      </a>
                     </td>
                     <td className="px-2 py-2 pr-4">
                       <div className="flex flex-wrap items-center justify-end gap-1.5">

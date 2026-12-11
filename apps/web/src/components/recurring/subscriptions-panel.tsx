@@ -51,6 +51,10 @@ function subscriptionAria(sub: RecurringSubscription): string {
   return `${sub.supplier}: facturas al día`;
 }
 
+/*
+ * The columns depend on the width of the card, not of the window: it shares the
+ * row with the suppliers, so a wide window can still leave it narrow.
+ */
 export function SubscriptionsPanel({
   year,
   subscriptions,
@@ -61,7 +65,7 @@ export function SubscriptionsPanel({
   monthlyTotal: number;
 }) {
   return (
-    <Card className="min-w-0 flex-[1_1_640px]">
+    <Card className="@container min-w-0 flex-[1_1_640px]">
       <CardHeader
         title={`Suscripciones · ${year}`}
         action={
@@ -95,10 +99,10 @@ export function SubscriptionsPanel({
             {subscriptions.map((sub, index) => (
               <li
                 key={sub.supplier}
-                className="rise grid grid-cols-1 gap-3 border-t border-border px-[18px] py-3.5 text-sm lg:grid-cols-[minmax(140px,1.2fr)_90px_100px_minmax(120px,0.9fr)_minmax(120px,0.9fr)_minmax(200px,1.6fr)] lg:items-center lg:gap-3.5"
-                style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                className="rise grid grid-cols-2 items-center gap-x-3.5 gap-y-3 border-t border-border px-[18px] py-3.5 text-sm @min-[660px]:grid-cols-[minmax(140px,1.4fr)_80px_100px_minmax(110px,1fr)_minmax(110px,1fr)] @min-[900px]:grid-cols-[minmax(140px,1.2fr)_90px_100px_minmax(120px,0.9fr)_minmax(120px,0.9fr)_minmax(200px,1.6fr)]"
+                style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
               >
-                <span className="flex flex-col gap-0.5">
+                <span className="col-span-2 flex min-w-0 flex-col gap-0.5 @min-[660px]:col-span-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <strong className="font-semibold text-ink">{sub.supplier}</strong>
                     {sub.missingReceiptThisMonth && <Chip tone="warn">Falta factura</Chip>}
@@ -108,22 +112,23 @@ export function SubscriptionsPanel({
 
                 <span className="text-muted">{cadenceLabel(sub.cadence)}</span>
 
-                <span className="text-right font-semibold text-ink lg:text-right">
+                <span className="text-right font-semibold text-ink">
                   {formatEUR(sub.usualAmount)}
                 </span>
 
-                <span className="flex flex-col gap-0.5 text-xs text-muted lg:text-[13px]">
+                <span className="flex flex-col gap-0.5 text-xs text-muted @min-[660px]:text-[13px]">
                   <span className="uppercase tracking-[0.04em]">Último cargo</span>
                   <span className="text-ink">{formatDate(sub.lastChargeDate)}</span>
                 </span>
 
-                <span className="flex flex-col gap-0.5 text-xs text-muted lg:text-[13px]">
+                <span className="flex flex-col gap-0.5 text-xs text-muted @min-[660px]:text-[13px]">
                   <span className="uppercase tracking-[0.04em]">Próximo</span>
                   <span className="text-ink">{formatDate(sub.nextExpectedDate)}</span>
                 </span>
 
                 <span
-                  className="grid grid-cols-12 gap-1"
+                  role="img"
+                  className="col-span-2 grid grid-cols-12 gap-1 @min-[660px]:col-span-5 @min-[900px]:col-span-1"
                   aria-label={subscriptionAria(sub)}
                 >
                   {sub.months.map((status, monthIndex) => (
@@ -134,8 +139,8 @@ export function SubscriptionsPanel({
             ))}
           </ul>
 
-          <div className="grid grid-cols-1 gap-3 border-t border-border px-[18px] pb-3.5 pt-2 text-[11px] text-muted lg:grid-cols-[minmax(140px,1.2fr)_90px_100px_minmax(120px,0.9fr)_minmax(120px,0.9fr)_minmax(200px,1.6fr)] lg:gap-3.5">
-            <span className="lg:col-span-5" />
+          <div className="grid grid-cols-1 gap-x-3.5 border-t border-border px-[18px] pb-3.5 pt-2 text-[11px] text-muted @min-[900px]:grid-cols-[minmax(140px,1.2fr)_90px_100px_minmax(120px,0.9fr)_minmax(120px,0.9fr)_minmax(200px,1.6fr)]">
+            <span className="hidden @min-[900px]:col-span-5 @min-[900px]:block" />
             <span className="grid grid-cols-12 gap-1 text-center">
               {Array.from({ length: 12 }, (_, i) => (
                 <span key={i}>{monthInitial(i)}</span>

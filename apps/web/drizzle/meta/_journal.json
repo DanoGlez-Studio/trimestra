@@ -54,8 +54,22 @@
     {
       "idx": 7,
       "version": "5",
-      "when": 1796995685783,
-      "tag": "0007_document_templates",
+      "when": 1796999332146,
+      "tag": "0007_two_factor",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1797001115544,
+      "tag": "0008_discounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1797001141452,
+      "tag": "0009_document_templates",
       "breakpoints": true
     }
   ]

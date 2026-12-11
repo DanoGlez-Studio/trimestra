@@ -36,8 +36,8 @@ export function ExpenseSummaryTiles({
           className="rise flex flex-col gap-1.5 rounded border border-[var(--chip-warn-fg)]/30 bg-surface p-[18px]"
           style={{ animationDelay: "0.12s" }}
         >
-          <span className="text-[13px] text-[var(--chip-warn-fg)]">Facturas que faltan</span>
-          <span className="font-display text-3xl font-bold text-[var(--chip-warn-fg)]">
+          <span className="text-[13px] text-warning-text">Facturas que faltan</span>
+          <span className="font-display text-3xl font-bold text-warning-text">
             {summary.missingReceipts}
           </span>
           <span className="text-[13px] text-muted">{missingLabel}</span>

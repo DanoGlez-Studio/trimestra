@@ -18,7 +18,7 @@ export function PaymentMethodCard({
       <BillingPortalButton
         demo={demo}
         variant="ghost"
-        className="self-start px-0"
+        className="-ml-2 self-start"
         title="El método de pago no se actualizará"
         message="En la demo no se conecta con la pasarela de pagos. Crea tu cuenta en la versión alojada para cambiar la tarjeta o el SEPA."
       >

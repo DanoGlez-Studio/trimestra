@@ -7,12 +7,13 @@ import { CheckoutSummary } from "@/components/billing/checkout-summary";
 import { resolveCheckoutSelection, TRIAL_DAYS } from "@/components/billing/plans";
 import { ListSkeleton } from "@/components/ui/states";
 import { getBillingAccess } from "@/lib/billing/access";
+import { checkCheckoutCode } from "@/lib/billing/checkout-code";
 import { isAutomaticTaxEnabled } from "@/lib/billing/stripe";
 import { isEnded } from "@/lib/billing/subscription";
 import { getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
-export const metadata = { title: "Checkout" };
+export const metadata = { title: "Suscripción" };
 
 interface CheckoutPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -25,7 +26,7 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
       fallback={
         <CheckoutShell>
           <div className="w-full">
-            <ListSkeleton rows={5} label="Cargando checkout" />
+            <ListSkeleton rows={5} label="Cargando la suscripción" />
           </div>
         </CheckoutShell>
       }
@@ -49,6 +50,9 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
   const { plan, cycle } = resolveCheckoutSelection(planRaw, cycleRaw);
   const trialEndsAt = subscription?.stripeSubscriptionId ? null : addDays(today, TRIAL_DAYS);
 
+  const codeInput = (firstParam(resolvedParams.codigo) ?? "").trim().slice(0, 100);
+  const code = codeInput && !demo ? await checkCheckoutCode(codeInput, subscription) : null;
+
   return (
     <CheckoutShell>
       <CheckoutBillingForm
@@ -56,9 +60,17 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
         demo={demo}
         planId={plan.id}
         cycle={cycle}
+        promoCode={code?.promo?.code ?? null}
         error={firstParam(resolvedParams.error) !== undefined}
       />
-      <CheckoutSummary plan={plan} cycle={cycle} trialEndsAt={trialEndsAt} addsTax={isAutomaticTaxEnabled()} />
+      <CheckoutSummary
+        plan={plan}
+        cycle={cycle}
+        trialEndsAt={trialEndsAt}
+        addsTax={isAutomaticTaxEnabled()}
+        code={code}
+        canUseCode={!demo}
+      />
     </CheckoutShell>
   );
 }

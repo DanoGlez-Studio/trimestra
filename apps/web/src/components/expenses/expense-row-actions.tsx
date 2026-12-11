@@ -44,7 +44,7 @@ export function ExpenseRowActions({ expense, demo }: { expense: Expense; demo: b
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className="flex items-center justify-end gap-0.5">
         <ButtonLink
           href={`/app/gastos/${expense.id}`}
           variant="ghost"

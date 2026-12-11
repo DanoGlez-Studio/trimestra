@@ -38,12 +38,61 @@ export const NEWS: readonly NewsEntry[] = [
     date: "2026-12-11",
     title: "Tus facturas y presupuestos, a tu manera",
     summary:
-      "Dales tu propio diseño. Ya disponible si instalas Trimestra por tu cuenta; en nuestra web llegará con el plan Pro.",
+      "Dales tu propio diseño si instalas Trimestra por tu cuenta. En nuestra web ya puedes probarlo, pero todavía no usarlo.",
     changes: [
       { kind: "new", text: "Pon tu logo, tu color y la letra que prefieras." },
       { kind: "new", text: "Elige entre una plantilla moderna, una clásica o una por horas, y mira el resultado al momento." },
       { kind: "new", text: "Cambia los textos y decide qué datos se muestran, por separado en facturas y presupuestos." },
       { kind: "fixed", text: "Tus PDF ya no muestran un recuadro gris donde iría el logo, sea cual sea tu plan." },
+    ],
+  },
+  {
+    id: "2026-12-11-codigos-descuento",
+    date: "2026-12-11",
+    title: "Códigos de descuento",
+    summary: "Si te suscribes en nuestra web y tienes un código, ya puedes usarlo al elegir tu plan.",
+    changes: [
+      { kind: "new", text: "Escribe tu código antes de pagar y ve cuánto se te cobrará y cuándo." },
+      { kind: "new", text: "Consulta en Plan y facturación el descuento que tienes y hasta cuándo dura." },
+    ],
+  },
+  {
+    id: "2026-12-11-repaso-visual",
+    date: "2026-12-11",
+    title: "Un repaso a todas las pantallas",
+    summary: "Todo se lee mejor, y tu cuenta ya no muestra datos de ejemplo.",
+    changes: [
+      { kind: "fixed", text: "Los botones se leen bien en todas las pantallas, también en modo noche." },
+      { kind: "fixed", text: "Contratos, Seguridad Social y Ajustes ya no enseñan datos que no son tuyos." },
+      { kind: "fixed", text: "Al añadir un gasto, el formulario empieza vacío en lugar de proponerte datos de otro gasto." },
+      { kind: "fixed", text: "Al pulsar un presupuesto de la lista, se abre su PDF." },
+      { kind: "improved", text: "Más sitio para escribir los conceptos de tus facturas y presupuestos." },
+      { kind: "improved", text: "Si una función todavía no está disponible, te lo decimos al pulsarla." },
+    ],
+  },
+  {
+    id: "2026-12-11-movil-y-buscador",
+    date: "2026-12-11",
+    title: "Trimestra en el móvil y la tablet",
+    summary: "Muévete por todas las secciones desde el móvil y encuentra lo que buscas al momento.",
+    changes: [
+      { kind: "new", text: "Menú para móvil y tablet, con todas las secciones y tus avisos a la vista." },
+      { kind: "new", text: "Botón «Crear» para añadir una factura, un gasto, un presupuesto o un cliente." },
+      { kind: "new", text: "Busca a la vez en tus facturas, presupuestos, clientes y gastos." },
+      { kind: "fixed", text: "Los gastos recurrentes ya no se montan sobre la lista de proveedores." },
+      { kind: "fixed", text: "En modo noche se leen bien las opciones seleccionadas y los importes pendientes." },
+      { kind: "improved", text: "Cierra las novedades con el mismo botón y vuelve a la pantalla en la que estabas." },
+      { kind: "improved", text: "Filtra tus documentos con menos pasos: el tipo se elige solo en las carpetas." },
+    ],
+  },
+  {
+    id: "2026-12-11-verificacion-dos-pasos",
+    date: "2026-12-11",
+    title: "Verificación en dos pasos",
+    summary: "Protege tu cuenta aunque alguien averigüe tu contraseña.",
+    changes: [
+      { kind: "new", text: "Actívala en Ajustes, en Seguridad, y te pediremos un código que llega a tu email al entrar con tu contraseña." },
+      { kind: "new", text: "Marca tus dispositivos de confianza para no escribir el código en 30 días." },
     ],
   },
   {

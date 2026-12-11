@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import type Stripe from "stripe";
 import { resolveCheckoutSelection, TRIAL_DAYS } from "@/components/billing/plans";
 import { db, schema } from "@/db";
+import { promoCodeProblem, type PromoCode } from "@/lib/billing/discounts";
+import { findPromoCode } from "@/lib/billing/promo-codes";
 import { appUrl, getStripe, isAutomaticTaxEnabled, isBillingEnabled } from "@/lib/billing/stripe";
-import { isEnded, priceLookupKey, STRIPE_APP, toSubscriptionFields } from "@/lib/billing/subscription";
+import { isEnded, priceLookupKey, promoCodeHistory, STRIPE_APP, toSubscriptionFields } from "@/lib/billing/subscription";
 import { syncCustomer } from "@/lib/billing/sync";
 import { getCurrentWorkspace } from "@/lib/workspace";
 
@@ -54,8 +56,16 @@ async function getOrCreateCustomer(workspaceId: string): Promise<string> {
   return (await findCustomerId(workspaceId))!;
 }
 
+/** The person has to see why the discount is gone before paying, so the checkout stops here. */
+class PromoCodeError extends Error {}
+
 /** Creates the Stripe Checkout page, or returns null if there is already a subscription. */
-async function createCheckoutUrl(workspaceId: string, planParam: string, cycleParam: string): Promise<string | null> {
+async function createCheckoutUrl(
+  workspaceId: string,
+  planParam: string,
+  cycleParam: string,
+  promoInput: string,
+): Promise<string | null> {
   const stripe = getStripe();
   const { plan, cycle } = resolveCheckoutSelection(planParam, cycleParam);
   const customer = await getOrCreateCustomer(workspaceId);
@@ -68,6 +78,13 @@ async function createCheckoutUrl(workspaceId: string, planParam: string, cyclePa
     return null;
   }
 
+  let promo: PromoCode | null = null;
+  if (promoInput) {
+    promo = await findPromoCode(promoInput);
+    const problem = promoCodeProblem(promo, promoCodeHistory(previous), new Date());
+    if (problem) throw new PromoCodeError(problem);
+  }
+
   const lookupKey = priceLookupKey(plan.id, cycle);
   const { data: prices } = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
   if (!prices[0]) throw new Error(`Stripe price "${lookupKey}" not found. Run scripts/stripe-setup.`);
@@ -77,7 +94,8 @@ async function createCheckoutUrl(workspaceId: string, planParam: string, cyclePa
   for (const session of open) await stripe.checkout.sessions.expire(session.id);
 
   const subscriptionData: Stripe.Checkout.SessionCreateParams.SubscriptionData = {
-    metadata: { app: STRIPE_APP, workspaceId },
+    // The code stays written here after its discount ends, so nobody uses it twice.
+    metadata: { app: STRIPE_APP, workspaceId, ...(promo ? { promo_code_id: promo.id, promo_code: promo.code } : {}) },
   };
   // The free trial is for the first subscription only.
   if (previous.length === 0) subscriptionData.trial_period_days = TRIAL_DAYS;
@@ -88,6 +106,7 @@ async function createCheckoutUrl(workspaceId: string, planParam: string, cyclePa
     client_reference_id: workspaceId,
     line_items: [{ price: prices[0].id, quantity: 1 }],
     subscription_data: subscriptionData,
+    ...(promo ? { discounts: [{ promotion_code: promo.id }] } : {}),
     payment_method_collection: "always",
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
@@ -95,7 +114,7 @@ async function createCheckoutUrl(workspaceId: string, planParam: string, cyclePa
     automatic_tax: { enabled: isAutomaticTaxEnabled() },
     locale: "es",
     success_url: appUrl("/api/stripe/return"),
-    cancel_url: appUrl(`/checkout?plan=${plan.id}&cycle=${cycle}`),
+    cancel_url: appUrl(`/checkout?${new URLSearchParams({ plan: plan.id, cycle, ...(promo ? { codigo: promo.code } : {}) })}`),
   });
   return session.url;
 }
@@ -105,12 +124,18 @@ export async function startCheckout(formData: FormData): Promise<void> {
   const workspaceId = await requireBillingOwner();
   const plan = String(formData.get("plan") ?? "");
   const cycle = String(formData.get("cycle") ?? "");
+  const code = String(formData.get("codigo") ?? "").slice(0, 100);
   let target: string;
   try {
-    target = (await createCheckoutUrl(workspaceId, plan, cycle)) ?? SUBSCRIPTION_PAGE;
+    target = (await createCheckoutUrl(workspaceId, plan, cycle, code)) ?? SUBSCRIPTION_PAGE;
   } catch (error) {
-    console.error("[billing] checkout", error);
-    target = `/checkout?${new URLSearchParams({ plan, cycle, error: "stripe" })}`;
+    const params = new URLSearchParams({ plan, cycle, ...(code ? { codigo: code } : {}) });
+    // The checkout page checks the code again and explains the problem.
+    if (!(error instanceof PromoCodeError)) {
+      console.error("[billing] checkout", error);
+      params.set("error", "stripe");
+    }
+    target = `/checkout?${params}`;
   }
   redirect(target);
 }

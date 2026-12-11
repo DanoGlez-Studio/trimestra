@@ -1,3 +1,4 @@
+import { NotAvailableYet } from "@/components/ui/states";
 import type { Profile } from "@/lib/data";
 import { DocumentsSection } from "./documents-section";
 import { FiscalSection } from "./fiscal-section";
@@ -5,6 +6,7 @@ import { ImportSection } from "./import-section";
 import { InvoicesSection } from "./invoices-section";
 import { PlanSection } from "./plan-section";
 import { RegionSection } from "./region-section";
+import { SecuritySection } from "./security-section";
 import type { SettingsTabId } from "./tabs";
 import { TelemetrySection } from "./telemetry-section";
 import { UsersSection } from "./users-section";
@@ -25,13 +27,23 @@ export function SettingsPanel({
     case "region":
       return <RegionSection profile={profile} demo={demo} />;
     case "facturas":
-      return <InvoicesSection />;
+      return <InvoicesSection demo={demo} />;
+    case "seguridad":
+      return <SecuritySection demo={demo} />;
     case "documentos":
       return <DocumentsSection demo={demo} />;
     case "usuarios":
-      return <UsersSection profile={profile} demo={demo} />;
+      return demo ? (
+        <UsersSection profile={profile} demo={demo} />
+      ) : (
+        <NotAvailableYet hint="Aquí podrás dar acceso a tu gestoría o a otras personas." />
+      );
     case "importar":
-      return <ImportSection demo={demo} />;
+      return demo ? (
+        <ImportSection demo={demo} />
+      ) : (
+        <NotAvailableYet hint="Aquí podrás traer tus facturas y gastos desde una hoja de cálculo." />
+      );
     case "telemetria":
       return <TelemetrySection />;
     case "plan":

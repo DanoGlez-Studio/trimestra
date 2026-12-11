@@ -63,7 +63,7 @@ export function InstallGuide() {
           con <code className="font-mono text-ink">docker compose up -d</code>. Luego abre{" "}
           <code className="font-mono text-ink">http://localhost:3000</code>.
         </p>
-        <pre className="overflow-x-auto border border-border bg-chrome p-5 font-mono text-[13px] leading-relaxed text-chrome-ink">
+        <pre className="relative overflow-x-auto border border-border bg-chrome p-5 font-mono text-[13px] leading-relaxed text-chrome-ink">
           <code>{COMPOSE}</code>
         </pre>
         <p className="m-0 text-sm text-muted">

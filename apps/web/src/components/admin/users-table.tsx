@@ -1,32 +1,30 @@
+import Link from "next/link";
 import { cycleLabel, PLANS } from "@/components/billing/plans";
-import { Chip, type ChipTone } from "@/components/ui/status-chip";
+import { Chip } from "@/components/ui/status-chip";
 import type { AdminUser } from "@/lib/admin/data";
+import { currentDiscountLabel } from "@/lib/billing/discounts";
+import { isEnded } from "@/lib/billing/subscription";
 import { AdminTable, formatDay } from "./admin-table";
-
-const STATUS: Record<string, { label: string; tone: ChipTone }> = {
-  trialing: { label: "En prueba", tone: "info" },
-  active: { label: "Activa", tone: "ok" },
-  past_due: { label: "Pago fallido", tone: "danger" },
-  unpaid: { label: "Impagada", tone: "danger" },
-  canceled: { label: "Cancelada", tone: "neutral" },
-  incomplete: { label: "Sin completar", tone: "warn" },
-  incomplete_expired: { label: "Sin completar", tone: "neutral" },
-  paused: { label: "En pausa", tone: "warn" },
-};
+import { SubscriptionStatusChip } from "./subscription-status";
 
 function Plan({ user }: { user: AdminUser }) {
   if (!user.status || !user.planId) return <span className="text-muted">Sin plan</span>;
-  const status = STATUS[user.status] ?? { label: user.status, tone: "neutral" as const };
+  const ended = isEnded(user.status);
+  const discount = ended ? null : currentDiscountLabel(user, new Date());
   return (
     <span className="flex flex-col items-start gap-1">
       <span>
         {PLANS[user.planId].name}
         {user.cycle && ` ${cycleLabel(user.cycle)}`}
       </span>
-      <Chip tone={status.tone}>{status.label}</Chip>
-      {user.cancelAtPeriodEnd && user.status !== "canceled" && (
-        <span className="text-[13px] text-muted">No se renovará</span>
+      <SubscriptionStatusChip status={user.status} />
+      {user.cancelAtPeriodEnd && !ended && (
+        <span className="text-[13px] text-muted">
+          No se renovará{user.currentPeriodEnd && ` · acceso hasta el ${formatDay(user.currentPeriodEnd)}`}
+        </span>
       )}
+      {discount && <span className="text-[13px] text-muted">Descuento: {discount}</span>}
+      {user.promoCode && <span className="text-[13px] text-muted">Código {user.promoCode}</span>}
     </span>
   );
 }
@@ -35,13 +33,15 @@ export function UsersTable({ users }: { users: AdminUser[] }) {
   return (
     <AdminTable
       label="Personas registradas"
-      columns={["Persona", "Registro", "Última visita", "Plan", "Facturas", "Clientes"]}
+      columns={["Persona", "Registro", "Última visita", "Plan", "Facturas", "Clientes", "Gestión"]}
     >
       {users.map((user) => (
         <tr key={user.id}>
           <td>
             <span className="flex flex-col items-start gap-0.5">
-              <span className="font-medium text-ink">{user.name || "Sin nombre"}</span>
+              <Link href={`/app/admin/personas/${user.id}`} className="font-medium text-link">
+                {user.name || "Sin nombre"}
+              </Link>
               <span className="text-muted">{user.email}</span>
               {!user.emailVerified && <Chip tone="warn">Email sin confirmar</Chip>}
             </span>
@@ -55,6 +55,15 @@ export function UsersTable({ users }: { users: AdminUser[] }) {
           </td>
           <td>{user.invoices ?? 0}</td>
           <td>{user.clients ?? 0}</td>
+          <td>
+            <Link
+              href={`/app/admin/personas/${user.id}`}
+              aria-label={`Gestionar a ${user.name || user.email}`}
+              className="inline-flex min-h-[42px] items-center font-semibold text-link"
+            >
+              Gestionar
+            </Link>
+          </td>
         </tr>
       ))}
     </AdminTable>

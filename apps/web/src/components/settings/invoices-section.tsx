@@ -21,7 +21,7 @@ const SERIES = [
 ] as const;
 
 /** Series and default payment methods. */
-export function InvoicesSection() {
+export function InvoicesSection({ demo }: { demo: boolean }) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
@@ -40,26 +40,29 @@ export function InvoicesSection() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <h2 className="m-0 text-xl font-semibold text-ink">Formas de pago</h2>
-        <div className="flex flex-col gap-2.5">
-          <PaymentRow
-            title="Transferencia"
-            detail="ES00 0000 0000 0000 0000 0000"
-            status={<Chip tone="ok">Activa</Chip>}
-          />
-          <PaymentRow
-            title="Tarjeta en el portal del cliente"
-            detail="Conecta tu cuenta de la pasarela de pagos"
-            status={<span className="text-[13px] font-semibold text-link">Conectar</span>}
-          />
-          <PaymentRow
-            title="Bizum y efectivo"
-            detail="Solo se registran a mano"
-            status={<Chip tone="ok">Activa</Chip>}
-          />
+      {/* Not configurable yet, and the bank account is made up: only the demo shows it. */}
+      {demo && (
+        <div className="flex flex-col gap-3">
+          <h2 className="m-0 text-xl font-semibold text-ink">Formas de pago</h2>
+          <div className="flex flex-col gap-2.5">
+            <PaymentRow
+              title="Transferencia"
+              detail="ES00 0000 0000 0000 0000 0000"
+              status={<Chip tone="ok">Activa</Chip>}
+            />
+            <PaymentRow
+              title="Tarjeta en el portal del cliente"
+              detail="Conecta tu cuenta de la pasarela de pagos"
+              status={<span className="text-[13px] font-semibold text-link">Conectar</span>}
+            />
+            <PaymentRow
+              title="Bizum y efectivo"
+              detail="Solo se registran a mano"
+              status={<Chip tone="ok">Activa</Chip>}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -38,7 +38,7 @@ function Row({
   return (
     <div
       className="rise row-hover grid grid-cols-[120px_120px_minmax(0,1fr)_130px_110px] items-center gap-3 border-t border-border px-[18px] py-3.5 text-sm max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:gap-y-1"
-      style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+      style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
     >
       <strong className="font-semibold max-sm:col-start-1">{number}</strong>
       <span className="text-muted max-sm:col-start-1 max-sm:row-start-2 max-sm:text-[13px]">{date}</span>

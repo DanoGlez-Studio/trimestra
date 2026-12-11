@@ -38,7 +38,6 @@ export function ClientPanel({
           <DemoGuardButton
             demo={demo}
             variant="primary"
-            className="border-0 bg-brand text-chrome"
             title="La invitación no se enviará"
             message="En la demo no se envían correos. Crea tu cuenta para invitar a tus clientes al portal de facturas."
           >
@@ -52,7 +51,7 @@ export function ClientPanel({
         <StatCard
           label="Pendiente"
           value={
-            <span className={hasPending ? "text-[var(--chip-warn-fg)]" : undefined}>
+            <span className={hasPending ? "text-warning-text" : undefined}>
               {formatEUR(metrics.pending)}
             </span>
           }

@@ -7,12 +7,13 @@ import {
   type ClientWithMetrics,
 } from "./filters";
 
+/** White initials sit on these in both themes, so they do not use the theme colours. */
 const AVATAR_TONES = [
-  "bg-brand-blue",
-  "bg-brand-deep",
-  "bg-chrome-raised",
   "bg-action",
-  "bg-success",
+  "bg-[#0b6b5f]",
+  "bg-[#334155]",
+  "bg-[#6d28d9]",
+  "bg-[#9a3412]",
 ] as const;
 
 export function ClientList({
@@ -84,7 +85,7 @@ export function ClientList({
                           : "text-subtle"
                     }`}
                   >
-                    {hasPending ? `Pend. ${formatEUR(item.metrics.pending)}` : "0,00 € pend."}
+                    Pend. {formatEUR(item.metrics.pending)}
                   </span>
                 </span>
               </Link>

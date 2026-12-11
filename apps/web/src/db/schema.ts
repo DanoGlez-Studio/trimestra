@@ -51,6 +51,8 @@ export const user = mysqlTable("user", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /** Asks for a code sent by email after the password. */
+  twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
   createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().defaultNow(),
 });
@@ -102,6 +104,27 @@ export const verification = mysqlTable("verification", {
   createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().defaultNow(),
 });
+
+/**
+ * Required by Better Auth's two-factor plugin, which reads it on every sign-in
+ * with a second step. Only authenticator apps write to it, and they are off:
+ * with codes by email it stays empty.
+ */
+export const twoFactor = mysqlTable(
+  "two_factor",
+  {
+    id: idColumn("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: idColumn("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    verified: boolean("verified").default(true),
+    failedVerificationCount: int("failed_verification_count").default(0),
+    lockedUntil: timestamp("locked_until", { fsp: 3 }),
+  },
+  (t) => [index("two_factor_user_idx").on(t.userId)],
+);
 
 /** Who accepted which version of the terms, and when. Rows are never changed. */
 export const legalAcceptances = mysqlTable(
@@ -173,6 +196,13 @@ export const subscriptions = mysqlTable("subscriptions", {
   trialEndsAt: timestamp("trial_ends_at", { fsp: 3 }),
   currentPeriodEnd: timestamp("current_period_end", { fsp: 3 }),
   cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  /** Current discount: a percentage or a fixed amount. All NULL when there is none. */
+  discountPercent: decimal("discount_percent", { precision: 5, scale: 2, mode: "number" }),
+  discountCents: int("discount_cents"),
+  discountDuration: mysqlEnum("discount_duration", ["once", "repeating", "forever"]),
+  discountEndsAt: timestamp("discount_ends_at", { fsp: 3 }),
+  /** Discount code used when subscribing. */
+  promoCode: varchar("promo_code", { length: 64 }),
   ...timestamps,
 });
 

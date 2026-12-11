@@ -1,16 +1,21 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "brand" | "secondary" | "chrome" | "ghost" | "danger";
 
+/** The `btn*` classes are in globals.css, in the components layer: utilities in `className` override them. */
 const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 py-[11px] text-sm disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-subtle disabled:border-0";
+  "btn disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-subtle disabled:border-0";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "iso bg-action font-semibold text-action-ink",
-  secondary: "border border-border-strong bg-surface font-medium text-ink",
-  ghost: "px-2 font-medium text-link",
-  danger: "border border-[#f5c2c2] bg-[#fde7e7] font-semibold text-[#b42318]",
+  primary: "btn-primary iso",
+  /** Teal: main action on the always-dark areas. */
+  brand: "btn-brand iso iso-brand",
+  secondary: "btn-secondary iso iso-neutral",
+  /** Outline, for the always-dark areas. */
+  chrome: "btn-chrome iso iso-chrome",
+  ghost: "btn-ghost",
+  danger: "btn-danger",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", extra = "") {

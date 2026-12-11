@@ -59,11 +59,12 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
       <PageHeader
         title={`Factura ${invoice.number}`}
         subtitle={
-          <span className="flex flex-wrap items-center gap-2">
-            <span>{invoice.client.name}</span>
+          <span className="flex items-center gap-2">
+            <span className="truncate">{invoice.client.name}</span>
             <InvoiceStatusChip status={invoice.displayStatus} />
           </span>
         }
+        wideActions
         actions={
           <InvoiceActions
             key={invoice.id}
@@ -92,7 +93,7 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
               today={today}
               canRegister={canRegisterPayment}
             />
-            <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />
+            {demo && <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />}
             <InvoiceHistory events={history} />
           </div>
         </div>

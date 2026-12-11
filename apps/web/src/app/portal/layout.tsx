@@ -9,12 +9,13 @@ import { isDemo } from "@/lib/mode";
 export const metadata = { title: { default: "Portal del cliente", template: "%s · Portal" } };
 
 /**
- * Client-facing portal: own chrome (no app sidebar), violet accent, demo banner
- * when needed. It reads data per request, so it streams inside Suspense.
+ * Client-facing portal: own chrome (no app sidebar), violet accent, always
+ * light, demo banner when needed. It reads data per request, so it streams inside Suspense.
  */
 export default function PortalLayout({ children }: { children: ReactNode }) {
   return (
     <div
+      data-theme="light"
       className="flex min-h-screen flex-col bg-bg text-ink"
       style={{ "--portal-accent": PORTAL_ACCENT } as CSSProperties}
     >

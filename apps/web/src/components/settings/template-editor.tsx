@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
@@ -283,14 +282,9 @@ export function TemplateEditor({
         </p>
       ) : null}
       {locked ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border-strong p-4">
-          <p className="m-0 text-sm text-ink">
-            Puedes probar todos los diseños. Para usarlos en tus documentos necesitas el plan Pro.
-          </p>
-          <Link href="/app/suscripcion" className={buttonClass("primary")}>
-            Ver mi plan
-          </Link>
-        </div>
+        <p className="m-0 rounded border border-border-strong p-4 text-sm text-ink">
+          Puedes probar todos los diseños, pero tu plan todavía no permite usarlos en tus documentos.
+        </p>
       ) : (
         <SettingsActions demo={demo} pending={pending} onAction={save} success={success} />
       )}

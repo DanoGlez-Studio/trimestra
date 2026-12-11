@@ -68,6 +68,13 @@ Set it up with **test** keys first, then repeat with live keys. Test and live cu
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`.
 5. In **Settings › Billing › Subscriptions and emails**, choose to cancel the subscription when all payment retries fail. Until then the account keeps access with a warning.
 
+### Discounts
+
+Administrators (`ADMIN_EMAILS`) manage subscriptions and discount codes in `/app/admin`. Codes are Stripe promotion codes: there is nothing to configure, but a **restricted** `STRIPE_SECRET_KEY` also needs write access to *Coupons*, *Promotion codes* and *Subscriptions*.
+
+- Create them in `/app/admin/codigos`, not in the Stripe dashboard: the app only accepts codes with its own mark (`metadata.app`), because the Stripe account may be shared with other products.
+- The start date, "first subscription only" and one use per account are checked by the app, not by Stripe.
+
 To test renewals and failed payments locally, forward events with `stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook`.
 
 ## GitHub secrets

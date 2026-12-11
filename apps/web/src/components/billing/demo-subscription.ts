@@ -20,6 +20,7 @@ export function getDemoSubscription(today: string, status: SubscriptionStatus = 
     cancelAtPeriodEnd: false,
     periodEnd,
     trialEndsAt,
+    discount: null,
     usage: { seatsUsed: 2, storageUsedGb: 3.2, storageLimitGb: 20 },
     paymentMethod: "Tarjeta terminada en 4242 · caduca 08/29",
     invoices: [

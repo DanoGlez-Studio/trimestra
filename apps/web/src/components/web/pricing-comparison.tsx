@@ -16,7 +16,7 @@ export function PricingComparison() {
       <h2 className="m-0 font-display text-3xl font-bold tracking-tight text-ink">
         Comparativa de funciones
       </h2>
-      <div className="overflow-x-auto border border-border bg-surface">
+      <div className="relative overflow-x-auto border border-border bg-surface">
         <table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted">
