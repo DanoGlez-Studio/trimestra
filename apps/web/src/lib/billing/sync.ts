@@ -22,7 +22,12 @@ export async function syncCustomer(stripeCustomerId: string): Promise<boolean> {
       .for("update");
     if (!row) return false;
 
-    const { data } = await getStripe().subscriptions.list({ customer: stripeCustomerId, status: "all", limit: 100 });
+    const { data } = await getStripe().subscriptions.list({
+      customer: stripeCustomerId,
+      status: "all",
+      limit: 100,
+      expand: ["data.discounts.source.coupon"],
+    });
     const current = pickSubscription(data);
     if (current) {
       await tx

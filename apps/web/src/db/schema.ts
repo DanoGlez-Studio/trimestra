@@ -171,6 +171,13 @@ export const subscriptions = mysqlTable("subscriptions", {
   trialEndsAt: timestamp("trial_ends_at", { fsp: 3 }),
   currentPeriodEnd: timestamp("current_period_end", { fsp: 3 }),
   cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  /** Current discount: a percentage or a fixed amount. All NULL when there is none. */
+  discountPercent: decimal("discount_percent", { precision: 5, scale: 2, mode: "number" }),
+  discountCents: int("discount_cents"),
+  discountDuration: mysqlEnum("discount_duration", ["once", "repeating", "forever"]),
+  discountEndsAt: timestamp("discount_ends_at", { fsp: 3 }),
+  /** Discount code used when subscribing. */
+  promoCode: varchar("promo_code", { length: 64 }),
   ...timestamps,
 });
 

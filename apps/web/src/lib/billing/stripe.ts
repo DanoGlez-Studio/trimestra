@@ -24,6 +24,12 @@ export function getStripe(): Stripe {
   return (client ??= new Stripe(process.env.STRIPE_SECRET_KEY!, { timeout: 15_000 }));
 }
 
+/** The customer's page in the Stripe dashboard. */
+export function stripeCustomerUrl(customerId: string): string {
+  const live = /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+  return `https://dashboard.stripe.com/${live ? "" : "test/"}customers/${customerId}`;
+}
+
 /** Taxes are added by Stripe Tax unless explicitly turned off. */
 export const isAutomaticTaxEnabled = () => process.env.STRIPE_AUTOMATIC_TAX !== "false";
 

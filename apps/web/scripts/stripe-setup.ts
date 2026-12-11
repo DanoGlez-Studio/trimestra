@@ -9,7 +9,7 @@
  */
 import Stripe from "stripe";
 import { PLANS, type BillingCycle } from "../src/components/billing/plans";
-import { priceLookupKey, STRIPE_APP } from "../src/lib/billing/subscription";
+import { priceLookupKey, productId, STRIPE_APP } from "../src/lib/billing/subscription";
 
 async function main() {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -20,7 +20,7 @@ async function main() {
   const portalProducts: { product: string; prices: string[] }[] = [];
 
   for (const plan of Object.values(PLANS)) {
-    const id = `${STRIPE_APP}_${plan.id}`;
+    const id = productId(plan.id);
     const fields = {
       name: `Trimestra ${plan.name}`,
       // Software as a service, business use.

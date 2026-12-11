@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { cycleLabel, PLANS } from "@/components/billing/plans";
 import type { SubscriptionInvoiceRow, SubscriptionStatus, SubscriptionView } from "@/components/billing/subscription-view";
 import type { SubscriptionRow } from "./access";
+import { currentDiscountLabel } from "./discounts";
 import { getStripe } from "./stripe";
 import { isEnded } from "./subscription";
 
@@ -70,6 +71,7 @@ export async function getSubscriptionView(row: SubscriptionRow | null): Promise<
     cancelAtPeriodEnd: row.cancelAtPeriodEnd,
     periodEnd,
     trialEndsAt: row.trialEndsAt ? isoDate(row.trialEndsAt) : periodEnd,
+    discount: currentDiscountLabel(row, new Date()),
     usage: null,
     paymentMethod,
     invoices,

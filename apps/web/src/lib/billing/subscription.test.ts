@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { describe, expect, it } from "vitest";
-import { allowsWriting, isEnded, pickSubscription, toSubscriptionFields } from "./subscription";
+import { allowsWriting, isEnded, pickSubscription, promoCodeHistory, toSubscriptionFields } from "./subscription";
 
 function subscription(overrides: Record<string, unknown> = {}, price: Record<string, unknown> = {}) {
   return {
@@ -10,6 +10,8 @@ function subscription(overrides: Record<string, unknown> = {}, price: Record<str
     trial_end: null,
     cancel_at: null,
     cancel_at_period_end: false,
+    discounts: [],
+    metadata: {},
     items: {
       data: [
         {
@@ -46,6 +48,26 @@ describe("toSubscriptionFields", () => {
       trialEndsAt: new Date(1_700_000_000_000),
       currentPeriodEnd: new Date(1_800_000_000_000),
       cancelAtPeriodEnd: false,
+      discountPercent: null,
+      discountCents: null,
+      discountDuration: null,
+      discountEndsAt: null,
+      promoCode: null,
+    });
+  });
+
+  it("reads the discount and the code used", () => {
+    const coupon = { percent_off: 20, amount_off: null, duration: "repeating", duration_in_months: 3 };
+    const discounted = subscription({
+      discounts: [{ end: 1_790_000_000, source: { type: "coupon", coupon } }],
+      metadata: { promo_code: "VERANO20" },
+    });
+    expect(toSubscriptionFields(discounted)).toMatchObject({
+      discountPercent: 20,
+      discountCents: null,
+      discountDuration: "repeating",
+      discountEndsAt: new Date(1_790_000_000_000),
+      promoCode: "VERANO20",
     });
   });
 
@@ -74,5 +96,14 @@ describe("pickSubscription", () => {
     const ended = [subscription({ id: "a", status: "canceled", created: 1 }), subscription({ id: "b", status: "canceled", created: 2 })];
     expect(pickSubscription(ended)?.stripeSubscriptionId).toBe("b");
     expect(pickSubscription([])).toBeNull();
+  });
+});
+
+describe("promoCodeHistory", () => {
+  it("remembers the codes of every past subscription", () => {
+    expect(promoCodeHistory([])).toEqual({ hadSubscription: false, usedPromoCodeIds: [] });
+    expect(
+      promoCodeHistory([subscription({ metadata: { promo_code_id: "promo_1" } }), subscription()]),
+    ).toEqual({ hadSubscription: true, usedPromoCodeIds: ["promo_1"] });
   });
 });

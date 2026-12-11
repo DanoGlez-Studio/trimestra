@@ -26,6 +26,8 @@ export interface SubscriptionView {
   periodEnd: string;
   /** ISO date when the trial ends (only meaningful while status is trial). */
   trialEndsAt: string;
+  /** E.g. "20 % hasta el 12/03/2027"; null when there is no discount. */
+  discount: string | null;
   /** Usage bars; null when it is not measured. */
   usage: { seatsUsed: number; storageUsedGb: number; storageLimitGb: number } | null;
   /** E.g. "Tarjeta terminada en 4242 · caduca 08/29"; null when unknown. */
