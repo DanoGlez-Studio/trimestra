@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { NewsLink } from "@/components/news/news-link";
+import { LATEST_NEWS_ID } from "@/lib/news";
 import { ThemeToggle } from "./theme-toggle";
 
-/** Top bar of every app screen: title, subtitle, global search and theme toggle. */
+/** Top bar of every app screen: title, subtitle, global search, news and theme toggle. */
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-center gap-4 border-b border-border bg-surface px-7 py-5">
@@ -25,6 +27,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
           />
         </label>
       </form>
+      <NewsLink latestId={LATEST_NEWS_ID} />
       <ThemeToggle />
     </header>
   );

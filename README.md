@@ -36,6 +36,10 @@ pnpm dev
 
 `TRIMESTRA_MODE` in `.env.local` chooses the edition: `demo` (sample data, no login), `selfhosted` or `hosted` (accounts required). Without an email provider, magic links are printed in the server log.
 
+### Product news
+
+`/novedades` (public) and `/app/novedades` show what is new and what is coming. When a change is worth telling users about, add an entry at the top of `NEWS` in [`apps/web/src/lib/news.ts`](apps/web/src/lib/news.ts), in Spanish and without technical terms. A new `id` turns on the unread dot in the app header. Keep `ROADMAP` in the same file up to date.
+
 ## License
 
 Trimestra is **source-available** under the [Functional Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2)](LICENSE.md).

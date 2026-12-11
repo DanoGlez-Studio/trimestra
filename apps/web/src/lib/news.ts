@@ -1,0 +1,75 @@
+/**
+ * Product news shown in /novedades (public) and /app/novedades.
+ *
+ * The content lives in the code so every edition, self-hosted included, only
+ * announces what its installed version really has.
+ *
+ * To publish something: add an entry at the top of `NEWS` with a new `id`
+ * (that is what turns on the unread dot) and, if it was listed in `ROADMAP`,
+ * remove it from there. Write for users, in Spanish, without technical terms.
+ */
+export type NewsKind = "new" | "improved" | "fixed";
+
+export interface NewsChange {
+  kind: NewsKind;
+  text: string;
+}
+
+export interface NewsEntry {
+  /** Unique and stable: readers' browsers remember the last one they saw. */
+  id: string;
+  /** Publication date, ISO (`2026-12-10`). */
+  date: string;
+  title: string;
+  summary: string;
+  changes: readonly NewsChange[];
+}
+
+export interface RoadmapItem {
+  status: "in_progress" | "next";
+  title: string;
+  description: string;
+}
+
+/** Newest first. */
+export const NEWS: readonly NewsEntry[] = [
+  {
+    id: "2026-12-10-facturas-pdf-email",
+    date: "2026-12-10",
+    title: "Facturas en PDF y por email",
+    summary: "Ya puedes hacer el recorrido completo de una factura, del presupuesto al cobro.",
+    changes: [
+      { kind: "new", text: "Descarga tus facturas y presupuestos en PDF." },
+      { kind: "new", text: "Envía una factura por email a tu cliente con el PDF adjunto." },
+      { kind: "new", text: "Convierte un presupuesto en factura sin volver a escribir nada." },
+      { kind: "new", text: "Registra cobros, también parciales, y ve lo que queda pendiente." },
+      { kind: "new", text: "Guarda tus clientes, tus gastos y tu perfil fiscal." },
+    ],
+  },
+];
+
+/** What we are working on. No dates: we do not promise what we cannot keep. */
+export const ROADMAP: readonly RoadmapItem[] = [
+  {
+    status: "in_progress",
+    title: "Suscripciones de la versión alojada",
+    description: "Contratar, cambiar o cancelar tu plan desde la propia aplicación.",
+  },
+  {
+    status: "next",
+    title: "Portal de clientes",
+    description: "Tus clientes podrán ver, descargar y pagar sus facturas, y aceptar presupuestos.",
+  },
+  {
+    status: "next",
+    title: "Justificantes de gastos",
+    description: "Añade un gasto a partir de la foto o el PDF del recibo.",
+  },
+  {
+    status: "next",
+    title: "Contratos",
+    description: "Plantillas que se rellenan con los datos de tu cliente.",
+  },
+];
+
+export const LATEST_NEWS_ID = NEWS[0].id;

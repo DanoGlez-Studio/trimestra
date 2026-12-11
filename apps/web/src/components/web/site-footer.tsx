@@ -12,6 +12,9 @@ export function SiteFooter() {
           <Link href="/instalar" className="text-muted no-underline hover:text-ink">
             Instalar
           </Link>
+          <Link href="/novedades" className="text-muted no-underline hover:text-ink">
+            Novedades
+          </Link>
           <a
             href="https://github.com/DanoGlez-Studio/Trimestra"
             className="text-muted no-underline hover:text-ink"

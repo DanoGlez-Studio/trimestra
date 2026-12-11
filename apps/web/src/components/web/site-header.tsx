@@ -5,6 +5,7 @@ import { Logo } from "@/components/ui/logo";
 const NAV = [
   { href: "/#funciones", label: "Funciones" },
   { href: "/precios", label: "Precios" },
+  { href: "/novedades", label: "Novedades" },
   { href: "/app", label: "Demo" },
   { href: "https://github.com/DanoGlez-Studio/Trimestra", label: "GitHub", external: true },
 ] as const;
