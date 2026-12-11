@@ -101,6 +101,19 @@ export const verification = mysqlTable("verification", {
   updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().defaultNow(),
 });
 
+/** Who accepted which version of the terms, and when. Rows are never changed. */
+export const legalAcceptances = mysqlTable(
+  "legal_acceptances",
+  {
+    userId: idColumn("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    version: varchar("version", { length: 32 }).notNull(),
+    acceptedAt: timestamp("accepted_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.version] })],
+);
+
 /* ------------------------------------------------------------------ */
 /* Workspaces                                                          */
 /* ------------------------------------------------------------------ */
