@@ -44,6 +44,7 @@ Environment variables set in each stack (values never go in the repo):
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` (secret), `SMTP_FROM` | no | without `SMTP_HOST` emails are only written to the log |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | hosted only, secret | see [Subscriptions](#subscriptions-hosted-stack) |
 | `STRIPE_AUTOMATIC_TAX` | no | default `true` (Stripe Tax); `false` charges prices without taxes |
+| `SIGNUPS_CLOSED` | no | default `false`; `true` stops new accounts, existing ones keep working |
 | `TZ` | no | default `Europe/Madrid` |
 | `IMAGE_TAG` | no | default `latest`; set a short SHA to pin or roll back |
 

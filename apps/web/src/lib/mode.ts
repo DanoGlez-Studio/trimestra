@@ -17,4 +17,10 @@ export function getMode(): Mode {
   return MODES.includes(value as Mode) ? (value as Mode) : "demo";
 }
 
+/**
+ * `SIGNUPS_CLOSED=true` stops new accounts, by password or by magic link.
+ * People who already have an account sign in as usual.
+ */
+export const areSignupsClosed = () => process.env.SIGNUPS_CLOSED === "true";
+
 export const isDemo = () => getMode() === "demo";
