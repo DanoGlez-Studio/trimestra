@@ -16,7 +16,7 @@ export function ContributionTable({ rows }: { rows: readonly ContributionRow[] }
 
   return (
     <Card>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[700px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
@@ -32,7 +32,7 @@ export function ContributionTable({ rows }: { rows: readonly ContributionRow[] }
               <tr
                 key={row.id}
                 className="rise row-hover border-t border-border"
-                style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
               >
                 <td className="py-3 pl-4 pr-2 font-medium text-ink">{row.monthLabel}</td>
                 <td className="px-2 py-3 text-muted">{row.concept}</td>
@@ -42,10 +42,10 @@ export function ContributionTable({ rows }: { rows: readonly ContributionRow[] }
                 </td>
                 <td
                   className={`py-3 pl-2 pr-4 text-[13px] ${
-                    row.receiptPending ? "text-warning-text" : "text-link"
+                    row.receiptPending ? "text-warning-text" : "text-muted"
                   }`}
                 >
-                  {row.receiptPending ? "Pendiente" : "Recibo.pdf"}
+                  {row.receiptPending ? "Pendiente" : "Con justificante"}
                 </td>
               </tr>
             ))}

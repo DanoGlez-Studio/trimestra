@@ -34,6 +34,20 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-repaso-visual",
+    date: "2026-12-11",
+    title: "Un repaso a todas las pantallas",
+    summary: "Todo se lee mejor, y tu cuenta ya no muestra datos de ejemplo.",
+    changes: [
+      { kind: "fixed", text: "Los botones se leen bien en todas las pantallas, también en modo noche." },
+      { kind: "fixed", text: "Contratos, Seguridad Social y Ajustes ya no enseñan datos que no son tuyos." },
+      { kind: "fixed", text: "Al añadir un gasto, el formulario empieza vacío en lugar de proponerte datos de otro gasto." },
+      { kind: "fixed", text: "Al pulsar un presupuesto de la lista, se abre su PDF." },
+      { kind: "improved", text: "Más sitio para escribir los conceptos de tus facturas y presupuestos." },
+      { kind: "improved", text: "Si una función todavía no está disponible, te lo decimos al pulsarla." },
+    ],
+  },
+  {
     id: "2026-12-11-movil-y-buscador",
     date: "2026-12-11",
     title: "Trimestra en el móvil y la tablet",

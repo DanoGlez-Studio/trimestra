@@ -83,7 +83,7 @@ export function DocumentBrowser({
           const className = `rise row-hover flex items-start gap-3 rounded border border-border bg-surface p-3.5 ${
             doc.missing ? "opacity-90" : ""
           }`;
-          const style = { animationDelay: `${(index * 0.03).toFixed(2)}s` };
+          const style = { animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` };
 
           if (doc.href) {
             return (
@@ -105,7 +105,7 @@ export function DocumentBrowser({
 
   return (
     <Card>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
@@ -118,7 +118,7 @@ export function DocumentBrowser({
           <tbody>
             {documents.map((doc, index) => {
               const rowClass = "rise row-hover border-t border-border";
-              const style = { animationDelay: `${(index * 0.03).toFixed(2)}s` };
+              const style = { animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` };
               const typeChip = (
                 <Chip tone={doc.missing ? "warn" : "neutral"}>
                   {doc.missing ? "Falta" : DOCUMENT_KIND_LABEL[doc.kind]}

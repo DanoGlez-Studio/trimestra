@@ -81,6 +81,8 @@ export function ImportSection({ demo }: { demo: boolean }) {
           ref={inputRef}
           id={inputId}
           type="file"
+          aria-label="Archivo CSV o XLSX"
+          tabIndex={-1}
           accept={ACCEPT}
           className="sr-only"
           onChange={(e) => assignFile(e.target.files?.[0] ?? null)}

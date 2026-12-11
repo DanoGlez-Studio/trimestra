@@ -206,7 +206,7 @@ export function InvoiceFilters({
               : "border-border-strong bg-surface text-ink hover:border-ink/40"
           }`}
         >
-          Todas <span className="opacity-75">{statusCounts.all}</span>
+          Todas <span className="opacity-90">{statusCounts.all}</span>
         </button>
 
         {INVOICE_STATUS_ORDER.map((status) => {
@@ -223,7 +223,7 @@ export function InvoiceFilters({
                   : "border-border-strong bg-surface text-ink hover:border-ink/40"
               }`}
             >
-              {INVOICE_STATUS_LABEL[status]} <span className="opacity-75">{statusCounts[status]}</span>
+              {INVOICE_STATUS_LABEL[status]} <span className="opacity-90">{statusCounts[status]}</span>
             </button>
           );
         })}

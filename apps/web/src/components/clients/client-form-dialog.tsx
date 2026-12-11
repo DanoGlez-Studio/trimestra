@@ -157,7 +157,7 @@ function ClientFormFields({
       </strong>
 
       {error ? (
-        <p role="alert" className="m-0 rounded border border-danger/30 bg-[#fde7e7] px-3 py-2.5 text-sm text-danger">
+        <p role="alert" className="m-0 rounded border border-[#f5c2c2] bg-[#fde7e7] px-3 py-2.5 text-sm text-[#b42318]">
           {error}
         </p>
       ) : null}

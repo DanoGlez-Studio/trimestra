@@ -15,7 +15,7 @@ export default async function SocialSecurityPage() {
   const expenses = await getExpenses();
   const today = getToday();
   const demo = isDemo();
-  const summary = summarizeSocialSecurity(expenses, today);
+  const summary = summarizeSocialSecurity(expenses, today, demo);
 
   const subtitle = `${formatEUR(summary.monthlyAmount)}/mes · ${summary.rows.length} ${
     summary.rows.length === 1 ? "cuota" : "cuotas"
@@ -40,13 +40,15 @@ export default async function SocialSecurityPage() {
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <section
           aria-label="Resumen de cotización"
-          className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]"
+          className={`grid grid-cols-1 gap-3 ${
+            demo ? "lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]" : "sm:grid-cols-2"
+          }`}
         >
-          <FlatRateCard summary={summary} />
+          {demo && <FlatRateCard summary={summary} />}
           <SocialSecurityStatTiles summary={summary} />
         </section>
         <ContributionTable rows={summary.rows} />
-        <SocialSecurityDocuments />
+        {demo && <SocialSecurityDocuments />}
       </main>
     </>
   );

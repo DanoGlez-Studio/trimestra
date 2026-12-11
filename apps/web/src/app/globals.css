@@ -5,7 +5,9 @@
  * Light theme by default; `data-theme="dark"` on <html> switches the content
  * area. The sidebar is always dark (brand identity).
  */
-:root {
+/* `data-theme="light"` on any element keeps that part light (public website, client portal). */
+:root,
+[data-theme="light"] {
   --bg: #f5f6f8;
   --surface: #ffffff;
   --surface-muted: #eef1f5;
@@ -13,7 +15,7 @@
   --border-strong: #cbd2dc;
   --ink: #0b1220;
   --muted: #4a5568;
-  --subtle: #6b7588;
+  --subtle: #5f697b;
   --action: #0f63d6;
   --action-ink: #ffffff;
   --link: #0f63d6;
@@ -46,6 +48,8 @@
   --chrome-bg: #05070d;
   --chrome-raised: #0f1b2b;
   --chrome-border: #1a2333;
+  /* Outline of controls on the dark chrome: visible, unlike the dividers. */
+  --chrome-line: #4a5a73;
   --chrome-ink: #e8eef6;
   --chrome-muted: #8c99ad;
   --chrome-soft: #aeb9c8;
@@ -97,6 +101,7 @@
   --color-chrome: var(--chrome-bg);
   --color-chrome-raised: var(--chrome-raised);
   --color-chrome-border: var(--chrome-border);
+  --color-chrome-line: var(--chrome-line);
   --color-chrome-ink: var(--chrome-ink);
   --color-chrome-muted: var(--chrome-muted);
   --color-chrome-soft: var(--chrome-soft);
@@ -117,6 +122,35 @@ body {
 }
 
 /*
+ * Buttons live in the components layer so the utilities a caller adds (colour,
+ * padding, height…) always win. As plain utilities, the winner depended on the
+ * order Tailwind wrote them and some buttons ended up unreadable.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 py-[11px] text-center text-sm;
+  }
+  .btn-primary {
+    @apply bg-action font-semibold text-action-ink;
+  }
+  .btn-brand {
+    @apply bg-brand font-semibold text-chrome;
+  }
+  .btn-secondary {
+    @apply border border-border-strong bg-surface font-medium text-ink;
+  }
+  .btn-chrome {
+    @apply border border-chrome-line bg-transparent font-semibold text-chrome-ink;
+  }
+  .btn-ghost {
+    @apply px-2 font-medium text-link;
+  }
+  .btn-danger {
+    @apply border border-[#f5c2c2] bg-[#fde7e7] font-semibold text-[#b42318];
+  }
+}
+
+/*
  * Button hover from danoglez.dev: shifts and leaves a block shadow. Teal for the
  * primary action, neutral for secondary ones so they do not compete with it.
  */
@@ -128,6 +162,12 @@ body {
 }
 .iso-neutral {
   --iso-shadow: var(--border-strong);
+}
+.iso-brand {
+  --iso-shadow: var(--brand-deep);
+}
+.iso-chrome {
+  --iso-shadow: var(--chrome-line);
 }
 .iso:hover:not(:disabled) {
   transform: translate(-3px, -3px);

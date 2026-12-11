@@ -40,7 +40,7 @@ export function InvoiceTable({
 
   return (
     <Card>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[860px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-[0.04em] text-muted">
@@ -65,7 +65,7 @@ export function InvoiceTable({
                 <tr
                   key={invoice.id}
                   className="rise row-hover border-t border-border"
-                  style={{ animationDelay: `${(index * 0.03).toFixed(2)}s` }}
+                  style={{ animationDelay: `${(Math.min(index, 8) * 0.03).toFixed(2)}s` }}
                 >
                   <td className="p-0">
                     <Link

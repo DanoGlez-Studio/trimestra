@@ -27,7 +27,7 @@ const EDITIONS = [
     body: "Nosotros lo alojamos y lo actualizamos. Plan Autónomo con 14 días de prueba.",
     cta: "Ver precios",
     href: "/precios",
-    variant: "primary" as const,
+    variant: "brand" as const,
     hot: true,
   },
 ] as const;
@@ -67,11 +67,6 @@ export function LandingEditions() {
             <ButtonLink
               href={edition.href}
               variant={edition.variant}
-              className={
-                "hot" in edition && edition.hot
-                  ? "bg-brand text-chrome hover:text-chrome"
-                  : undefined
-              }
             >
               {edition.cta}
             </ButtonLink>
