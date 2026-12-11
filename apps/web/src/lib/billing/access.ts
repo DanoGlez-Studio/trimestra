@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
-import { planHasTemplates } from "@/components/billing/plans";
+import { planHasPortal, planHasTemplates } from "@/components/billing/plans";
 import { isListedEmail } from "@/lib/admin/emails";
 import { getCurrentWorkspace } from "@/lib/workspace";
 import { isPremiumActive, type PremiumGrant } from "./premium";
@@ -18,6 +18,8 @@ export interface BillingAccess {
   canWrite: boolean;
   /** Whether its invoices and quotes can have their own design. */
   canCustomizeDocuments: boolean;
+  /** Whether its clients can use the portal. */
+  canUsePortal: boolean;
   /** Everything included without paying: because they run the service or an administrator gave it to them. */
   complimentary: ({ reason: "admin" } | ({ reason: "premium" } & PremiumGrant)) | null;
   subscription: SubscriptionRow | null;
@@ -45,10 +47,19 @@ async function isOwnedByAdmin(workspaceId: string): Promise<boolean> {
 }
 
 /** Subscription of the current workspace. Only the hosted edition restricts anything. */
-export const getBillingAccess = cache(async (): Promise<BillingAccess> => {
-  const { workspaceId } = await getCurrentWorkspace();
+export const getBillingAccess = cache(async (): Promise<BillingAccess> => billingAccessOf((await getCurrentWorkspace()).workspaceId));
+
+/** Subscription of any workspace: for the client portal, which has no signed-in person. */
+export async function billingAccessOf(workspaceId: string): Promise<BillingAccess> {
   if (!isBillingEnabled()) {
-    return { enabled: false, canWrite: true, canCustomizeDocuments: true, complimentary: null, subscription: null };
+    return {
+      enabled: false,
+      canWrite: true,
+      canCustomizeDocuments: true,
+      canUsePortal: true,
+      complimentary: null,
+      subscription: null,
+    };
   }
 
   const [[row], [grant], ownedByAdmin] = await Promise.all([
@@ -70,7 +81,8 @@ export const getBillingAccess = cache(async (): Promise<BillingAccess> => {
     enabled: true,
     canWrite,
     canCustomizeDocuments: complimentary !== null || (canWrite && planHasTemplates(row?.planId)),
+    canUsePortal: complimentary !== null || (canWrite && planHasPortal(row?.planId)),
     complimentary,
     subscription: row ?? null,
   };
-});
+}

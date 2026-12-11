@@ -11,6 +11,7 @@ import { PaymentsPanel } from "@/components/invoice-detail/payments-panel";
 import { PortalPanel } from "@/components/invoice-detail/portal-panel";
 import { InvoiceStatusChip } from "@/components/ui/status-chip";
 import { ListSkeleton } from "@/components/ui/states";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getInvoice, getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
@@ -44,7 +45,7 @@ export default function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
 
 async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
   const { id } = await params;
-  const [invoice, profile] = await Promise.all([getInvoice(id), getProfile()]);
+  const [invoice, profile, access] = await Promise.all([getInvoice(id), getProfile(), getBillingAccess()]);
   if (!invoice) notFound();
 
   const demo = isDemo();
@@ -93,7 +94,9 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
               today={today}
               canRegister={canRegisterPayment}
             />
-            {demo && <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />}
+            {invoice.displayStatus !== "draft" ? (
+              <PortalPanel clientId={invoice.clientId} demo={demo} available={demo || access.canUsePortal} />
+            ) : null}
             <InvoiceHistory events={history} />
           </div>
         </div>

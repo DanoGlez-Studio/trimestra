@@ -1,17 +1,18 @@
 import { formatDate, formatEUR, type InvoiceTotals } from "@trimestra/core";
 import Link from "next/link";
 import type { InvoiceView, Quote } from "@/lib/data";
-import { clientQuery } from "./theme";
+import { portalLink } from "./theme";
 
 type QuoteWithTotals = Quote & { totals: InvoiceTotals };
 
 /** Highlight cards for unpaid invoices and quotes awaiting a reply. */
 export function AttentionCards({
-  clientId,
+  query,
   unpaid,
   pendingQuote,
 }: {
-  clientId: string;
+  /** `cliente=…` in the demo, empty elsewhere. */
+  query: string;
   unpaid: InvoiceView | undefined;
   pendingQuote: QuoteWithTotals | undefined;
 }) {
@@ -30,10 +31,10 @@ export function AttentionCards({
             </span>
           </span>
           <Link
-            href={`/portal/facturas/${unpaid.id}?${clientQuery(clientId)}`}
+            href={portalLink(`/portal/facturas/${unpaid.id}`, query)}
             className="shrink-0 rounded bg-surface px-[18px] py-3 text-[15px] font-bold text-[var(--portal-accent)] no-underline"
           >
-            Pagar
+            Ver factura
           </Link>
         </div>
       ) : null}
@@ -48,7 +49,7 @@ export function AttentionCards({
             <span className="text-[13px] text-muted">Válido hasta el {formatDate(pendingQuote.validUntil)}</span>
           </span>
           <Link
-            href={`/portal/presupuestos/${pendingQuote.id}?${clientQuery(clientId)}`}
+            href={portalLink(`/portal/presupuestos/${pendingQuote.id}`, query)}
             className="shrink-0 rounded border border-[var(--portal-accent)] px-4 py-[11px] text-sm font-semibold text-[var(--portal-accent)] no-underline"
           >
             Revisar

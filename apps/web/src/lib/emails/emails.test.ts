@@ -125,6 +125,13 @@ describe("freelancer colours", () => {
   });
 });
 
+it("offers the portal with an invoice", () => {
+  const email = invoiceEmail(sender, { ...invoice, portalUrl: "https://example.com/portal/enlace/x" });
+  expect(email.html).toContain("Ver mis documentos");
+  expect(email.text).toContain("tu portal");
+  expect(invoiceEmail(sender, invoice).text).not.toContain("portal");
+});
+
 describe("invoice without portal", () => {
   it("gives the transfer details only when there is an IBAN and no online payment", () => {
     const withIban = { ...sender, iban: "ES00 0000" };

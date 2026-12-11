@@ -1,8 +1,9 @@
 import { formatDate, formatEUR, type InvoiceTotals, type TaxRate } from "@trimestra/core";
-import { DemoGuardButton } from "@/components/app/demo-guard";
+import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { QuoteStatusChip } from "@/components/ui/status-chip";
 import type { Quote } from "@/lib/data";
+import { QuoteResponse } from "./quote-response";
 
 type QuoteWithTotals = Quote & { totals: InvoiceTotals };
 
@@ -20,13 +21,17 @@ export function QuoteDocument({
   quote,
   taxRate,
   demo,
+  expired,
+  pdfHref,
 }: {
   quote: QuoteWithTotals;
   taxRate: TaxRate;
   demo: boolean;
+  expired: boolean;
+  pdfHref: string;
 }) {
   const { totals, lines } = quote;
-  const canRespond = quote.status === "sent";
+  const canRespond = quote.status === "sent" && !expired;
 
   return (
     <div className="flex flex-col gap-[18px]">
@@ -62,41 +67,19 @@ export function QuoteDocument({
         <span className="text-muted">Válido hasta el {formatDate(quote.validUntil)}</span>
       </Card>
 
-      {canRespond ? (
-        <div className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-            Comentario (opcional)
-            <textarea
-              rows={3}
-              name="comment"
-              className="resize-y rounded border border-border-strong bg-bg px-3 py-3 text-sm text-ink outline-none focus:border-[var(--portal-accent)]"
-            />
-          </label>
-          <div className="flex flex-wrap gap-2.5">
-            <DemoGuardButton
-              demo={demo}
-              variant="primary"
-              className="min-h-[50px] flex-[2_1_220px] !border-0 !bg-[var(--portal-accent)] text-[15px] font-bold text-white"
-              title="La aceptación no se guardará"
-              message="En la demo no se registran respuestas a presupuestos. Crea tu cuenta para que tus clientes puedan aceptar o rechazar desde el portal."
-            >
-              Aceptar presupuesto
-            </DemoGuardButton>
-            <DemoGuardButton
-              demo={demo}
-              variant="secondary"
-              className="min-h-[50px] flex-[1_1_160px] text-[15px]"
-              title="El rechazo no se guardará"
-              message="En la demo no se registran respuestas a presupuestos. Crea tu cuenta para que tus clientes puedan aceptar o rechazar desde el portal."
-            >
-              Rechazar
-            </DemoGuardButton>
-          </div>
-          <span className="text-xs text-muted">
-            Al aceptar quedará registrada la fecha, la hora y tu email como confirmación.
-          </span>
-        </div>
+      {canRespond ? <QuoteResponse quoteId={quote.id} demo={demo} /> : null}
+      {quote.status === "sent" && expired ? (
+        <p className="text-sm text-muted">Este presupuesto ha caducado. Si todavía te interesa, pide uno nuevo.</p>
       ) : null}
+      {quote.response ? (
+        <p className="text-sm text-muted">
+          {quote.status === "accepted" ? "Lo aceptaste" : "Lo rechazaste"} el {formatDate(quote.response.at.slice(0, 10))}
+          {quote.response.comment ? `. Tu comentario: «${quote.response.comment}»` : "."}
+        </p>
+      ) : null}
+      <a href={pdfHref} className={buttonClass("secondary", "self-start no-underline")}>
+        Descargar PDF
+      </a>
     </div>
   );
 }

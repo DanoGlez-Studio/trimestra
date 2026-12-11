@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { clientQuery } from "./theme";
+import { portalLink } from "./theme";
 
 export type PortalTab = "facturas" | "presupuestos" | "recibos";
 
@@ -18,11 +18,12 @@ export function parsePortalTab(raw: string | string[] | undefined): PortalTab {
 /** URL-driven tabs (no client JS) so Suspense/prerender stay happy. */
 export function DocumentTabs({
   tab,
-  clientId,
+  query,
   counts,
 }: {
   tab: PortalTab;
-  clientId: string;
+  /** `cliente=…` in the demo, empty elsewhere. */
+  query: string;
   counts: Record<PortalTab, number>;
 }) {
   return (
@@ -34,7 +35,7 @@ export function DocumentTabs({
             key={item.id}
             role="tab"
             aria-selected={selected}
-            href={`/portal/documentos?${clientQuery(clientId)}&tab=${item.id}`}
+            href={portalLink("/portal/documentos", query, `tab=${item.id}`)}
             className={`border-b-2 px-3.5 py-3 text-[15px] no-underline ${
               selected ? "font-bold text-ink" : "font-medium text-ink"
             }`}

@@ -34,6 +34,19 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-portal-clientes",
+    date: "2026-12-11",
+    title: "Un portal para tus clientes",
+    summary:
+      "Tus clientes ven sus facturas y presupuestos y aceptan presupuestos online. Si instalas Trimestra por tu cuenta, ya puedes usarlo; en nuestra web llegará con el plan Pro.",
+    changes: [
+      { kind: "new", text: "Cuando envías una factura por email, tu cliente recibe un botón para entrar, sin crear ninguna cuenta." },
+      { kind: "new", text: "Cada cliente ve y descarga solo sus facturas y presupuestos, y lo que tiene pendiente de pago." },
+      { kind: "new", text: "Tus clientes aceptan o rechazan tus presupuestos con un comentario, y te avisamos por email." },
+      { kind: "new", text: "Crea desde una factura un enlace al portal para enviárselo tú a tu cliente." },
+    ],
+  },
+  {
     id: "2026-12-11-importar-excel",
     date: "2026-12-11",
     title: "Trae tus datos desde Excel",
@@ -198,11 +211,6 @@ export const NEWS: readonly NewsEntry[] = [
 
 /** What we are working on. No dates: we do not promise what we cannot keep. */
 export const ROADMAP: readonly RoadmapItem[] = [
-  {
-    status: "next",
-    title: "Portal de clientes",
-    description: "Tus clientes podrán ver, descargar y pagar sus facturas, y aceptar presupuestos.",
-  },
   {
     status: "next",
     title: "Justificantes de gastos",

@@ -398,6 +398,10 @@ export const quotes = mysqlTable(
     status: mysqlEnum("status", ["draft", "sent", "accepted", "rejected", "expired"]).notNull().default("draft"),
     taxRateId: varchar("tax_rate_id", { length: 64 }).notNull(),
     irpfPercent: decimal("irpf_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    /** Set when the client accepted or rejected it in the portal: when, with which email and what they said. */
+    respondedAt: timestamp("responded_at", { fsp: 3 }),
+    respondedBy: varchar("responded_by", { length: 255 }),
+    clientComment: text("client_comment"),
     ...timestamps,
   },
   (t) => [index("quotes_workspace_idx").on(t.workspaceId, t.date)],
@@ -436,4 +440,49 @@ export const expenses = mysqlTable(
     ...timestamps,
   },
   (t) => [index("expenses_workspace_idx").on(t.workspaceId, t.date)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Client portal (see lib/portal)                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Links that let a client into the portal: sent with an invoice, copied by the
+ * freelancer or asked for on the access page. They can be opened more than
+ * once until they expire, because mail scanners open links before people do.
+ * Only the hash is stored.
+ */
+export const portalLinks = mysqlTable(
+  "portal_links",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    clientId: idColumn("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [index("portal_links_client_idx").on(t.clientId, t.createdAt)],
+);
+
+/** A client signed in to the portal, in one browser. Only the hash of the cookie is stored. */
+export const portalSessions = mysqlTable(
+  "portal_sessions",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    clientId: idColumn("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [index("portal_sessions_client_idx").on(t.clientId)],
 );

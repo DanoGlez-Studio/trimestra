@@ -1,5 +1,5 @@
 import { formatDate, formatEUR, type TaxRate } from "@trimestra/core";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InvoiceStatusChip } from "@/components/ui/status-chip";
 import type { InvoiceView, Profile } from "@/lib/data";
@@ -18,10 +18,12 @@ export function InvoiceDocument({
   invoice,
   profile,
   taxRate,
+  pdfHref,
 }: {
   invoice: InvoiceView;
   profile: Profile;
   taxRate: TaxRate;
+  pdfHref: string;
 }) {
   const { totals, lines } = invoice;
 
@@ -84,9 +86,9 @@ export function InvoiceDocument({
 
       {invoice.exemptionNote ? <p className="text-muted">{invoice.exemptionNote}</p> : null}
 
-      <Button type="button" variant="secondary" className="self-start">
+      <a href={pdfHref} className={buttonClass("secondary", "self-start no-underline")}>
         Descargar PDF
-      </Button>
+      </a>
     </Card>
   );
 }

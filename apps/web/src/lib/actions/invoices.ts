@@ -252,6 +252,7 @@ export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: s
     if (!to) throw new ActionError("El cliente no tiene email. Añádelo en su ficha.");
 
     const pdf = await renderInvoicePdf(invoice, profile, templates.invoice, templates.logo);
+    const portalUrl = await portalLinkFor(invoice.clientId);
     const filename = invoicePdfFilename(invoice);
     await sendEmail({
       to,
@@ -264,9 +265,23 @@ export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: s
         paymentMethod: invoice.paymentMethod || undefined,
         total: invoice.totals.total,
         pdf: { name: filename, bytes: pdf.byteLength },
+        portalUrl,
       }),
       attachments: [{ filename, content: pdf, contentType: "application/pdf" }],
     });
     return { to, delivered: isEmailConfigured() };
   });
+}
+
+/** A way into the portal for the client of an invoice, when the plan includes it. */
+async function portalLinkFor(clientId: string): Promise<string | undefined> {
+  const [{ getBillingAccess }, { createPortalLink }, { daysFrom, PORTAL_LINK_DAYS }, { getCurrentWorkspace }] = await Promise.all([
+    import("@/lib/billing/access"),
+    import("@/lib/portal/links"),
+    import("@/lib/portal/tokens"),
+    import("@/lib/workspace"),
+  ]);
+  if (!(await getBillingAccess()).canUsePortal) return undefined;
+  const { workspaceId } = await getCurrentWorkspace();
+  return createPortalLink(workspaceId, clientId, daysFrom(new Date(), PORTAL_LINK_DAYS.invoiceEmail));
 }

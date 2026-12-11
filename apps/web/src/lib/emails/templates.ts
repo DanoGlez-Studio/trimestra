@@ -79,6 +79,8 @@ export function invoiceEmail(
     paymentMethod?: string;
     /** Without it the invoice goes without a button, with the transfer details if there are any. */
     payUrl?: string;
+    /** The client's portal, where they can see this and their other documents. Ignored with `payUrl`. */
+    portalUrl?: string;
   },
 ): RenderedEmail {
   const transfer = p.payUrl ? undefined : transferNote(sender, p.number);
@@ -90,7 +92,7 @@ export function invoiceEmail(
       `Hola, ${p.clientName}:`,
       p.payUrl
         ? "Aquí tienes la factura. La tienes adjunta en PDF y también en tu portal, donde puedes pagarla con tarjeta o por transferencia."
-        : `Te adjunto la factura en PDF.${sender.email ? " Si necesitas algún dato distinto en ella, respóndeme a este correo." : ""}`,
+        : `Te adjunto la factura en PDF.${p.portalUrl ? " También la tienes en tu portal, junto con el resto de tus facturas y presupuestos." : ""}${sender.email ? " Si necesitas algún dato distinto en ella, respóndeme a este correo." : ""}`,
     ],
     rows: [
       { label: "Factura", value: p.number },
@@ -99,7 +101,11 @@ export function invoiceEmail(
       ...(p.paymentMethod ? [{ label: "Forma de pago", value: p.paymentMethod }] : []),
     ],
     total: { label: "Total", value: formatEUR(p.total) },
-    action: p.payUrl ? { label: "Ver y pagar la factura", url: p.payUrl } : undefined,
+    action: p.payUrl
+      ? { label: "Ver y pagar la factura", url: p.payUrl }
+      : p.portalUrl
+        ? { label: "Ver mis documentos", url: p.portalUrl }
+        : undefined,
     file: p.pdf,
     note: transfer ? { text: transfer, tone: "accent" } : undefined,
   });
@@ -269,19 +275,16 @@ export function quoteEmail(
   });
 }
 
-export function portalAccessEmail(sender: Sender, p: { url: string; code: string; minutes: number }): RenderedEmail {
+export function portalAccessEmail(sender: Sender, p: { url: string; minutes: number }): RenderedEmail {
   return toClient(sender, "Tu enlace para entrar en el portal", {
     preheader: `Caduca en ${p.minutes} minutos. Si no lo has pedido tú, ignora este correo.`,
     title: "Entra en tu portal",
     paragraphs: [
       "Hola:",
-      `Usa este enlace para ver tus facturas, presupuestos y recibos de ${sender.name}. Caduca en ${p.minutes} minutos y solo funciona una vez.`,
+      `Usa este enlace para ver tus facturas y presupuestos de ${sender.name}. Caduca en ${p.minutes} minutos.`,
     ],
-    code: p.code,
     action: { label: "Entrar en mi portal", url: p.url },
-    note: {
-      text: "También puedes escribir este código en la pantalla de acceso. Si no has pedido entrar, ignora este correo: nadie podrá acceder sin él.",
-    },
+    note: { text: "Si no has pedido entrar, ignora este correo: nadie podrá acceder sin el enlace." },
   });
 }
 

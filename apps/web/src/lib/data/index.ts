@@ -34,8 +34,15 @@ function initialsOf(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "T";
 }
 
-export const getProfile = cache(async (): Promise<Profile> => {
-  const { workspaceId } = await getCurrentWorkspace();
+export const getProfile = cache(async (): Promise<Profile> => profileOf((await getCurrentWorkspace()).workspaceId));
+
+/*
+ * The loaders below take the workspace explicitly. Screens use the cached
+ * functions of the current workspace; the client portal passes the workspace
+ * of its signed-in client (`lib/portal`).
+ */
+
+export async function profileOf(workspaceId: string): Promise<Profile> {
   const [w] = await db.select().from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId)).limit(1);
   return {
     name: w.name,
@@ -46,17 +53,18 @@ export const getProfile = cache(async (): Promise<Profile> => {
     phone: w.phone,
     region: w.region,
   };
-});
+}
 
-export const getClients = cache(async (): Promise<Client[]> => {
-  const { workspaceId } = await getCurrentWorkspace();
+export const getClients = cache(async (): Promise<Client[]> => clientsOf((await getCurrentWorkspace()).workspaceId));
+
+export async function clientsOf(workspaceId: string): Promise<Client[]> {
   const rows = await db
     .select()
     .from(schema.clients)
     .where(eq(schema.clients.workspaceId, workspaceId))
     .orderBy(asc(schema.clients.name));
   return rows.map(({ id, name, kind, nif, email, address }) => ({ id, name, kind, nif, email, address }));
-});
+}
 
 export async function getClient(id: string): Promise<Client | undefined> {
   return (await getClients()).find((c) => c.id === id);
@@ -71,12 +79,13 @@ export interface InvoiceView extends Invoice {
   exemptionNote?: string;
 }
 
-const getRawInvoices = cache(async (): Promise<Invoice[]> => {
-  const { workspaceId } = await getCurrentWorkspace();
+async function rawInvoicesOf(workspaceId: string, clientId?: string): Promise<Invoice[]> {
   const rows = await db
     .select()
     .from(schema.invoices)
-    .where(eq(schema.invoices.workspaceId, workspaceId))
+    .where(
+      and(eq(schema.invoices.workspaceId, workspaceId), clientId ? eq(schema.invoices.clientId, clientId) : undefined),
+    )
     .orderBy(desc(schema.invoices.date));
   if (rows.length === 0) return [];
 
@@ -108,11 +117,24 @@ const getRawInvoices = cache(async (): Promise<Invoice[]> => {
       .filter((p) => p.invoiceId === r.id)
       .map(({ id, date, amount, method }) => ({ id, date, amount, method })),
   }));
-});
+}
 
 /** Invoices with client, totals and derived status, newest first. */
 export const getInvoices = cache(async (): Promise<InvoiceView[]> => {
-  const [clients, invoices] = await Promise.all([getClients(), getRawInvoices()]);
+  const { workspaceId } = await getCurrentWorkspace();
+  return withTotals(await rawInvoicesOf(workspaceId), await getClients());
+});
+
+/** The invoices of one client of a workspace, without drafts: what the client may see. */
+export async function clientInvoicesOf(workspaceId: string, client: Client): Promise<InvoiceView[]> {
+  const invoices = await rawInvoicesOf(workspaceId, client.id);
+  return withTotals(
+    invoices.filter((invoice) => invoice.status !== "draft"),
+    [client],
+  );
+}
+
+function withTotals(invoices: Invoice[], clients: Client[]): InvoiceView[] {
   const today = getToday();
   return invoices.map((invoice) => {
     const rate = findDocumentRate(invoice.taxRateId);
@@ -138,18 +160,19 @@ export const getInvoices = cache(async (): Promise<InvoiceView[]> => {
       }),
     };
   });
-});
+}
 
 export async function getInvoice(id: string): Promise<InvoiceView | undefined> {
   return (await getInvoices()).find((i) => i.id === id);
 }
 
-export const getQuotes = cache(async (): Promise<Quote[]> => {
-  const { workspaceId } = await getCurrentWorkspace();
+export const getQuotes = cache(async (): Promise<Quote[]> => quotesOf((await getCurrentWorkspace()).workspaceId));
+
+export async function quotesOf(workspaceId: string, clientId?: string): Promise<Quote[]> {
   const rows = await db
     .select()
     .from(schema.quotes)
-    .where(eq(schema.quotes.workspaceId, workspaceId))
+    .where(and(eq(schema.quotes.workspaceId, workspaceId), clientId ? eq(schema.quotes.clientId, clientId) : undefined))
     .orderBy(desc(schema.quotes.date));
   if (rows.length === 0) return [];
   const lines = await db
@@ -170,13 +193,16 @@ export const getQuotes = cache(async (): Promise<Quote[]> => {
     validUntil: r.validUntil,
     status: r.status,
     convertedInvoiceId: r.convertedInvoiceId ?? undefined,
+    response: r.respondedAt
+      ? { at: r.respondedAt.toISOString(), by: r.respondedBy ?? "", comment: r.clientComment ?? "" }
+      : undefined,
     taxRateId: r.taxRateId,
     irpfPercent: r.irpfPercent,
     lines: lines
       .filter((l) => l.quoteId === r.id)
       .map(({ description, quantity, unitPrice }) => ({ description, quantity, unitPrice })),
   }));
-});
+}
 
 export const getExpenses = cache(async (): Promise<Expense[]> => {
   const { workspaceId } = await getCurrentWorkspace();

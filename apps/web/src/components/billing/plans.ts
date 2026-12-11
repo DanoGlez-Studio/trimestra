@@ -42,7 +42,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     yearlyCents: 12000,
     seats: 3,
     available: false,
-    features: ["3 usuarios", "Facturas ilimitadas", "Cobros con tarjeta en el portal"],
+    features: ["Portal para tus clientes", "Tus facturas y presupuestos con tu diseño", "Tus clientes aceptan presupuestos online"],
   },
   gestoria: {
     id: "gestoria",
@@ -59,6 +59,11 @@ export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 
 /** Plans whose PDFs can be customised (Ajustes → Diseño de documentos). */
 export function planHasTemplates(planId: PlanId | null | undefined): boolean {
+  return planId === "pro" || planId === "gestoria";
+}
+
+/** Plans whose clients get a portal with their invoices and quotes. */
+export function planHasPortal(planId: PlanId | null | undefined): boolean {
   return planId === "pro" || planId === "gestoria";
 }
 
