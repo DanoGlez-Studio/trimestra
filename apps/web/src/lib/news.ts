@@ -34,6 +34,17 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-correos-nuevo-aspecto",
+    date: "2026-12-11",
+    title: "Correos más claros y cuidados",
+    summary: "Los correos de Trimestra se leen mejor en el ordenador, en el móvil y en modo oscuro.",
+    changes: [
+      { kind: "improved", text: "Tus clientes ven de un vistazo el importe, el vencimiento y la forma de pago de cada factura." },
+      { kind: "improved", text: "Las facturas que envías por email llegan con tu nombre como remitente." },
+      { kind: "improved", text: "El enlace para entrar indica cuándo se pidió y desde qué dispositivo." },
+    ],
+  },
+  {
     id: "2026-12-10-facturas-pdf-email",
     date: "2026-12-10",
     title: "Facturas en PDF y por email",

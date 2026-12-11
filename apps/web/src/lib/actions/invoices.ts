@@ -1,6 +1,6 @@
 "use server";
 
-import { computeInvoiceTotals, findRate, formatDate, formatEUR } from "@trimestra/core";
+import { computeInvoiceTotals, findRate } from "@trimestra/core";
 import { and, eq, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
@@ -225,8 +225,17 @@ export async function registerPayment(input: PaymentInput): Promise<ActionResult
 export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: string; delivered: boolean }>> {
   return runAction(async () => {
     await requireWritableWorkspace();
-    const [{ getInvoice, getProfile }, { renderInvoicePdf, invoicePdfFilename }, { sendEmail, isEmailConfigured }] =
-      await Promise.all([import("@/lib/data"), import("@/lib/pdf/invoice-pdf"), import("@/lib/email")]);
+    const [
+      { getInvoice, getProfile },
+      { renderInvoicePdf, invoicePdfFilename },
+      { sendEmail, isEmailConfigured },
+      { invoiceEmail },
+    ] = await Promise.all([
+      import("@/lib/data"),
+      import("@/lib/pdf/invoice-pdf"),
+      import("@/lib/email"),
+      import("@/lib/emails/templates"),
+    ]);
     const [invoice, profile] = await Promise.all([getInvoice(id), getProfile()]);
     if (!invoice) throw new ActionError("La factura no existe.");
     if (invoice.displayStatus === "draft" || invoice.displayStatus === "void") {
@@ -236,15 +245,20 @@ export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: s
     if (!to) throw new ActionError("El cliente no tiene email. Añádelo en su ficha.");
 
     const pdf = await renderInvoicePdf(invoice, profile);
+    const filename = invoicePdfFilename(invoice);
     await sendEmail({
       to,
       replyTo: profile.email || undefined,
-      subject: `Factura ${invoice.number} de ${profile.name}`,
-      text:
-        `Hola:\n\nTe enviamos la factura ${invoice.number} por un total de ${formatEUR(invoice.totals.total)}.` +
-        (invoice.dueDate ? ` Vence el ${formatDate(invoice.dueDate)}.` : "") +
-        `\n\nLa encontrarás adjunta en PDF.\n\nUn saludo,\n${profile.name}`,
-      attachments: [{ filename: invoicePdfFilename(invoice), content: pdf, contentType: "application/pdf" }],
+      ...invoiceEmail(profile, {
+        number: invoice.number,
+        clientName: invoice.client.name,
+        date: invoice.date,
+        dueDate: invoice.dueDate,
+        paymentMethod: invoice.paymentMethod || undefined,
+        total: invoice.totals.total,
+        pdf: { name: filename, bytes: pdf.byteLength },
+      }),
+      attachments: [{ filename, content: pdf, contentType: "application/pdf" }],
     });
     return { to, delivered: isEmailConfigured() };
   });
