@@ -63,6 +63,16 @@ export const NEWS: readonly NewsEntry[] = [
     ],
   },
   {
+    id: "2026-12-11-verificacion-dos-pasos",
+    date: "2026-12-11",
+    title: "Verificación en dos pasos",
+    summary: "Protege tu cuenta aunque alguien averigüe tu contraseña.",
+    changes: [
+      { kind: "new", text: "Actívala en Ajustes, en Seguridad, y te pediremos un código que llega a tu email al entrar con tu contraseña." },
+      { kind: "new", text: "Marca tus dispositivos de confianza para no escribir el código en 30 días." },
+    ],
+  },
+  {
     id: "2026-12-11-recuperar-contrasena",
     date: "2026-12-11",
     title: "Recupera tu contraseña",
