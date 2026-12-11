@@ -16,7 +16,6 @@ interface RegisterErrors {
   name?: string;
   email?: string;
   password?: string;
-  terms?: string;
 }
 
 function passwordHint(password: string): string {
@@ -30,7 +29,6 @@ function validateRegister(values: {
   name: string;
   email: string;
   password: string;
-  terms: boolean;
 }): RegisterErrors {
   const errors: RegisterErrors = {};
   if (!values.name.trim()) errors.name = "El nombre es obligatorio.";
@@ -44,7 +42,6 @@ function validateRegister(values: {
   } else if (values.password.length < 10) {
     errors.password = "La contraseña debe tener al menos 10 caracteres.";
   }
-  if (!values.terms) errors.terms = "Debes aceptar los términos y la política de privacidad.";
   return errors;
 }
 
@@ -63,7 +60,6 @@ export function RegisterForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [showErrors, setShowErrors] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -102,7 +98,7 @@ export function RegisterForm({
   const hint = useMemo(() => passwordHint(password), [password]);
 
   function runValidation(): boolean {
-    const next = validateRegister({ name, email, password, terms });
+    const next = validateRegister({ name, email, password });
     setErrors(next);
     setShowErrors(true);
     return Object.keys(next).length === 0;
@@ -190,23 +186,6 @@ export function RegisterForm({
           <FieldError id={`${baseId}-password-error`}>{visible.password}</FieldError>
         ) : null}
       </AuthField>
-
-      <label className="flex items-start gap-2.5 text-sm font-normal text-ink">
-        <input
-          id={`${baseId}-terms`}
-          type="checkbox"
-          checked={terms}
-          onChange={(event) => setTerms(event.target.checked)}
-          aria-invalid={Boolean(visible.terms)}
-          aria-describedby={visible.terms ? `${baseId}-terms-error` : undefined}
-          className="mt-0.5 size-[18px] rounded border-border-strong"
-        />
-        <span>
-          Acepto los términos y la{" "}
-          <span className="text-link">política de privacidad</span>.
-        </span>
-      </label>
-      {visible.terms ? <FieldError id={`${baseId}-terms-error`}>{visible.terms}</FieldError> : null}
 
       <ValidatedDemoGuard
         demo={demo}

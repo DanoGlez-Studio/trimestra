@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { db, schema } from "@/db";
 import { auth } from "./auth";
+import { requireAcceptedTerms } from "./legal/acceptance";
 import { isDemo } from "./mode";
 
 /** Id of the shared demo workspace created by `scripts/seed.ts`. */
@@ -37,6 +38,7 @@ export const getCurrentWorkspace = cache(async (): Promise<CurrentWorkspace> => 
 
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
+  await requireAcceptedTerms(session.user.id);
 
   const [membership] = await db
     .select({ workspaceId: schema.workspaceMembers.workspaceId, role: schema.workspaceMembers.role })

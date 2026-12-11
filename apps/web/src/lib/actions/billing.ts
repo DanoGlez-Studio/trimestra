@@ -43,6 +43,8 @@ async function getOrCreateCustomer(workspaceId: string): Promise<string> {
     email: workspace.email || undefined,
     preferred_locales: ["es"],
     metadata: { app: STRIPE_APP, workspaceId },
+    // Printed on every invoice, e.g. the reason why no tax is added.
+    ...(process.env.LEGAL_INVOICE_NOTE ? { invoice_settings: { footer: process.env.LEGAL_INVOICE_NOTE } } : {}),
   });
   // Two clicks at once: the first row wins and the other customer stays unused.
   await db
