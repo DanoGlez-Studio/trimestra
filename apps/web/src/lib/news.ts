@@ -34,6 +34,17 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-suscripciones",
+    date: "2026-12-11",
+    title: "Suscripciones en la versión alojada",
+    summary: "Si usas Trimestra en nuestra web, ya puedes elegir tu plan y gestionarlo tú.",
+    changes: [
+      { kind: "new", text: "Elige un plan y pruébalo 14 días gratis." },
+      { kind: "new", text: "Cambia de plan o de tarjeta, descarga tus facturas y cancela cuando quieras." },
+      { kind: "new", text: "Sin un plan activo puedes seguir consultando y descargando tus datos." },
+    ],
+  },
+  {
     id: "2026-12-11-correos-nuevo-aspecto",
     date: "2026-12-11",
     title: "Correos más claros y cuidados",
@@ -61,11 +72,6 @@ export const NEWS: readonly NewsEntry[] = [
 
 /** What we are working on. No dates: we do not promise what we cannot keep. */
 export const ROADMAP: readonly RoadmapItem[] = [
-  {
-    status: "in_progress",
-    title: "Suscripciones de la versión alojada",
-    description: "Contratar, cambiar o cancelar tu plan desde la propia aplicación.",
-  },
   {
     status: "next",
     title: "Portal de clientes",
