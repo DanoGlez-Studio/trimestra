@@ -10,6 +10,7 @@ import {
   isNotNull,
   isNull,
   like,
+  lte,
   not,
   or,
   sql,
@@ -17,6 +18,7 @@ import {
 } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { promoCodeStatus, type PromoCode, type PromoCodeStatus } from "@/lib/billing/discounts";
+import { isPremiumActive } from "@/lib/billing/premium";
 import { listPromoCodes } from "@/lib/billing/promo-codes";
 import { isBillingEnabled, stripeCustomerUrl } from "@/lib/billing/stripe";
 import { getSubscriptionView } from "@/lib/billing/view";
@@ -28,7 +30,7 @@ import { summarizeSubscriptions } from "./summary";
  * workspaces, so each one starts with `requireAdmin()`. They return how much
  * an account uses, never its invoices, clients or amounts.
  */
-const { user, session, workspaceMembers, subscriptions, invoices, clients, installations } = schema;
+const { user, session, workspaceMembers, subscriptions, premiumGrants, invoices, clients, installations } = schema;
 
 const discountColumns = {
   discountPercent: subscriptions.discountPercent,
@@ -43,6 +45,7 @@ export const PLAN_FILTERS = {
   prueba: "En prueba",
   impagadas: "Con pago fallido",
   bajas: "Dadas de baja",
+  premium: "Premium sin pagar",
   "sin-plan": "Sin plan",
   descuento: "Con descuento",
 } as const;
@@ -52,13 +55,22 @@ export type PlanFilter = keyof typeof PLAN_FILTERS;
 export const isPlanFilter = (value: unknown): value is PlanFilter =>
   typeof value === "string" && Object.hasOwn(PLAN_FILTERS, value);
 
+const hasPremium = () =>
+  and(isNotNull(premiumGrants.workspaceId), or(isNull(premiumGrants.endsAt), gt(premiumGrants.endsAt, new Date())));
+const hasNoPremium = () => or(isNull(premiumGrants.workspaceId), lte(premiumGrants.endsAt, new Date()));
+
 const FILTER_CONDITIONS: Record<PlanFilter, () => SQL | undefined> = {
   activas: () => eq(subscriptions.status, "active"),
   prueba: () => eq(subscriptions.status, "trialing"),
   impagadas: () => inArray(subscriptions.status, ["past_due", "unpaid"]),
   // Includes those who keep access until the end of what they paid.
   bajas: () => or(eq(subscriptions.status, "canceled"), eq(subscriptions.cancelAtPeriodEnd, true)),
-  "sin-plan": () => or(isNull(subscriptions.status), inArray(subscriptions.status, ["incomplete", "incomplete_expired"])),
+  premium: hasPremium,
+  "sin-plan": () =>
+    and(
+      or(isNull(subscriptions.status), inArray(subscriptions.status, ["incomplete", "incomplete_expired"])),
+      hasNoPremium(),
+    ),
   descuento: () =>
     and(
       isNotNull(subscriptions.discountDuration),
@@ -119,7 +131,7 @@ export async function getAdminUsers(search: string, filter: PlanFilter | null) {
     .groupBy(clients.workspaceId)
     .as("client_count");
 
-  return db
+  const rows = await db
     .select({
       id: user.id,
       name: user.name,
@@ -135,12 +147,14 @@ export async function getAdminUsers(search: string, filter: PlanFilter | null) {
       trialEndsAt: subscriptions.trialEndsAt,
       promoCode: subscriptions.promoCode,
       ...discountColumns,
+      premium: { workspaceId: premiumGrants.workspaceId, endsAt: premiumGrants.endsAt },
       invoices: invoiceCount.total,
       clients: clientCount.total,
     })
     .from(user)
     .leftJoin(workspaceMembers, and(eq(workspaceMembers.userId, user.id), eq(workspaceMembers.role, "owner")))
     .leftJoin(subscriptions, eq(subscriptions.workspaceId, workspaceMembers.workspaceId))
+    .leftJoin(premiumGrants, eq(premiumGrants.workspaceId, workspaceMembers.workspaceId))
     .leftJoin(lastVisit, eq(lastVisit.userId, user.id))
     .leftJoin(invoiceCount, eq(invoiceCount.workspaceId, workspaceMembers.workspaceId))
     .leftJoin(clientCount, eq(clientCount.workspaceId, workspaceMembers.workspaceId))
@@ -154,6 +168,8 @@ export async function getAdminUsers(search: string, filter: PlanFilter | null) {
     )
     .orderBy(desc(user.createdAt))
     .limit(USERS_LIMIT);
+  const now = new Date();
+  return rows.map((row) => ({ ...row, premium: isPremiumActive(row.premium, now) ? row.premium : null }));
 }
 
 export type AdminUser = Awaited<ReturnType<typeof getAdminUsers>>[number];
@@ -162,20 +178,23 @@ export type AdminUser = Awaited<ReturnType<typeof getAdminUsers>>[number];
 export async function getAdminUser(id: string) {
   await requireAdmin();
   const [row] = await db
-    .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, subscription: subscriptions })
+    .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, subscription: subscriptions, premium: premiumGrants })
     .from(user)
     .leftJoin(workspaceMembers, and(eq(workspaceMembers.userId, user.id), eq(workspaceMembers.role, "owner")))
     .leftJoin(subscriptions, eq(subscriptions.workspaceId, workspaceMembers.workspaceId))
+    .leftJoin(premiumGrants, eq(premiumGrants.workspaceId, workspaceMembers.workspaceId))
     .where(eq(user.id, id))
     .limit(1);
   if (!row) return null;
 
-  const { subscription, ...person } = row;
+  const { subscription, premium, ...person } = row;
   const billing = isBillingEnabled();
   return {
     ...person,
     /** Our copy, with the Stripe ids and status. Null when they never opened the checkout. */
     subscription,
+    /** Null when they have none or it is over. */
+    premium: isPremiumActive(premium, new Date()) ? premium : null,
     /** What the customer sees in “Plan y facturación”. Null without a subscription in force. */
     view: billing ? await getSubscriptionView(subscription) : null,
     stripeUrl: billing && subscription ? stripeCustomerUrl(subscription.stripeCustomerId) : null,

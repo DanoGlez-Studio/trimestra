@@ -5,6 +5,7 @@ import { db, schema } from "@/db";
 import { planHasTemplates } from "@/components/billing/plans";
 import { isListedEmail } from "@/lib/admin/emails";
 import { getCurrentWorkspace } from "@/lib/workspace";
+import { isPremiumActive, type PremiumGrant } from "./premium";
 import { isBillingEnabled } from "./stripe";
 import { allowsWriting } from "./subscription";
 
@@ -17,8 +18,8 @@ export interface BillingAccess {
   canWrite: boolean;
   /** Whether its invoices and quotes can have their own design. */
   canCustomizeDocuments: boolean;
-  /** Everything included without paying: the workspace of someone who runs the service. */
-  complimentary: boolean;
+  /** Everything included without paying: because they run the service or an administrator gave it to them. */
+  complimentary: ({ reason: "admin" } | ({ reason: "premium" } & PremiumGrant)) | null;
   subscription: SubscriptionRow | null;
 }
 
@@ -47,18 +48,28 @@ async function isOwnedByAdmin(workspaceId: string): Promise<boolean> {
 export const getBillingAccess = cache(async (): Promise<BillingAccess> => {
   const { workspaceId } = await getCurrentWorkspace();
   if (!isBillingEnabled()) {
-    return { enabled: false, canWrite: true, canCustomizeDocuments: true, complimentary: false, subscription: null };
+    return { enabled: false, canWrite: true, canCustomizeDocuments: true, complimentary: null, subscription: null };
   }
 
-  const [[row], complimentary] = await Promise.all([
+  const [[row], [grant], ownedByAdmin] = await Promise.all([
     db.select().from(schema.subscriptions).where(eq(schema.subscriptions.workspaceId, workspaceId)).limit(1),
+    db
+      .select({ endsAt: schema.premiumGrants.endsAt })
+      .from(schema.premiumGrants)
+      .where(eq(schema.premiumGrants.workspaceId, workspaceId))
+      .limit(1),
     isOwnedByAdmin(workspaceId),
   ]);
-  const canWrite = complimentary || allowsWriting(row?.status);
+  const complimentary: BillingAccess["complimentary"] = ownedByAdmin
+    ? { reason: "admin" }
+    : isPremiumActive(grant, new Date())
+      ? { reason: "premium", endsAt: grant.endsAt }
+      : null;
+  const canWrite = complimentary !== null || allowsWriting(row?.status);
   return {
     enabled: true,
     canWrite,
-    canCustomizeDocuments: complimentary || (canWrite && planHasTemplates(row?.planId)),
+    canCustomizeDocuments: complimentary !== null || (canWrite && planHasTemplates(row?.planId)),
     complimentary,
     subscription: row ?? null,
   };

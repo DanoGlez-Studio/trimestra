@@ -77,6 +77,10 @@ Administrators (`ADMIN_EMAILS`) manage subscriptions and discount codes in `/app
 
 To test renewals and failed payments locally, forward events with `stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook`.
 
+### Premium access
+
+In `/app/admin`, open a person to give them everything for free, with or without an end date, and to take it away. It is stored in `premium_grants`, not in Stripe. Somebody with a running subscription must be cancelled first, because Stripe would keep charging them.
+
 ## GitHub secrets
 
 Create them in **Settings › Secrets and variables › Actions › New repository secret**:

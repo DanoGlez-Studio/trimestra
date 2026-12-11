@@ -3,11 +3,20 @@ import { cycleLabel, PLANS } from "@/components/billing/plans";
 import { Chip } from "@/components/ui/status-chip";
 import type { AdminUser } from "@/lib/admin/data";
 import { currentDiscountLabel } from "@/lib/billing/discounts";
+import { premiumDurationLabel } from "@/lib/billing/premium";
 import { isEnded } from "@/lib/billing/subscription";
 import { AdminTable, formatDay } from "./admin-table";
 import { SubscriptionStatusChip } from "./subscription-status";
 
 function Plan({ user }: { user: AdminUser }) {
+  if (user.premium && isEnded(user.status)) {
+    return (
+      <span className="flex flex-col items-start gap-1">
+        <Chip tone="ok">Premium</Chip>
+        <span className="text-[13px] text-muted">Sin pagar, {premiumDurationLabel(user.premium)}</span>
+      </span>
+    );
+  }
   if (!user.status || !user.planId) return <span className="text-muted">Sin plan</span>;
   const ended = isEnded(user.status);
   const discount = ended ? null : currentDiscountLabel(user, new Date());
@@ -18,6 +27,7 @@ function Plan({ user }: { user: AdminUser }) {
         {user.cycle && ` ${cycleLabel(user.cycle)}`}
       </span>
       <SubscriptionStatusChip status={user.status} />
+      {user.premium && <span className="text-[13px] text-muted">Premium {premiumDurationLabel(user.premium)}</span>}
       {user.cancelAtPeriodEnd && !ended && (
         <span className="text-[13px] text-muted">
           No se renovará{user.currentPeriodEnd && ` · acceso hasta el ${formatDay(user.currentPeriodEnd)}`}
