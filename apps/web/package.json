@@ -16,6 +16,7 @@
     "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts scripts/stripe-setup.ts --bundle --platform=node --target=node22 --format=esm --outdir=dist-scripts --out-extension:.js=.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" --log-level=warning"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@modelcontextprotocol/server": "2.5.0",
     "@react-pdf/renderer": "^4.9.2",
     "@trimestra/core": "workspace:*",

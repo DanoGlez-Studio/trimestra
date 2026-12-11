@@ -46,6 +46,7 @@ Environment variables set in each stack (values never go in the repo):
 | `TELEMETRY_DISABLED` | no | self-hosted only; `true` stops the anonymous daily ping |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | hosted only, secret | see [Subscriptions](#subscriptions-hosted-stack) |
 | `STRIPE_AUTOMATIC_TAX` | no | default `true` (Stripe Tax); `false` charges prices without taxes |
+| `ANTHROPIC_API_KEY` | no, secret | Pro: reads receipts (photos and PDFs) with Claude, up to 200 per workspace and month. Without it receipts are only stored |
 | `TRUSTED_IP_HEADER` | no | default `cf-connecting-ip` (Cloudflare); header with the visitor's IP, used to limit sign-in attempts |
 | `LEGAL_NAME`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL`, `LEGAL_EMAIL_2`, `LEGAL_COURTS` | hosted only | owner shown in the legal pages; with all set, everybody must accept the terms. The texts are in `apps/web/src/lib/legal/content.ts` |
 | `LEGAL_INVOICE_NOTE` | no | footer of the subscription invoices, e.g. the tax exemption |

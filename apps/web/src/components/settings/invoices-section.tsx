@@ -1,6 +1,9 @@
 import { formatInvoiceNumber } from "@trimestra/core";
 import type { ReactNode } from "react";
 import { Chip } from "@/components/ui/status-chip";
+import { getBillingAccess } from "@/lib/billing/access";
+import { getReminderSettings } from "@/lib/data/recurring";
+import { RemindersForm } from "./reminders-form";
 
 const SERIES = [
   {
@@ -21,7 +24,8 @@ const SERIES = [
 ] as const;
 
 /** Series and default payment methods. */
-export function InvoicesSection({ demo }: { demo: boolean }) {
+export async function InvoicesSection({ demo }: { demo: boolean }) {
+  const [reminders, access] = await Promise.all([getReminderSettings(), getBillingAccess()]);
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
@@ -39,6 +43,8 @@ export function InvoicesSection({ demo }: { demo: boolean }) {
           Las facturas emitidas no se pueden borrar ni renumerar: se anulan con una rectificativa.
         </p>
       </div>
+
+      <RemindersForm initial={reminders} demo={demo} available={demo || access.hasPro} />
 
       {/* Not configurable yet, and the bank account is made up: only the demo shows it. */}
       {demo && (

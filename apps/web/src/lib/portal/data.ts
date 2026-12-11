@@ -34,7 +34,7 @@ export async function getPortalData(viewer: PortalViewer): Promise<PortalData | 
       .limit(1),
     billingAccessOf(viewer.workspaceId),
   ]);
-  if (!row || !access.canUsePortal) return null;
+  if (!row || !access.hasPro) return null;
   const client: Client = { id: row.id, name: row.name, kind: row.kind, nif: row.nif, email: row.email, address: row.address };
 
   const [profile, invoices, quotes, templates] = await Promise.all([
@@ -66,6 +66,6 @@ export async function getPortalData(viewer: PortalViewer): Promise<PortalData | 
 export async function portalWorkspace(workspaceId: string): Promise<Profile | null> {
   if (!/^[\w-]{1,64}$/.test(workspaceId)) return null;
   const [row] = await db.select({ id: schema.workspaces.id }).from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId)).limit(1);
-  if (!row || !(await billingAccessOf(workspaceId)).canUsePortal) return null;
+  if (!row || !(await billingAccessOf(workspaceId)).hasPro) return null;
   return profileOf(workspaceId);
 }

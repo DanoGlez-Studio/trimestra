@@ -1,10 +1,11 @@
 import { formatEUR } from "@trimestra/core";
 import { PageHeader } from "@/components/app/page-header";
 import { deductibleByDefaultFor } from "@trimestra/core";
-import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ExpenseQuickAdd, type ExpenseSuggestion } from "@/components/expenses/expense-quick-add";
 import { getAvailableCategories } from "@/components/expenses/filters";
+import { NewExpenseFromReceipt } from "@/components/receipts/new-expense-from-receipt";
 import { ButtonLink } from "@/components/ui/button";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getExpenses, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
 
@@ -29,25 +30,12 @@ export default async function NewExpensePage() {
   // Tickets are neither read nor stored yet: only the demo shows how it will work,
   // with the data of a sample expense. Real accounts type the data in.
   if (!demo) {
-    const category = categories[0] ?? "Otros";
+    const access = await getBillingAccess();
     return (
       <>
-        <PageHeader title="Nuevo gasto" subtitle="Escribe los datos del ticket o la factura" actions={BACK} />
+        <PageHeader title="Nuevo gasto" subtitle="Sube el ticket o escribe sus datos" actions={BACK} />
         <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
-          <ExpenseForm
-            categories={categories}
-            initial={{
-              supplier: "",
-              date: today,
-              base: "",
-              tax: "",
-              category,
-              deductible: deductibleByDefaultFor(category),
-              recurring: "",
-            }}
-            demo={demo}
-            cancelHref="/app/gastos"
-          />
+          <NewExpenseFromReceipt categories={categories} today={today} available={access.hasPro} />
         </main>
       </>
     );

@@ -36,8 +36,8 @@ vi.mock("@/lib/email", () => ({
   isEmailConfigured: () => false,
 }));
 vi.mock("@/lib/billing/access", () => ({
-  billingAccessOf: async () => ({ canUsePortal: state.portal, canCustomizeDocuments: false }),
-  getBillingAccess: async () => ({ canUsePortal: state.portal, canWrite: true }),
+  billingAccessOf: async () => ({ hasPro: state.portal, canCustomizeDocuments: false }),
+  getBillingAccess: async () => ({ hasPro: state.portal, canWrite: true }),
 }));
 vi.mock("@/lib/workspace", () => ({
   DEMO_WORKSPACE_ID: "demo",

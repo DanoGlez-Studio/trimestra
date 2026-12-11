@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceSwitcher } from "./workspace-switcher";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -316,6 +317,7 @@ export function MobileNav({ demo, admin, user, badges = {} }: NavProps) {
                 <span className="truncate text-[13px] text-chrome-muted">{user.subtitle}</span>
               </span>
             </div>
+            {user.workspaces ? <WorkspaceSwitcher workspaces={user.workspaces} className="px-2.5 pt-2" /> : null}
             <div className="flex flex-col pt-1.5">
               {secondaryItems.map((item) => (
                 <PanelLink

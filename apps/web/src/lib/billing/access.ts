@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
-import { planHasPortal, planHasTemplates } from "@/components/billing/plans";
+import { planHasPro, planHasTemplates } from "@/components/billing/plans";
 import { isListedEmail } from "@/lib/admin/emails";
 import { getCurrentWorkspace } from "@/lib/workspace";
 import { isPremiumActive, type PremiumGrant } from "./premium";
@@ -18,8 +18,8 @@ export interface BillingAccess {
   canWrite: boolean;
   /** Whether its invoices and quotes can have their own design. */
   canCustomizeDocuments: boolean;
-  /** Whether its clients can use the portal. */
-  canUsePortal: boolean;
+  /** Whether it has the Pro features (`planHasPro`). */
+  hasPro: boolean;
   /** Everything included without paying: because they run the service or an administrator gave it to them. */
   complimentary: ({ reason: "admin" } | ({ reason: "premium" } & PremiumGrant)) | null;
   subscription: SubscriptionRow | null;
@@ -56,7 +56,7 @@ export async function billingAccessOf(workspaceId: string): Promise<BillingAcces
       enabled: false,
       canWrite: true,
       canCustomizeDocuments: true,
-      canUsePortal: true,
+      hasPro: true,
       complimentary: null,
       subscription: null,
     };
@@ -81,7 +81,7 @@ export async function billingAccessOf(workspaceId: string): Promise<BillingAcces
     enabled: true,
     canWrite,
     canCustomizeDocuments: complimentary !== null || (canWrite && planHasTemplates(row?.planId)),
-    canUsePortal: complimentary !== null || (canWrite && planHasPortal(row?.planId)),
+    hasPro: complimentary !== null || (canWrite && planHasPro(row?.planId)),
     complimentary,
     subscription: row ?? null,
   };

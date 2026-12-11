@@ -118,7 +118,7 @@ export function invoiceReminderEmail(
   return toClient(sender, `Recordatorio: la factura ${p.number} vence el ${formatDate(p.dueDate).slice(0, 5)}`, {
     preheader: "Te escribo solo por si se había quedado traspapelada.",
     icon: "clock",
-    title: `Tu factura vence ${p.daysLeft === 1 ? "mañana" : `en ${p.daysLeft} días`}`,
+    title: `Tu factura vence ${p.daysLeft <= 0 ? "hoy" : p.daysLeft === 1 ? "mañana" : `en ${p.daysLeft} días`}`,
     paragraphs: [
       `Hola, ${p.clientName}:`,
       "Te escribo solo por si se había quedado traspapelada. Si ya la has pagado, no hace falta que hagas nada: puede que el pago aún no se haya reflejado.",
@@ -128,7 +128,7 @@ export function invoiceReminderEmail(
       { label: "Vence", value: formatDate(p.dueDate) },
     ],
     total: { label: "Pendiente", value: formatEUR(p.due) },
-    action: { label: "Pagar ahora", url: p.payUrl },
+    action: { label: "Ver la factura", url: p.payUrl },
     file: p.pdf,
   });
 }
@@ -153,7 +153,7 @@ export function invoiceOverdueEmail(
       { label: "Días de retraso", value: String(p.daysLate), tone: "bad" },
     ],
     total: { label: "Pendiente", value: formatEUR(p.due) },
-    action: { label: "Pagar la factura", url: p.payUrl },
+    action: { label: "Ver la factura", url: p.payUrl },
     note: transfer ? { text: transfer, tone: "bad" } : undefined,
   });
 }
@@ -604,7 +604,7 @@ export function monthlySummaryEmail(p: {
 
 export function adviserInvitationEmail(p: {
   ownerName: string;
-  adviserName: string;
+  adviserName?: string;
   permissions: { label: string; value: string }[];
   daysValid: number;
   url: string;
@@ -615,7 +615,7 @@ export function adviserInvitationEmail(p: {
       preheader: "Acceso como gestoría: facturas, gastos e impuestos sin pedir archivos.",
       title: `${p.ownerName} quiere darte acceso`,
       paragraphs: [
-        `Hola, ${p.adviserName}:`,
+        p.adviserName ? `Hola, ${p.adviserName}:` : "Hola:",
         `${p.ownerName} te ha invitado a su cuenta de Trimestra para que puedas consultar su contabilidad sin pedirle archivos por correo.`,
       ],
       rows: p.permissions,

@@ -10,6 +10,7 @@
  */
 import {
   boolean,
+  customType,
   date,
   decimal,
   index,
@@ -159,6 +160,13 @@ export const workspaces = mysqlTable("workspaces", {
   firstInvoiceNumber: varchar("first_invoice_number", { length: 32 }),
   /** The shared, read-only workspace used by the demo edition. */
   isDemo: boolean("is_demo").notNull().default(false),
+  /**
+   * Payment reminders to clients (Pro). Only invoices due on or after
+   * `remindersSince` get them, so turning them on never writes about old ones.
+   */
+  remindersSince: date("reminders_since", { mode: "string" }),
+  reminderDaysBefore: int("reminder_days_before").notNull().default(3),
+  reminderDaysAfter: int("reminder_days_after").notNull().default(7),
   ...timestamps,
 });
 
@@ -175,6 +183,26 @@ export const workspaceMembers = mysqlTable(
     createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.workspaceId, t.userId] }), index("members_user_idx").on(t.userId)],
+);
+
+/**
+ * Invitations to join a workspace (Pro): sent by its owner to an email, accepted
+ * by whoever signs in with that same email. Only the hash of the link is stored.
+ */
+export const workspaceInvitations = mysqlTable(
+  "workspace_invitations",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    email: varchar("email", { length: 255 }).notNull(),
+    role: mysqlEnum("role", ["editor", "viewer"]).notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [index("invitations_workspace_idx").on(t.workspaceId)],
 );
 
 /**
@@ -485,4 +513,88 @@ export const portalSessions = mysqlTable(
     createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
   },
   (t) => [index("portal_sessions_client_idx").on(t.clientId)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Recurring invoices and reminders (see lib/jobs)                     */
+/* ------------------------------------------------------------------ */
+
+/** An invoice that is made again every month, quarter or year. */
+export const recurringInvoices = mysqlTable(
+  "recurring_invoices",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    clientId: idColumn("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    /** `InvoiceLine[]`, amounts in cents. */
+    lines: json("lines").notNull(),
+    taxRateId: varchar("tax_rate_id", { length: 64 }).notNull(),
+    irpfPercent: decimal("irpf_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    paymentMethod: varchar("payment_method", { length: 255 }).notNull().default(""),
+    notes: text("notes"),
+    /** Days from the invoice date to its due date; NULL: no due date. */
+    dueDays: int("due_days"),
+    frequency: mysqlEnum("frequency", ["monthly", "quarterly", "yearly"]).notNull(),
+    /** Day of the month it is made on; 31 means the last day in shorter months. */
+    dayOfMonth: int("day_of_month").notNull(),
+    nextDate: date("next_date", { mode: "string" }).notNull(),
+    /** Last date it can be made on; NULL: until it is stopped. */
+    endDate: date("end_date", { mode: "string" }),
+    /** draft: left to review; issue: issued; send: issued and emailed to the client. */
+    mode: mysqlEnum("mode", ["draft", "issue", "send"]).notNull().default("draft"),
+    active: boolean("active").notNull().default(true),
+    lastInvoiceId: idColumn("last_invoice_id"),
+    /** Why the last attempt failed, shown to the person. */
+    lastError: varchar("last_error", { length: 255 }),
+    ...timestamps,
+  },
+  (t) => [index("recurring_due_idx").on(t.active, t.nextDate), index("recurring_workspace_idx").on(t.workspaceId)],
+);
+
+/** Reminders already sent, so each invoice gets each one once. */
+export const invoiceReminders = mysqlTable(
+  "invoice_reminders",
+  {
+    invoiceId: idColumn("invoice_id")
+      .notNull()
+      .references(() => invoices.id, { onDelete: "cascade" }),
+    kind: mysqlEnum("kind", ["before", "after"]).notNull(),
+    sentAt: timestamp("sent_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.invoiceId, t.kind] })],
+);
+
+/* ------------------------------------------------------------------ */
+/* Receipts of expenses (see lib/receipts)                              */
+/* ------------------------------------------------------------------ */
+
+/** Binary up to 16 MB, read and written as a Buffer. */
+const mediumBlob = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "mediumblob" });
+
+/**
+ * The photo or PDF of an expense's receipt (Pro). It is saved when uploaded,
+ * before the expense exists; uploads never attached to an expense are deleted
+ * after a day by the jobs.
+ */
+export const expenseReceipts = mysqlTable(
+  "expense_receipts",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    expenseId: idColumn("expense_id").references(() => expenses.id, { onDelete: "cascade" }),
+    filename: varchar("filename", { length: 255 }).notNull(),
+    mimeType: varchar("mime_type", { length: 64 }).notNull(),
+    size: int("size").notNull(),
+    data: mediumBlob("data").notNull(),
+    /** Set when it was read automatically: counts towards the monthly limit. */
+    readAt: timestamp("read_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("receipts_expense_unique").on(t.expenseId), index("receipts_workspace_idx").on(t.workspaceId, t.createdAt)],
 );

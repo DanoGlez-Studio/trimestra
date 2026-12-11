@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
         .limit(1)
     : [];
 
-  if (!link || link.expiresAt <= now || !(await billingAccessOf(link.workspaceId)).canUsePortal) {
+  if (!link || link.expiresAt <= now || !(await billingAccessOf(link.workspaceId)).hasPro) {
     const params = new URLSearchParams({ enlace: "caducado", ...(link ? { espacio: link.workspaceId } : {}) });
     return NextResponse.redirect(portalUrl(`/portal?${params}`));
   }

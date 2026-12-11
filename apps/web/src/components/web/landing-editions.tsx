@@ -24,7 +24,7 @@ const EDITIONS = [
     kind: "HOSTED",
     name: "Hosted",
     price: "6 €/mes",
-    body: "Nosotros lo alojamos y lo actualizamos. Plan Autónomo con 14 días de prueba.",
+    body: "Nosotros lo alojamos y lo actualizamos. Planes Autónomo y Pro, con 14 días de prueba.",
     cta: "Ver precios",
     href: "/precios",
     variant: "brand" as const,

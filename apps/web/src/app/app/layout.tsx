@@ -11,6 +11,8 @@ import { getBillingAccess } from "@/lib/billing/access";
 import { getExpenses, getInvoices, getProfile } from "@/lib/data";
 import { REGIONS } from "@trimestra/core";
 import { isDemo } from "@/lib/mode";
+import { ROLE_LABEL } from "@/lib/members/invitations";
+import { getCurrentWorkspace, getMemberships } from "@/lib/workspace";
 
 /** Draws under the iPhone home indicator; the navigation adds the safe-area padding. */
 export const viewport: Viewport = { viewportFit: "cover" };
@@ -28,13 +30,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 async function AppShell({ children }: { children: React.ReactNode }) {
-  const [profile, invoices, expenses, billing, admin] = await Promise.all([
+  const [profile, invoices, expenses, billing, admin, current] = await Promise.all([
     getProfile(),
     getInvoices(),
     getExpenses(),
     getBillingAccess(),
     isAdmin(),
+    getCurrentWorkspace(),
   ]);
+  const memberships = current.userId ? await getMemberships(current.userId) : [];
   const overdue = invoices.filter((i) => i.displayStatus === "overdue").length;
   const missing = expenses.filter((e) => e.missingReceipt).length;
   const demo = isDemo();
@@ -42,7 +46,10 @@ async function AppShell({ children }: { children: React.ReactNode }) {
   const user = {
     name: profile.name,
     initials: profile.initials,
-    subtitle: `Titular · ${REGIONS[profile.region].label}`,
+    subtitle: `${ROLE_LABEL[current.role === "viewer" && current.demo ? "owner" : current.role]} · ${REGIONS[profile.region].label}`,
+    workspaces: memberships
+      .filter((m) => m.usable)
+      .map((m) => ({ id: m.workspaceId, name: m.name, current: m.workspaceId === current.workspaceId })),
   };
   const badges: NavBadges = {
     "/app/facturas": overdue

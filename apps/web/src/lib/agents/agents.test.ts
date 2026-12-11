@@ -26,6 +26,7 @@ vi.mock("@/lib/legal/acceptance", () => ({
 }));
 vi.mock("@/lib/billing/access", () => ({
   getBillingAccess: async () => ({ enabled: true, canWrite: state.canPay, subscription: null }),
+  billingAccessOf: async () => ({ hasPro: true }),
 }));
 vi.mock("./store", () => ({ findToken: async (hash: string) => state.tokens.get(hash), markUsed: state.markUsed }));
 

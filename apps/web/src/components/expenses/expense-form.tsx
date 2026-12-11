@@ -2,7 +2,7 @@
 
 import { deductibleByDefaultFor } from "@trimestra/core";
 
-import { formatEUR, parseEUR } from "@trimestra/core";
+import { parseEUR } from "@trimestra/core";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { DemoGuardButton } from "@/components/app/demo-guard";
@@ -19,38 +19,8 @@ const FIELD_SUGGESTED =
   "rounded border border-[var(--chip-ok-fg)]/50 bg-[var(--chip-ok-bg)]/40 px-2.5 py-2.5 text-sm font-normal text-ink outline-none focus:border-action";
 const FIELD_ERROR = "border-danger focus:border-danger";
 
-export type ExpenseRecurringChoice = "" | "monthly" | "yearly";
-
-export interface ExpenseFormInitial {
-  date: string;
-  supplier: string;
-  category: string;
-  /** EUR text, Spanish style (e.g. `12,50`). */
-  base: string;
-  tax: string;
-  deductible: boolean;
-  recurring: ExpenseRecurringChoice;
-}
-
-export function expenseToFormInitial(expense: {
-  date: string;
-  supplier: string;
-  category: string;
-  base: number;
-  tax: number;
-  deductible: boolean;
-  recurring?: "monthly" | "yearly" | null;
-}): ExpenseFormInitial {
-  return {
-    date: expense.date,
-    supplier: expense.supplier,
-    category: expense.category,
-    base: formatEUR(expense.base, { symbol: false }),
-    tax: formatEUR(expense.tax, { symbol: false }),
-    deductible: expense.deductible,
-    recurring: expense.recurring ?? "",
-  };
-}
+export { expenseToFormInitial, type ExpenseFormInitial, type ExpenseRecurringChoice } from "./form-initial";
+import type { ExpenseFormInitial } from "./form-initial";
 
 function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   return (
@@ -126,6 +96,7 @@ export function ExpenseForm({
   onSaved,
   submitLabel = "Guardar gasto",
   embedded = false,
+  receiptId,
 }: {
   categories: readonly string[];
   initial: ExpenseFormInitial;
@@ -142,6 +113,8 @@ export function ExpenseForm({
   submitLabel?: string;
   /** Skip the outer Card (e.g. inside a dialog). */
   embedded?: boolean;
+  /** Receipt uploaded before, attached to the new expense when it is saved. */
+  receiptId?: string;
 }) {
   const baseId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -176,7 +149,7 @@ export function ExpenseForm({
 
     const result = expenseId
       ? await updateExpense(expenseId, built.input)
-      : await createExpense(built.input);
+      : await createExpense(built.input, receiptId);
 
     if (!result.ok) {
       setFormError(result.error);

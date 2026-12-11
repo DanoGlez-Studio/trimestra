@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
 import { ADMIN_NAV_ITEM, isActiveHref, NAV_ITEMS, type NavBadges, type NavUser } from "./nav";
 import { useSignOut } from "./use-sign-out";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 export function Sidebar({
   demo,
@@ -89,7 +90,8 @@ export function Sidebar({
         })}
       </ul>
 
-      <div className="mt-auto flex items-center gap-2.5 border-t border-chrome-border px-2 py-3">
+      {user.workspaces ? <WorkspaceSwitcher workspaces={user.workspaces} className="mt-auto px-2" /> : null}
+      <div className={`${user.workspaces && user.workspaces.length > 1 ? "" : "mt-auto "}flex items-center gap-2.5 border-t border-chrome-border px-2 py-3`}>
         <span className="flex size-[34px] shrink-0 items-center justify-center bg-action text-[13px] font-semibold text-white">
           {user.initials}
         </span>

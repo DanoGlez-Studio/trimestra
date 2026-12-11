@@ -34,16 +34,19 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
-    id: "2026-12-11-portal-clientes",
+    id: "2026-12-11-plan-pro",
     date: "2026-12-11",
-    title: "Un portal para tus clientes",
+    title: "Llega el plan Pro",
     summary:
-      "Tus clientes ven sus facturas y presupuestos y aceptan presupuestos online. Si instalas Trimestra por tu cuenta, ya puedes usarlo; en nuestra web llegará con el plan Pro.",
+      "Por 12 € al mes: un portal para tus clientes, gastos desde la foto del ticket, facturas que se repiten solas, recordatorios de cobro y acceso para tu gestoría. Si instalas Trimestra por tu cuenta, lo tienes todo incluido.",
     changes: [
-      { kind: "new", text: "Cuando envías una factura por email, tu cliente recibe un botón para entrar, sin crear ninguna cuenta." },
-      { kind: "new", text: "Cada cliente ve y descarga solo sus facturas y presupuestos, y lo que tiene pendiente de pago." },
+      { kind: "new", text: "Tus clientes entran desde el correo de la factura, sin crear cuenta, y ven y descargan solo sus facturas y presupuestos." },
       { kind: "new", text: "Tus clientes aceptan o rechazan tus presupuestos con un comentario, y te avisamos por email." },
-      { kind: "new", text: "Crea desde una factura un enlace al portal para enviárselo tú a tu cliente." },
+      { kind: "new", text: "Haz una foto del ticket: leemos el proveedor, la fecha y los importes, y guardamos el justificante con el gasto." },
+      { kind: "new", text: "Repite una factura cada mes, trimestre o año. Elige si se queda en borrador, se emite o se envía sola." },
+      { kind: "new", text: "Recordatorios a tus clientes antes de que venza una factura y cuando se retrasan, desde Ajustes, Facturas." },
+      { kind: "new", text: "Invita a tu gestoría o a quien te ayude, con permiso para consultar o para editar, y cambia de cuenta desde el menú." },
+      { kind: "improved", text: "Los correos de tus facturas llevan un botón para ver todos tus documentos en el portal." },
     ],
   },
   {

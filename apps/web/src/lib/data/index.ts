@@ -125,6 +125,12 @@ export const getInvoices = cache(async (): Promise<InvoiceView[]> => {
   return withTotals(await rawInvoicesOf(workspaceId), await getClients());
 });
 
+/** Invoices of any workspace: for background jobs, which have no signed-in person. */
+export async function invoicesOf(workspaceId: string): Promise<InvoiceView[]> {
+  const [invoices, clients] = await Promise.all([rawInvoicesOf(workspaceId), clientsOf(workspaceId)]);
+  return withTotals(invoices, clients);
+}
+
 /** The invoices of one client of a workspace, without drafts: what the client may see. */
 export async function clientInvoicesOf(workspaceId: string, client: Client): Promise<InvoiceView[]> {
   const invoices = await rawInvoicesOf(workspaceId, client.id);

@@ -16,6 +16,8 @@ export interface NavUser {
   name: string;
   initials: string;
   subtitle: string;
+  /** The workspaces the person can open, when there is more than one. */
+  workspaces?: { id: string; name: string; current: boolean }[];
 }
 
 export function isActiveHref(pathname: string, href: string): boolean {

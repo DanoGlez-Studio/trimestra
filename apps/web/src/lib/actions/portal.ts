@@ -37,7 +37,7 @@ export async function createClientPortalLink(clientId: string): Promise<ActionRe
   return runAction(async () => {
     const { workspaceId, agent } = await requireWritableWorkspace();
     if (agent) throw new ActionError("Un agente de IA no puede crear enlaces al portal.");
-    if (!(await getBillingAccess()).canUsePortal) throw new ActionError(NO_PORTAL);
+    if (!(await getBillingAccess()).hasPro) throw new ActionError(NO_PORTAL);
     const [client] = await db
       .select({ id: schema.clients.id })
       .from(schema.clients)

@@ -1,11 +1,11 @@
 "use server";
 
 import { computeInvoiceTotals, findDocumentRate } from "@trimestra/core";
-import { and, eq, like, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
 import { ActionError, fieldErrorsOf, requireWritableWorkspace, runAction, type ActionResult } from "./common";
-import { nextInvoiceNumber } from "./invoice-number";
+import { assignNumber } from "@/lib/invoices/numbering";
 import { invoiceInput, paymentInput, type InvoiceInput, type PaymentInput } from "./schemas";
 import { assertDraftCanBeIssued, assertRateOfRegion, regionOf } from "./tax-rate";
 
@@ -44,30 +44,6 @@ function invalid(error: Parameters<typeof fieldErrorsOf>[0]): ActionResult<never
 function refreshInvoices(id?: string) {
   revalidatePath("/app", "layout");
   if (id) revalidatePath(`/app/facturas/${id}`);
-}
-
-/**
- * Assigns the next number of the yearly series. Locks the workspace's
- * invoices of that year so two invoices issued at once never get the same
- * number (the unique index is the final guarantee).
- */
-async function assignNumber(tx: Tx, workspaceId: string, date: string): Promise<string> {
-  const year = Number(date.slice(0, 4));
-  const suffix = `-${String(year % 100).padStart(2, "0")}`;
-  const rows = await tx
-    .select({ number: schema.invoices.number })
-    .from(schema.invoices)
-    .where(and(eq(schema.invoices.workspaceId, workspaceId), like(schema.invoices.number, `%${suffix}`)))
-    .for("update");
-  const [workspace] = await tx
-    .select({ first: schema.workspaces.firstInvoiceNumber })
-    .from(schema.workspaces)
-    .where(eq(schema.workspaces.id, workspaceId));
-  return nextInvoiceNumber(
-    rows.map((r) => r.number),
-    year,
-    workspace.first,
-  );
 }
 
 /** Creates an invoice as a draft (no number yet), or issues it directly. */
@@ -229,59 +205,8 @@ export async function registerPayment(input: PaymentInput): Promise<ActionResult
  */
 export async function sendInvoiceEmail(id: string): Promise<ActionResult<{ to: string; delivered: boolean }>> {
   return runAction(async () => {
-    await requireWritableWorkspace();
-    const [
-      { getInvoice, getProfile },
-      { renderInvoicePdf, invoicePdfFilename },
-      { sendEmail, isEmailConfigured },
-      { invoiceEmail },
-      { getActiveTemplates },
-    ] = await Promise.all([
-      import("@/lib/data"),
-      import("@/lib/pdf/invoice-pdf"),
-      import("@/lib/email"),
-      import("@/lib/emails/templates"),
-      import("@/lib/data/templates"),
-    ]);
-    const [invoice, profile, templates] = await Promise.all([getInvoice(id), getProfile(), getActiveTemplates()]);
-    if (!invoice) throw new ActionError("La factura no existe.");
-    if (invoice.displayStatus === "draft" || invoice.displayStatus === "void") {
-      throw new ActionError("Solo se envían facturas emitidas.");
-    }
-    const to = invoice.client.email.trim();
-    if (!to) throw new ActionError("El cliente no tiene email. Añádelo en su ficha.");
-
-    const pdf = await renderInvoicePdf(invoice, profile, templates.invoice, templates.logo);
-    const portalUrl = await portalLinkFor(invoice.clientId);
-    const filename = invoicePdfFilename(invoice);
-    await sendEmail({
-      to,
-      replyTo: profile.email || undefined,
-      ...invoiceEmail(profile, {
-        number: invoice.number,
-        clientName: invoice.client.name,
-        date: invoice.date,
-        dueDate: invoice.dueDate,
-        paymentMethod: invoice.paymentMethod || undefined,
-        total: invoice.totals.total,
-        pdf: { name: filename, bytes: pdf.byteLength },
-        portalUrl,
-      }),
-      attachments: [{ filename, content: pdf, contentType: "application/pdf" }],
-    });
-    return { to, delivered: isEmailConfigured() };
+    const { workspaceId } = await requireWritableWorkspace();
+    const { emailInvoice } = await import("@/lib/invoices/send");
+    return emailInvoice(workspaceId, id);
   });
-}
-
-/** A way into the portal for the client of an invoice, when the plan includes it. */
-async function portalLinkFor(clientId: string): Promise<string | undefined> {
-  const [{ getBillingAccess }, { createPortalLink }, { daysFrom, PORTAL_LINK_DAYS }, { getCurrentWorkspace }] = await Promise.all([
-    import("@/lib/billing/access"),
-    import("@/lib/portal/links"),
-    import("@/lib/portal/tokens"),
-    import("@/lib/workspace"),
-  ]);
-  if (!(await getBillingAccess()).canUsePortal) return undefined;
-  const { workspaceId } = await getCurrentWorkspace();
-  return createPortalLink(workspaceId, clientId, daysFrom(new Date(), PORTAL_LINK_DAYS.invoiceEmail));
 }

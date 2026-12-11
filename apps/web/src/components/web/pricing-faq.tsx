@@ -8,6 +8,10 @@ const FAQ = [
     a: "Todavía no hay una herramienta para traspasar los datos de una versión a otra.",
   },
   {
+    q: "¿Puedo cambiar de plan?",
+    a: "Sí, cuando quieras, desde Plan y facturación. Si pasas a Pro pagas solo la diferencia hasta tu próxima renovación; si vuelves a Autónomo, lo que hayas guardado con Pro se conserva, pero las funciones de Pro quedan en pausa.",
+  },
+  {
     q: "¿Se añade algo al precio?",
     a: "No. El precio de cada plan es lo que pagas: no se añade ningún impuesto en el momento del cobro.",
   },
