@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Logo } from "@/components/ui/logo";
-import { NAV_ITEMS } from "./nav";
+import { ADMIN_NAV_ITEM, NAV_ITEMS } from "./nav";
 
 export interface SidebarBadges {
   [href: string]: { count: number; tone: "danger" | "warning" } | undefined;
@@ -12,10 +12,13 @@ export interface SidebarBadges {
 
 export function Sidebar({
   demo,
+  admin = false,
   user,
   badges = {},
 }: {
   demo: boolean;
+  /** Adds the internal panel. Hiding the link is not the protection: the page checks access itself. */
+  admin?: boolean;
   user: { name: string; initials: string; subtitle: string };
   badges?: SidebarBadges;
 }) {
@@ -51,7 +54,7 @@ export function Sidebar({
       </Link>
 
       <ul className="flex flex-col gap-0.5">
-        {NAV_ITEMS.map((item) => {
+        {(admin ? [...NAV_ITEMS, ADMIN_NAV_ITEM] : NAV_ITEMS).map((item) => {
           const active = isActive(item.href);
           const badge = badges[item.href];
           return (

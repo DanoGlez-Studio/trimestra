@@ -3,6 +3,7 @@ import { NoPlanBanner } from "@/components/billing/no-plan-banner";
 import { DemoBanner } from "@/components/app/demo-banner";
 import { Sidebar } from "@/components/app/sidebar";
 import { ListSkeleton } from "@/components/ui/states";
+import { isAdmin } from "@/lib/admin/access";
 import { getBillingAccess } from "@/lib/billing/access";
 import { getExpenses, getInvoices, getProfile } from "@/lib/data";
 import { REGIONS } from "@trimestra/core";
@@ -21,11 +22,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 async function AppShell({ children }: { children: React.ReactNode }) {
-  const [profile, invoices, expenses, billing] = await Promise.all([
+  const [profile, invoices, expenses, billing, admin] = await Promise.all([
     getProfile(),
     getInvoices(),
     getExpenses(),
     getBillingAccess(),
+    isAdmin(),
   ]);
   const overdue = invoices.filter((i) => i.displayStatus === "overdue").length;
   const missing = expenses.filter((e) => e.missingReceipt).length;
@@ -35,6 +37,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <Sidebar
         demo={demo}
+        admin={admin}
         user={{
           name: profile.name,
           initials: profile.initials,

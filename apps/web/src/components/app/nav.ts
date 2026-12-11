@@ -21,3 +21,10 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/app/documentos", label: "Documentos", icon: "M3 6h6l2 2h10v11H3z" },
   { href: "/app/ajustes", label: "Ajustes", icon: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4" },
 ];
+
+/** Only for the people who run the hosted edition (see lib/admin/access). */
+export const ADMIN_NAV_ITEM: NavItem = {
+  href: "/app/admin",
+  label: "Administración",
+  icon: "M4 20V10M10 20V4M16 20v-8M22 20H2",
+};
