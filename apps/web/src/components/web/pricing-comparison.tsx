@@ -4,6 +4,7 @@ const ROWS: { feature: string; cells: string[] }[] = [
   { feature: "Estimación de impuestos trimestrales", cells: ["Sí", "Sí", "Sí"] },
   { feature: "Guarda tus datos", cells: ["Se borran cada día", "Sí", "Sí"] },
   { feature: "Envío de facturas por email", cells: ["—", "Con tu servidor de correo", "Sí"] },
+  { feature: "Conexión con asistentes de IA", cells: ["—", "Sí", "Sí"] },
   { feature: "Quién mantiene el servidor", cells: ["Nosotros", "Tú", "Nosotros"] },
   { feature: "Precio", cells: ["Gratis", "Gratis", "6 €/mes o 60 €/año"] },
 ];

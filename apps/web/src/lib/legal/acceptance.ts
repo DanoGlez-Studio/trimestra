@@ -15,8 +15,13 @@ const hasAccepted = cache(async (userId: string): Promise<boolean> => {
   return Boolean(row);
 });
 
+/** Whether this person can use the service: they accepted the current terms, or there are none. */
+export async function hasAcceptedTerms(userId: string): Promise<boolean> {
+  return !getLegalOwner() || (await hasAccepted(userId));
+}
+
 /** Sends whoever has not accepted the current terms to accept them, then on to `next`. */
 export async function requireAcceptedTerms(userId: string, next = "/app"): Promise<void> {
-  if (!getLegalOwner() || (await hasAccepted(userId))) return;
+  if (await hasAcceptedTerms(userId)) return;
   redirect(`/condiciones?next=${encodeURIComponent(next)}`);
 }

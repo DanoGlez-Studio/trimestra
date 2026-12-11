@@ -17,6 +17,9 @@ export function SiteFooter() {
           <Link href="/instalar" className="text-muted no-underline hover:text-ink">
             Instalar
           </Link>
+          <Link href="/agentes" className="text-muted no-underline hover:text-ink">
+            Agentes de IA
+          </Link>
           <Link href="/novedades" className="text-muted no-underline hover:text-ink">
             Novedades
           </Link>

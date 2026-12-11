@@ -132,3 +132,14 @@ export type QuoteInput = z.infer<typeof quoteInput>;
 export type PaymentInput = z.infer<typeof paymentInput>;
 export type ExpenseInput = z.infer<typeof expenseInput>;
 export type ProfileInput = z.infer<typeof profileInput>;
+
+/** Days a key for an AI agent can last. Every key expires. */
+export const AGENT_TOKEN_DAYS = [30, 90, 365] as const;
+
+export const agentTokenInput = z.object({
+  name: text(80).min(1, "Ponle un nombre para reconocerla."),
+  scope: z.enum(["read", "write"]),
+  days: z.union(AGENT_TOKEN_DAYS.map((days) => z.literal(days)), "Elige cuánto dura."),
+});
+
+export type AgentTokenInput = z.infer<typeof agentTokenInput>;

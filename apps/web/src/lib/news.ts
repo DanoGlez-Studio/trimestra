@@ -34,6 +34,17 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-agentes-ia",
+    date: "2026-12-11",
+    title: "Conecta tu asistente de IA",
+    summary: "Pregúntale a Claude, Cursor u otro asistente por tus facturas, gastos e impuestos.",
+    changes: [
+      { kind: "new", text: "Crea una clave en Ajustes, Agentes de IA, y elige si puede guardar cambios o solo consultar." },
+      { kind: "new", text: "Pídele que prepare borradores de factura, presupuestos, clientes y gastos. Tú los revisas y emites." },
+      { kind: "new", text: "Elimina una clave cuando quieras: el asistente deja de ver tus datos al momento." },
+    ],
+  },
+  {
     id: "2026-12-11-cambio-region-fiscal",
     date: "2026-12-11",
     title: "Cambia de región fiscal sin perder nada",
