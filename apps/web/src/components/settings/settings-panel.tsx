@@ -4,6 +4,7 @@ import { ImportSection } from "./import-section";
 import { InvoicesSection } from "./invoices-section";
 import { PlanSection } from "./plan-section";
 import { RegionSection } from "./region-section";
+import { SecuritySection } from "./security-section";
 import type { SettingsTabId } from "./tabs";
 import { TelemetrySection } from "./telemetry-section";
 import { UsersSection } from "./users-section";
@@ -25,6 +26,8 @@ export function SettingsPanel({
       return <RegionSection profile={profile} demo={demo} />;
     case "facturas":
       return <InvoicesSection demo={demo} />;
+    case "seguridad":
+      return <SecuritySection demo={demo} />;
     case "usuarios":
       return <UsersSection profile={profile} demo={demo} />;
     case "importar":
