@@ -317,6 +317,31 @@ export function loginLinkEmail(p: { url: string; minutes: number; origin?: Reque
   );
 }
 
+/** Second step of the login, and the check before turning it on. */
+export function loginCodeEmail(p: {
+  code: string;
+  minutes: number;
+  origin?: RequestOrigin;
+  resetUrl: string;
+}): RenderedEmail {
+  return toAccount(
+    "Tu código de verificación de Trimestra",
+    {
+      preheader: `Caduca en ${p.minutes} minutos. No lo compartas con nadie.`,
+      title: "Tu código de verificación",
+      paragraphs: ["Hola:", `Escribe este código en Trimestra para continuar. Caduca en ${p.minutes} minutos.`],
+      code: p.code,
+      rows: originRows("Pedido\u00a0el", p.origin),
+      note: {
+        text: "Si no lo has pedido tú, es posible que alguien conozca tu contraseña. No compartas este código, porque sin él no puede entrar, y crea una contraseña nueva.",
+        tone: "bad",
+      },
+      secondaryAction: { label: "No he sido yo: crear una contraseña nueva", url: p.resetUrl },
+    },
+    "Recibes este correo porque alguien ha pedido un código para tu cuenta.",
+  );
+}
+
 /** Sent on sign-up, and again when someone with an unconfirmed address signs in. */
 export function verifyEmailEmail(p: { url: string; hours: number }): RenderedEmail {
   return toAccount(

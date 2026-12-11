@@ -252,6 +252,8 @@ Publicaremos aquí cualquier cambio, con su fecha. Si es importante, te avisarem
 | Nombre | Tipo | Para qué | Duración |
 | --- | --- | --- | --- |
 | better-auth.session_token (puede llevar el prefijo __Secure-) | Cookie propia, técnica | Mantener tu sesión iniciada | 30 días, se renueva con el uso |
+| better-auth.two_factor (puede llevar el prefijo __Secure-) | Cookie propia, técnica | Completar la verificación en dos pasos al entrar, si la has activado | 10 minutos |
+| better-auth.trust_device (puede llevar el prefijo __Secure-) | Cookie propia, técnica | No volver a pedirte el código en un dispositivo que has marcado como de confianza | 30 días, se renueva al entrar |
 | trimestra-theme | Almacenamiento local | Recordar el tema claro u oscuro que eliges | Hasta que lo borres |
 | trimestra-news-seen | Almacenamiento local | Saber si ya has visto las novedades | Hasta que lo borres |
 
