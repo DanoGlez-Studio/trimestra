@@ -105,16 +105,17 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title={`Hola, ${firstName}`} subtitle={`${formatLongDate(today)} · T${quarter.quarter} en curso`} />
-      <main className="flex flex-col gap-5 px-7 py-6 pb-10">
-        <div className="flex flex-wrap gap-2.5">
+      <main className="flex flex-col gap-5 px-7 py-6 pb-10 max-sm:px-4">
+        {/* On phones these live in "Crear", in the navigation bar. */}
+        <div className="flex flex-wrap gap-2.5 max-md:hidden">
           <ButtonLink href="/app/facturas/nueva" variant="primary">
-            + Nueva factura
+            Nueva factura
           </ButtonLink>
           <ButtonLink href="/app/gastos/nuevo" variant="secondary">
-            + Nuevo gasto
+            Nuevo gasto
           </ButtonLink>
           <ButtonLink href="/app/presupuestos/nuevo" variant="secondary">
-            + Nuevo presupuesto
+            Nuevo presupuesto
           </ButtonLink>
         </div>
 

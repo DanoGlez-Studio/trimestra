@@ -31,7 +31,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={`Cambiar a tema ${theme === "dark" ? "claro" : "oscuro"}`}
-      className="flex size-[42px] items-center justify-center rounded border border-border text-base text-ink"
+      className="flex size-11 shrink-0 items-center justify-center rounded border border-transparent text-base lg:size-[42px] lg:border-border text-ink"
     >
       {theme === "dark" ? "☀" : "☾"}
     </button>

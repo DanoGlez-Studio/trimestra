@@ -302,7 +302,7 @@ export function InvoiceForm({
                   title="Este cliente no se guardará"
                   message="En la demo no se crean clientes. Crea tu cuenta para gestionar tu agenda de verdad."
                 >
-                  + Nuevo
+                  Nuevo cliente
                 </DemoGuardButton>
               </span>
               {visibleErrors.clientId && (
@@ -427,7 +427,7 @@ export function InvoiceForm({
               disabled={Boolean(pending)}
               onClick={() => setLines((prev) => [...prev, createLine()])}
             >
-              + Añadir línea
+              Añadir línea
             </Button>
           </Card>
 

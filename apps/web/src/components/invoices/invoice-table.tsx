@@ -33,7 +33,7 @@ export function InvoiceTable({
       <EmptyState
         title="Aún no tienes facturas"
         hint="Crea tu primera factura para empezar a llevar el control de tus ingresos."
-        actions={<ButtonLink href="/app/facturas/nueva">+ Nueva factura</ButtonLink>}
+        actions={<ButtonLink href="/app/facturas/nueva">Nueva factura</ButtonLink>}
       />
     );
   }

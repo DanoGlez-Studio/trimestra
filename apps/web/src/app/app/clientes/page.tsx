@@ -1,7 +1,7 @@
 import { formatEUR } from "@trimestra/core";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/app/page-header";
-import { NewClientButton } from "@/components/clients/client-form-dialog";
+import { NewClientButton, NewClientFromUrl } from "@/components/clients/client-form-dialog";
 import { ClientFilters } from "@/components/clients/client-filters";
 import { ClientList } from "@/components/clients/client-list";
 import { ClientPanel } from "@/components/clients/client-panel";
@@ -73,9 +73,10 @@ async function ClientsContent({ searchParams }: ClientsPageProps) {
       <PageHeader
         title="Clientes"
         subtitle={subtitle}
-        actions={<NewClientButton demo={demo} />}
+        createAction={<NewClientButton demo={demo} />}
       />
       <main className="flex min-h-0 flex-1 flex-col px-0 py-0">
+        <NewClientFromUrl demo={demo} />
         <div className="flex min-h-[calc(100vh-8rem)] flex-wrap">
           <section
             aria-label="Listado de clientes"

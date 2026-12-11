@@ -324,7 +324,7 @@ export function QuoteForm({
             className="min-h-10 self-start border-dashed"
             onClick={() => setLines((prev) => [...prev, createLine()])}
           >
-            + Añadir línea
+            Añadir línea
           </Button>
         </Card>
 

@@ -1,14 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
-import { ADMIN_NAV_ITEM, NAV_ITEMS } from "./nav";
-
-export interface SidebarBadges {
-  [href: string]: { count: number; tone: "danger" | "warning" } | undefined;
-}
+import { ADMIN_NAV_ITEM, isActiveHref, NAV_ITEMS, type NavBadges, type NavUser } from "./nav";
+import { useSignOut } from "./use-sign-out";
 
 export function Sidebar({
   demo,
@@ -19,17 +15,11 @@ export function Sidebar({
   demo: boolean;
   /** Adds the internal panel. Hiding the link is not the protection: the page checks access itself. */
   admin?: boolean;
-  user: { name: string; initials: string; subtitle: string };
-  badges?: SidebarBadges;
+  user: NavUser;
+  badges?: NavBadges;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-
-  const signOut = async () => {
-    await authClient.signOut();
-    router.push("/login");
-  };
-  const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
+  const signOut = useSignOut();
 
   return (
     <nav
@@ -37,8 +27,10 @@ export function Sidebar({
       className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-[18px] border-r border-chrome-border bg-chrome px-3.5 py-5 text-chrome-soft max-lg:hidden"
     >
       <div className="flex items-center gap-2.5 px-2 py-1">
-        <Logo size={26} />
-        <span className="font-display text-xl font-bold text-white">Trimestra</span>
+        <Link href="/app" aria-label="Trimestra, ir al inicio" className="flex items-center gap-2.5">
+          <Logo size={26} />
+          <span className="font-display text-xl font-bold text-white">Trimestra</span>
+        </Link>
         {demo && (
           <span className="ml-auto bg-warning px-1.5 py-[3px] text-[10px] font-semibold tracking-[.08em] text-chrome">
             DEMO
@@ -50,12 +42,12 @@ export function Sidebar({
         href="/app/facturas/nueva"
         className="flex min-h-11 items-center justify-center gap-2 bg-brand p-[11px] text-sm font-semibold text-chrome"
       >
-        + Nueva factura
+        Nueva factura
       </Link>
 
       <ul className="flex flex-col gap-0.5">
         {(admin ? [...NAV_ITEMS, ADMIN_NAV_ITEM] : NAV_ITEMS).map((item) => {
-          const active = isActive(item.href);
+          const active = isActiveHref(pathname, item.href);
           const badge = badges[item.href];
           return (
             <li key={item.href}>

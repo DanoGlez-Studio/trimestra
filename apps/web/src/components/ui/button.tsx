@@ -8,7 +8,7 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "iso bg-action font-semibold text-action-ink",
-  secondary: "border border-border-strong bg-surface font-medium text-ink",
+  secondary: "iso iso-neutral border border-border-strong bg-surface font-medium text-ink",
   ghost: "px-2 font-medium text-link",
   danger: "border border-[#f5c2c2] bg-[#fde7e7] font-semibold text-[#b42318]",
 };

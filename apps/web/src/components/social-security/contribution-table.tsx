@@ -42,7 +42,7 @@ export function ContributionTable({ rows }: { rows: readonly ContributionRow[] }
                 </td>
                 <td
                   className={`py-3 pl-2 pr-4 text-[13px] ${
-                    row.receiptPending ? "text-[var(--chip-warn-fg)]" : "text-link"
+                    row.receiptPending ? "text-warning-text" : "text-link"
                   }`}
                 >
                   {row.receiptPending ? "Pendiente" : "Recibo.pdf"}

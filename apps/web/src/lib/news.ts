@@ -34,6 +34,21 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-movil-y-buscador",
+    date: "2026-12-11",
+    title: "Trimestra en el móvil y la tablet",
+    summary: "Muévete por todas las secciones desde el móvil y encuentra lo que buscas al momento.",
+    changes: [
+      { kind: "new", text: "Menú para móvil y tablet, con todas las secciones y tus avisos a la vista." },
+      { kind: "new", text: "Botón «Crear» para añadir una factura, un gasto, un presupuesto o un cliente." },
+      { kind: "new", text: "Busca a la vez en tus facturas, presupuestos, clientes y gastos." },
+      { kind: "fixed", text: "Los gastos recurrentes ya no se montan sobre la lista de proveedores." },
+      { kind: "fixed", text: "En modo noche se leen bien las opciones seleccionadas y los importes pendientes." },
+      { kind: "improved", text: "Cierra las novedades con el mismo botón y vuelve a la pantalla en la que estabas." },
+      { kind: "improved", text: "Filtra tus documentos con menos pasos: el tipo se elige solo en las carpetas." },
+    ],
+  },
+  {
     id: "2026-12-11-verificacion-dos-pasos",
     date: "2026-12-11",
     title: "Verificación en dos pasos",

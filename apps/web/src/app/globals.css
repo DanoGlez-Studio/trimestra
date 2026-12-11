@@ -24,6 +24,11 @@
   --danger: #b42318;
   --warning: #f5b942;
   --row-hover: rgba(22, 119, 240, 0.06);
+  /* Amber for text on a normal surface (chips have their own pair below). */
+  --warning-text: #7a4f00;
+  /* Selected options and filled-in fields: unlike chips, they follow the theme. */
+  --highlight-bg: #e6f0fe;
+  --highlight-fg: #0f57b5;
 
   /* Status chips (same in both themes, they sit on their own background). */
   --chip-neutral-bg: #eef1f5;
@@ -62,6 +67,9 @@
   --success: #34d399;
   --danger: #f87171;
   --row-hover: rgba(76, 155, 255, 0.08);
+  --warning-text: #f5b942;
+  --highlight-bg: rgba(76, 155, 255, 0.14);
+  --highlight-fg: #9cc8ff;
   color-scheme: dark;
 }
 
@@ -83,6 +91,9 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-highlight: var(--highlight-bg);
+  --color-highlight-ink: var(--highlight-fg);
   --color-chrome: var(--chrome-bg);
   --color-chrome-raised: var(--chrome-raised);
   --color-chrome-border: var(--chrome-border);
@@ -105,15 +116,22 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary button hover from danoglez.dev: shifts and leaves a teal block shadow. */
+/*
+ * Button hover from danoglez.dev: shifts and leaves a block shadow. Teal for the
+ * primary action, neutral for secondary ones so they do not compete with it.
+ */
 .iso {
+  --iso-shadow: var(--brand);
   transition:
     transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.15s;
 }
-.iso:hover {
+.iso-neutral {
+  --iso-shadow: var(--border-strong);
+}
+.iso:hover:not(:disabled) {
   transform: translate(-3px, -3px);
-  box-shadow: 3px 3px 0 var(--brand);
+  box-shadow: 3px 3px 0 var(--iso-shadow);
 }
 
 .row-hover {

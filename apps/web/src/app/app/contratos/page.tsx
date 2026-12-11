@@ -71,10 +71,11 @@ async function ContratosContent({ searchParams }: ContratosPageProps) {
             </DemoGuardButton>
             <DemoGuardButton
               demo={demo}
+              variant="primary"
               title="El contrato no se guardará"
               message="En la demo no se guardan cambios. Crea tu cuenta para redactar contratos y enviarlos a firmar."
             >
-              + Nuevo contrato
+              Nuevo contrato
             </DemoGuardButton>
           </div>
         }

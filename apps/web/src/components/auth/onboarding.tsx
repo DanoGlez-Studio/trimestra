@@ -222,7 +222,7 @@ export function OnboardingWizard({
                     onClick={() => setRegion(id)}
                     className={`flex flex-col gap-1 rounded border-2 p-[18px] text-left text-ink ${
                       selected
-                        ? "border-action bg-[var(--chip-info-bg)]"
+                        ? "border-action bg-highlight"
                         : "border-border bg-surface"
                     }`}
                   >
