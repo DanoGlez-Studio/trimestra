@@ -34,6 +34,19 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-diseno-documentos",
+    date: "2026-12-11",
+    title: "Tus facturas y presupuestos, a tu manera",
+    summary:
+      "Dales tu propio diseño si instalas Trimestra por tu cuenta. En nuestra web ya puedes probarlo, pero todavía no usarlo.",
+    changes: [
+      { kind: "new", text: "Pon tu logo, tu color y la letra que prefieras." },
+      { kind: "new", text: "Elige entre una plantilla moderna, una clásica o una por horas, y mira el resultado al momento." },
+      { kind: "new", text: "Cambia los textos y decide qué datos se muestran, por separado en facturas y presupuestos." },
+      { kind: "fixed", text: "Tus PDF ya no muestran un recuadro gris donde iría el logo, sea cual sea tu plan." },
+    ],
+  },
+  {
     id: "2026-12-11-codigos-descuento",
     date: "2026-12-11",
     title: "Códigos de descuento",

@@ -56,6 +56,11 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
 
 export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 
+/** Plans whose PDFs can be customised (Ajustes → Diseño de documentos). */
+export function planHasTemplates(planId: PlanId | null | undefined): boolean {
+  return planId === "pro" || planId === "gestoria";
+}
+
 /** Plans on sale right now. */
 export const AVAILABLE_PLANS = Object.values(PLANS).filter((plan) => plan.available);
 

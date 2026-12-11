@@ -1,5 +1,6 @@
 import { NotAvailableYet } from "@/components/ui/states";
 import type { Profile } from "@/lib/data";
+import { DocumentsSection } from "./documents-section";
 import { FiscalSection } from "./fiscal-section";
 import { ImportSection } from "./import-section";
 import { InvoicesSection } from "./invoices-section";
@@ -29,6 +30,8 @@ export function SettingsPanel({
       return <InvoicesSection demo={demo} />;
     case "seguridad":
       return <SecuritySection demo={demo} />;
+    case "documentos":
+      return <DocumentsSection demo={demo} />;
     case "usuarios":
       return demo ? (
         <UsersSection profile={profile} demo={demo} />

@@ -64,6 +64,13 @@
       "when": 1797001115544,
       "tag": "0008_discounts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1797001141452,
+      "tag": "0009_document_templates",
+      "breakpoints": true
     }
   ]
 }
