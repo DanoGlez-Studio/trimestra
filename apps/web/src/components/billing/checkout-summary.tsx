@@ -2,7 +2,9 @@ import { formatDate, formatEUR } from "@trimestra/core";
 import Link from "next/link";
 import {
   cycleLabel,
+  PLAN_IDS,
   planPriceCents,
+  PLANS,
   type BillingCycle,
   type PlanDefinition,
 } from "./plans";
@@ -15,7 +17,8 @@ export function CheckoutSummary({
 }: {
   plan: PlanDefinition;
   cycle: BillingCycle;
-  trialEndsAt: string;
+  /** Null when the free trial has already been used. */
+  trialEndsAt: string | null;
 }) {
   const price = planPriceCents(plan, cycle);
   const periodNoun = cycle === "year" ? "Suscripción anual" : "Suscripción mensual";
@@ -27,10 +30,22 @@ export function CheckoutSummary({
         <strong className="font-display text-[26px] font-bold">
           {plan.name} · {cycleLabel(cycle)}
         </strong>
-        <Link href="/precios" className="shrink-0 text-[13px] text-link">
-          Cambiar
-        </Link>
       </div>
+      <nav aria-label="Cambiar de plan" className="flex flex-wrap gap-x-3 gap-y-1.5 text-[13px]">
+        {PLAN_IDS.filter((id) => id !== plan.id).map((id) => (
+          <Link key={id} href={`/checkout?plan=${id}&cycle=${cycle}`} className="text-brand">
+            Cambiar a {PLANS[id].name}
+          </Link>
+        ))}
+        {plan.yearlyCents !== null ? (
+          <Link
+            href={`/checkout?plan=${plan.id}&cycle=${cycle === "year" ? "month" : "year"}`}
+            className="text-brand"
+          >
+            Pagar {cycle === "year" ? "cada mes" : "cada año"}
+          </Link>
+        ) : null}
+      </nav>
       <ul className="m-0 list-disc space-y-0.5 pl-[18px] text-sm leading-relaxed text-chrome-soft">
         {plan.features.map((feature) => (
           <li key={feature}>{feature}</li>
@@ -46,11 +61,12 @@ export function CheckoutSummary({
         <span>Se calculan en el pago</span>
       </div>
       <div className="flex items-baseline justify-between border-t border-chrome-border pt-2.5">
-        <span className="text-sm">Hoy (prueba)</span>
-        <strong className="font-display text-[30px] font-bold">{formatEUR(0)}</strong>
+        <span className="text-sm">{trialEndsAt ? "Hoy (prueba)" : "Hoy, más impuestos"}</span>
+        <strong className="font-display text-[30px] font-bold">{formatEUR(trialEndsAt ? 0 : price)}</strong>
       </div>
       <p className="m-0 text-xs leading-relaxed text-chrome-muted">
-        Prueba gratis hasta el {formatDate(trialEndsAt)}. Después se cobrará {formatEUR(price)}{" "}
+        {trialEndsAt ? `Prueba gratis hasta el ${formatDate(trialEndsAt)}. Después se` : "Se"} cobrará{" "}
+        {formatEUR(price)}{" "}
         {cycle === "year" ? "al año" : "al mes"} más impuestos. Puedes cancelar cuando quieras.
       </p>
     </aside>

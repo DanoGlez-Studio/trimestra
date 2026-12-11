@@ -1,5 +1,6 @@
 import "server-only";
 import type { z } from "zod";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getCurrentWorkspace, type CurrentWorkspace } from "@/lib/workspace";
 
 /** Result returned by every server action, safe to send to the browser. */
@@ -9,22 +10,31 @@ export type ActionResult<T = undefined> =
 
 export const DEMO_ERROR = "En la demo no se guardan cambios.";
 const READ_ONLY_ERROR = "Tu acceso a este espacio es de solo lectura.";
+const NO_PLAN_ERROR = "Necesitas una suscripción activa para guardar cambios. Puedes activarla en Plan y facturación.";
 
 export class ActionError extends Error {}
 
-/**
- * Workspace of the current request, only if it may write: never in the demo,
- * never for viewers. All writes must go through this.
- */
-export async function requireWritableWorkspace(): Promise<CurrentWorkspace> {
+/** The person may edit this workspace: never in the demo, never for viewers. */
+async function requireEditor(): Promise<CurrentWorkspace> {
   const workspace = await getCurrentWorkspace();
   if (workspace.demo) throw new ActionError(DEMO_ERROR);
   if (workspace.role === "viewer") throw new ActionError(READ_ONLY_ERROR);
   return workspace;
 }
 
+/**
+ * Workspace of the current request, only if it may write: an editor and, in the
+ * hosted edition, a subscription. All writes of business data go through this.
+ */
+export async function requireWritableWorkspace(): Promise<CurrentWorkspace> {
+  const workspace = await requireEditor();
+  if (!(await getBillingAccess()).canWrite) throw new ActionError(NO_PLAN_ERROR);
+  return workspace;
+}
+
+/** For the fiscal profile, which can be filled in before choosing a plan. */
 export async function requireOwner(): Promise<CurrentWorkspace> {
-  const workspace = await requireWritableWorkspace();
+  const workspace = await requireEditor();
   if (workspace.role !== "owner") throw new ActionError("Solo la persona titular puede hacer este cambio.");
   return workspace;
 }

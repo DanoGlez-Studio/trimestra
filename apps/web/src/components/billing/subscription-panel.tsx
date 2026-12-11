@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { DemoSubscription } from "./demo-subscription";
 import { PaymentMethodCard } from "./payment-method-card";
 import { SubscriptionInvoices } from "./subscription-invoices";
 import { SubscriptionPlanCard } from "./subscription-plan-card";
 import { SubscriptionStatusBanner } from "./subscription-status-banner";
+import type { SubscriptionView } from "./subscription-view";
 
 /** Full “Plan y facturación” body for `/app/suscripcion`. */
 export function SubscriptionPanel({
@@ -11,7 +11,7 @@ export function SubscriptionPanel({
   today,
   demo,
 }: {
-  subscription: DemoSubscription;
+  subscription: SubscriptionView;
   today: string;
   demo: boolean;
 }) {

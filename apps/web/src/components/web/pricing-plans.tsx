@@ -186,7 +186,11 @@ export function PricingPlans() {
                 ))}
               </ul>
               <ButtonLink
-                href={plan.href}
+                href={
+                  plan.href.startsWith("/registro")
+                    ? `${plan.href}&cycle=${period === "annual" && plan.priceAnnual ? "year" : "month"}`
+                    : plan.href
+                }
                 variant={plan.hot ? "primary" : "secondary"}
                 className={
                   plan.hot

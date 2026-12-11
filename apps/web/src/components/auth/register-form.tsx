@@ -56,7 +56,16 @@ function validateRegister(values: {
 }
 
 /** Sign-up form. In the demo the button opens the demo notice; otherwise it creates the account. */
-export function RegisterForm({ demo, planLabel }: { demo: boolean; planLabel: string | null }) {
+export function RegisterForm({
+  demo,
+  planLabel,
+  nextHref,
+}: {
+  demo: boolean;
+  planLabel: string | null;
+  /** Where to go once the account exists. */
+  nextHref: string;
+}) {
   const baseId = useId();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -84,7 +93,7 @@ export function RegisterForm({ demo, planLabel }: { demo: boolean; planLabel: st
       return;
     }
     await setWorkspaceRegion(region);
-    router.push("/bienvenida");
+    router.push(nextHref);
   }
 
   const visible = showErrors ? errors : {};

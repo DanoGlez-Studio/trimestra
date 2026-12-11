@@ -11,8 +11,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "stripe:setup": "tsx --env-file=.env.local scripts/stripe-setup.ts",
     "test": "vitest run",
-    "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts --bundle --platform=node --target=node22 --format=esm --outdir=dist-scripts --out-extension:.js=.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" --log-level=warning"
+    "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts scripts/stripe-setup.ts --bundle --platform=node --target=node22 --format=esm --outdir=dist-scripts --out-extension:.js=.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" --log-level=warning"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.2",
@@ -25,6 +26,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "stripe": "23.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

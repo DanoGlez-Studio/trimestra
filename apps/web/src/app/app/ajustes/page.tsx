@@ -46,7 +46,7 @@ async function SettingsContent({ searchParams }: SettingsPageProps) {
         <div className="flex flex-wrap items-start gap-6">
           <SettingsNav tabs={tabs} active={tab} />
           <Card className="flex min-w-0 flex-[1_1_640px] flex-col gap-[18px] p-6">
-            <SettingsPanel tab={tab} profile={profile} mode={mode} demo={demo} />
+            <SettingsPanel tab={tab} profile={profile} demo={demo} />
           </Card>
         </div>
       </main>
