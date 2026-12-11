@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
+import { DEMO_URL } from "@/lib/mode";
 
 const NAV = [
   { href: "/#funciones", label: "Funciones" },
   { href: "/precios", label: "Precios" },
   { href: "/novedades", label: "Novedades" },
-  { href: "/app", label: "Demo" },
+  { href: DEMO_URL, label: "Demo" },
   { href: "https://github.com/DanoGlez-Studio/Trimestra", label: "GitHub", external: true },
 ] as const;
 

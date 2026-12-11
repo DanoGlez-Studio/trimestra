@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { LandingEditions } from "@/components/web/landing-editions";
 import { LandingFeatures } from "@/components/web/landing-features";
+import { DEMO_URL } from "@/lib/mode";
 
 export const metadata: Metadata = {
   title: "Facturas, gastos e impuestos para autónomos",
@@ -27,7 +28,7 @@ export default function LandingPage() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <ButtonLink
-              href="/app"
+              href={DEMO_URL}
               className="bg-brand px-[22px] py-[15px] text-base font-semibold text-chrome hover:text-chrome"
             >
               Probar la demo · sin registro

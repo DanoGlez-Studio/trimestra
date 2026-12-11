@@ -4,7 +4,7 @@ import { RegisterForm } from "@/components/auth/register-form";
 import { ButtonLink } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/states";
 import { resolveCheckoutSelection } from "@/components/billing/plans";
-import { areSignupsClosed, isDemo } from "@/lib/mode";
+import { areSignupsClosed, DEMO_URL, isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Crear cuenta" };
 
@@ -40,7 +40,7 @@ async function RegistroContent({ searchParams }: RegistroPageProps) {
             datos de ejemplo. Si ya tienes cuenta, entra como siempre.
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <ButtonLink href="https://trimestra-demo.danoglez.dev/app">Abrir la demo</ButtonLink>
+            <ButtonLink href={DEMO_URL}>Abrir la demo</ButtonLink>
             <ButtonLink href="/login" variant="secondary">
               Entrar
             </ButtonLink>
