@@ -168,3 +168,6 @@ export function startOfDayInSpain(iso: string): Date {
 
 /** The instant when an ISO date is over in Spain: a code that ends that day still works during it. */
 export const endOfDayInSpain = (iso: string) => startOfDayInSpain(addDays(iso, 1));
+
+/** The last ISO date in Spain before an instant given by `endOfDayInSpain`. */
+export const lastDayInSpain = (end: Date) => dayInSpain.format(new Date(end.getTime() - 1));

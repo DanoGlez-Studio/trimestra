@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminTable } from "@/components/admin/admin-table";
 import { AdminTabs } from "@/components/admin/admin-tabs";
+import { PremiumActions } from "@/components/admin/premium-actions";
 import { SubscriptionActions } from "@/components/admin/subscription-actions";
 import { SubscriptionStatusChip } from "@/components/admin/subscription-status";
 import { PageHeader } from "@/components/app/page-header";
@@ -12,6 +13,9 @@ import { subscriptionPriceLabel } from "@/components/billing/subscription-view";
 import { Card, CardHeader } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/admin/access";
 import { getAdminUser } from "@/lib/admin/data";
+import { lastDayInSpain } from "@/lib/billing/discounts";
+import { keepsCharging, premiumDurationLabel } from "@/lib/billing/premium";
+import { getToday } from "@/lib/data";
 
 export const metadata = { title: "Suscripción de una persona", robots: { index: false } };
 
@@ -19,7 +23,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   await requireAdmin();
   const person = await getAdminUser((await params).id);
   if (!person) notFound();
-  const { subscription, view, stripeUrl } = person;
+  const { subscription, premium, view, stripeUrl } = person;
   const trialing = subscription?.status === "trialing";
 
   return (
@@ -64,6 +68,20 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               {subscription?.status && <SubscriptionStatusChip status={subscription.status} />}
             </p>
           )}
+        </Card>
+
+        <Card>
+          <CardHeader title="Acceso premium" />
+          <p className="m-0 px-[18px] pb-3 text-sm text-muted">
+            {premium ? `Lo tiene todo incluido sin pagar, ${premiumDurationLabel(premium)}.` : "No tiene acceso premium."}
+          </p>
+          <PremiumActions
+            userId={person.id}
+            active={premium !== null}
+            lastDay={premium?.endsAt ? lastDayInSpain(premium.endsAt) : null}
+            blocked={keepsCharging(subscription)}
+            today={getToday()}
+          />
         </Card>
 
         {view && (

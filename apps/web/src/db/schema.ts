@@ -235,6 +235,19 @@ export const subscriptions = mysqlTable("subscriptions", {
   ...timestamps,
 });
 
+/**
+ * Hosted edition only: workspaces with everything included for free, because an
+ * administrator gave it to them. Apart from `subscriptions`, which copies Stripe.
+ */
+export const premiumGrants = mysqlTable("premium_grants", {
+  workspaceId: idColumn("workspace_id")
+    .primaryKey()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  /** First instant without access; NULL when it does not end. */
+  endsAt: timestamp("ends_at", { fsp: 3 }),
+  ...timestamps,
+});
+
 /* ------------------------------------------------------------------ */
 /* Telemetry (see lib/telemetry)                                       */
 /* ------------------------------------------------------------------ */

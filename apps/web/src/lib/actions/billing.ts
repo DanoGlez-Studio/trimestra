@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type Stripe from "stripe";
 import { resolveCheckoutSelection, TRIAL_DAYS } from "@/components/billing/plans";
 import { db, schema } from "@/db";
+import { getBillingAccess } from "@/lib/billing/access";
 import { promoCodeProblem, type PromoCode } from "@/lib/billing/discounts";
 import { findPromoCode } from "@/lib/billing/promo-codes";
 import { appUrl, getStripe, isAutomaticTaxEnabled, isBillingEnabled } from "@/lib/billing/stripe";
@@ -122,6 +123,8 @@ async function createCheckoutUrl(
 /** Sends the owner to Stripe Checkout for the chosen plan. */
 export async function startCheckout(formData: FormData): Promise<void> {
   const workspaceId = await requireBillingOwner();
+  // They may have been given free access with the checkout already open.
+  if ((await getBillingAccess()).complimentary) redirect(SUBSCRIPTION_PAGE);
   const plan = String(formData.get("plan") ?? "");
   const cycle = String(formData.get("cycle") ?? "");
   const code = String(formData.get("codigo") ?? "").slice(0, 100);
