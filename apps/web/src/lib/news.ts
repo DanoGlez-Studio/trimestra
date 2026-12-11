@@ -34,6 +34,15 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-pago-mensual-anual",
+    date: "2026-12-11",
+    title: "Elige mejor entre pago mensual y anual",
+    summary: "Si te suscribes en nuestra web, ves los dos precios juntos antes de pagar.",
+    changes: [
+      { kind: "improved", text: "Compara el precio mensual y el anual, y cuánto ahorras al año, y cambia de uno a otro con un toque." },
+    ],
+  },
+  {
     id: "2026-12-11-agentes-ia",
     date: "2026-12-11",
     title: "Conecta tu asistente de IA",

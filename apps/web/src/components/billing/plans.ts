@@ -1,7 +1,8 @@
 import type { Cents } from "@trimestra/core";
 
 export type PlanId = "autonomo" | "pro" | "gestoria";
-export type BillingCycle = "month" | "year";
+export const BILLING_CYCLES = ["month", "year"] as const;
+export type BillingCycle = (typeof BILLING_CYCLES)[number];
 
 export interface PlanDefinition {
   id: PlanId;
@@ -89,6 +90,16 @@ export function resolveCheckoutSelection(
 export function planPriceCents(plan: PlanDefinition, cycle: BillingCycle): Cents {
   if (cycle === "year" && plan.yearlyCents !== null) return plan.yearlyCents;
   return plan.monthlyCents;
+}
+
+/** What a year costs less when paid at once; 0 for monthly-only plans. */
+export function yearlySavingsCents(plan: PlanDefinition): Cents {
+  return plan.yearlyCents === null ? 0 : plan.monthlyCents * 12 - plan.yearlyCents;
+}
+
+/** Checkout page with a plan, a cycle and, optionally, a discount code. */
+export function checkoutHref(planId: PlanId, cycle: BillingCycle, promoCode?: string | null): string {
+  return `/checkout?${new URLSearchParams({ plan: planId, cycle, ...(promoCode ? { codigo: promoCode } : {}) })}`;
 }
 
 export function cycleLabel(cycle: BillingCycle): string {

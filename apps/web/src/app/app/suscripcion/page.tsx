@@ -44,7 +44,7 @@ async function SubscriptionContent({ searchParams }: SubscriptionPageProps) {
   const resolvedParams = await searchParams;
   const demo = isDemo();
   const status = parseStatus(firstParam(resolvedParams.status));
-  const { enabled, subscription: row } = await getBillingAccess();
+  const { enabled, complimentary, subscription: row } = await getBillingAccess();
   // After the request-time read above: the date cannot be prerendered.
   const today = getToday();
   if (!demo && !enabled) redirect("/app");
@@ -67,6 +67,13 @@ async function SubscriptionContent({ searchParams }: SubscriptionPageProps) {
         ) : null}
         {subscription ? (
           <SubscriptionPanel subscription={subscription} today={today} demo={demo} />
+        ) : complimentary ? (
+          <Card className="flex flex-col items-start gap-3 p-[22px]">
+            <h2 className="m-0 text-lg font-semibold text-ink">Tienes acceso completo</h2>
+            <p className="m-0 text-sm text-muted">
+              Administras Trimestra, así que tu cuenta no necesita suscripción ni método de pago.
+            </p>
+          </Card>
         ) : (
           <Card className="flex flex-col items-start gap-3 p-[22px]">
             <h2 className="m-0 text-lg font-semibold text-ink">No tienes una suscripción activa</h2>
