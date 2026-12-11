@@ -51,6 +51,8 @@ export interface Quote {
   status: QuoteStatus;
   /** Set when the quote was turned into an invoice (it can only happen once). */
   convertedInvoiceId?: string;
+  /** When the client accepted or rejected it in the portal, and their comment. */
+  response?: { at: string; by: string; comment: string };
   lines: InvoiceLine[];
   taxRateId: string;
   irpfPercent: number;

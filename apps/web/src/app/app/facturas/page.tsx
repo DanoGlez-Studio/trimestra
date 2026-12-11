@@ -65,6 +65,11 @@ async function InvoicesContent({ searchParams }: InvoicesPageProps) {
       <PageHeader
         title="Facturas"
         subtitle={subtitle}
+        actions={
+          <ButtonLink href="/app/facturas/recurrentes" variant="secondary">
+            Recurrentes
+          </ButtonLink>
+        }
         createAction={<ButtonLink href="/app/facturas/nueva">Nueva factura</ButtonLink>}
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">

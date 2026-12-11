@@ -10,8 +10,13 @@ export function resolveClientId(raw: string | string[] | undefined): string {
   return trimmed || DEFAULT_CLIENT_ID;
 }
 
-export function clientQuery(clientId: string): string {
-  return `cliente=${encodeURIComponent(clientId)}`;
+/**
+ * A portal address. `query` is `cliente=…` in the demo and empty elsewhere,
+ * where the session says who the client is.
+ */
+export function portalLink(path: string, query: string, extra = ""): string {
+  const all = [query, extra].filter(Boolean).join("&");
+  return all ? `${path}?${all}` : path;
 }
 
 /** Short greeting name: drop common company suffixes. */

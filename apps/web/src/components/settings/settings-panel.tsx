@@ -1,10 +1,10 @@
-import { NotAvailableYet } from "@/components/ui/states";
 import type { Profile } from "@/lib/data";
 import { AgentsSection } from "./agents-section";
 import { DocumentsSection } from "./documents-section";
 import { FiscalSection } from "./fiscal-section";
 import { ImportSection } from "./import-section";
 import { InvoicesSection } from "./invoices-section";
+import { MembersSection } from "./members-section";
 import { PlanSection } from "./plan-section";
 import { RegionSection } from "./region-section";
 import { SecuritySection } from "./security-section";
@@ -34,11 +34,7 @@ export function SettingsPanel({
     case "documentos":
       return <DocumentsSection demo={demo} />;
     case "usuarios":
-      return demo ? (
-        <UsersSection profile={profile} demo={demo} />
-      ) : (
-        <NotAvailableYet hint="Aquí podrás dar acceso a tu gestoría o a otras personas." />
-      );
+      return demo ? <UsersSection profile={profile} demo={demo} /> : <MembersSection />;
     case "agentes":
       return <AgentsSection demo={demo} />;
     case "importar":

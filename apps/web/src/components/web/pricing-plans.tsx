@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { DEMO_URL } from "@/lib/mode";
@@ -68,11 +67,32 @@ const PLANS: Plan[] = [
       "Envío de facturas por email",
       "Cobros, clientes y gastos",
       "Estimación de impuestos trimestrales",
+      "Importación desde Excel o CSV",
       "14 días de prueba",
     ],
     cta: "Empezar prueba",
     href: "/registro?plan=autonomo",
     hot: true,
+  },
+  {
+    id: "pro",
+    kind: "ALOJADO",
+    name: "Pro",
+    priceMonthly: "12 €",
+    priceAnnual: "120 €",
+    perMonthly: "al mes",
+    perAnnual: "al año",
+    desc: "Para trabajar menos en el papeleo: tus clientes, tus tickets y tu gestoría, en el mismo sitio.",
+    items: [
+      "Todo lo del plan Autónomo",
+      "Portal para tus clientes: ven sus facturas y aceptan presupuestos",
+      "Gastos desde la foto del ticket",
+      "Facturas recurrentes y recordatorios de cobro",
+      "Acceso para tu gestoría (3 personas)",
+      "Tu logo y tu diseño en facturas y presupuestos",
+    ],
+    cta: "Empezar prueba",
+    href: "/registro?plan=pro",
   },
 ];
 
@@ -110,10 +130,10 @@ export function PricingPlans() {
       </div>
 
       <p className="m-0 text-center text-sm text-muted">
-        El precio que ves es el que pagas. El plan alojado incluye 14 días de prueba.
+        El precio que ves es el que pagas. Los planes alojados incluyen 14 días de prueba.
       </p>
 
-      <div className="grid w-full grid-cols-1 gap-[18px] md:grid-cols-3">
+      <div className="grid w-full grid-cols-1 gap-[18px] md:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((plan) => {
           const annual = period === "annual";
           return (
@@ -154,15 +174,6 @@ export function PricingPlans() {
         })}
       </div>
 
-      <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 border border-dashed border-border-strong bg-surface px-[26px] py-5 text-ink">
-        <div className="flex flex-col gap-1">
-          <h2 className="m-0 font-display text-xl font-bold">Próximamente</h2>
-          <p className="m-0 text-sm leading-relaxed text-muted">Estamos preparando más planes.</p>
-        </div>
-        <Link href="/novedades" className="py-1.5 text-sm font-semibold text-link">
-          Ver en qué trabajamos →
-        </Link>
-      </div>
     </div>
   );
 }

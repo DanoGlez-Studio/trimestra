@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
 import { ActionError, fieldErrorsOf, requireOwner, requireWritableWorkspace, runAction, type ActionResult } from "./common";
@@ -58,16 +58,54 @@ export async function updateClient(id: string, input: ClientInput): Promise<Acti
 
 /* ------------------------------ Expenses ----------------------------- */
 
-export async function createExpense(input: ExpenseInput): Promise<ActionResult<{ id: string }>> {
+export async function createExpense(input: ExpenseInput, receiptId?: string): Promise<ActionResult<{ id: string }>> {
   const parsed = expenseInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   return runAction(async () => {
     const { workspaceId } = await requireWritableWorkspace();
     const id = crypto.randomUUID();
-    await db.insert(schema.expenses).values({ id, workspaceId, ...parsed.data, missingReceipt: false });
+    await db.transaction(async (tx) => {
+      await tx.insert(schema.expenses).values({ id, workspaceId, ...parsed.data, missingReceipt: false });
+      if (receiptId) await attachReceipt(tx, workspaceId, receiptId, id);
+    });
     refreshApp();
     return { id };
   });
+}
+
+/** Adds a receipt uploaded before to an expense that has none. */
+export async function attachReceiptToExpense(expenseId: string, receiptId: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { workspaceId } = await requireWritableWorkspace();
+    await db.transaction(async (tx) => {
+      const [expense] = await tx
+        .select({ id: schema.expenses.id })
+        .from(schema.expenses)
+        .where(and(eq(schema.expenses.id, expenseId), eq(schema.expenses.workspaceId, workspaceId)));
+      if (!expense) throw new ActionError("El gasto no existe.");
+      await tx.delete(schema.expenseReceipts).where(eq(schema.expenseReceipts.expenseId, expenseId));
+      await attachReceipt(tx, workspaceId, receiptId, expenseId);
+      await tx.update(schema.expenses).set({ missingReceipt: false }).where(eq(schema.expenses.id, expenseId));
+    });
+    refreshApp();
+    return undefined;
+  });
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function attachReceipt(tx: Tx, workspaceId: string, receiptId: string, expenseId: string) {
+  const [result] = await tx
+    .update(schema.expenseReceipts)
+    .set({ expenseId })
+    .where(
+      and(
+        eq(schema.expenseReceipts.id, receiptId),
+        eq(schema.expenseReceipts.workspaceId, workspaceId),
+        isNull(schema.expenseReceipts.expenseId),
+      ),
+    );
+  if (result.affectedRows === 0) throw new ActionError("No encontramos el justificante. Súbelo de nuevo.");
 }
 
 export async function updateExpense(id: string, input: ExpenseInput): Promise<ActionResult<{ id: string }>> {

@@ -12,11 +12,11 @@ Source-available dashboard for freelancers and the self-employed in Spain: invoi
 - **Import from Excel or CSV**: bring in existing invoices, quotes, expenses and clients, and review them before saving.
 - **Quarterly taxes**: income and expense summary, estimates for the quarterly returns (VAT, IGIC and IRPF) and a filing calendar. The estimates are a guide; Trimestra does not file returns.
 - **AI agents**: connect Claude, Cursor and others with a personal key, read-only or with permission to prepare drafts.
+- **Client portal**: clients open it from the invoice email, see and download their invoices and quotes, and accept or reject quotes. Part of the Pro plan in the hosted version.
 - **Account security**: two-step verification by email.
 
 ### Coming next
 
-- **Client portal**: clients will view, download and pay their invoices, and accept quotes.
 - **Receipts**: add an expense from a photo or PDF.
 - **Contracts**: templates filled in with the client's details.
 

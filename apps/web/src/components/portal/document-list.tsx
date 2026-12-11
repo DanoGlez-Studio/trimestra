@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/states";
 import { InvoiceStatusChip, QuoteStatusChip } from "@/components/ui/status-chip";
 import type { InvoiceView, Quote } from "@/lib/data";
 import type { PortalTab } from "./document-tabs";
-import { clientQuery } from "./theme";
+import { portalLink } from "./theme";
 
 type QuoteWithTotals = Quote & { totals: InvoiceTotals };
 
@@ -63,13 +63,14 @@ function Row({
 
 export function DocumentList({
   tab,
-  clientId,
+  query,
   invoices,
   quotes,
   receipts,
 }: {
   tab: PortalTab;
-  clientId: string;
+  /** `cliente=…` in the demo, empty elsewhere. */
+  query: string;
   invoices: InvoiceView[];
   quotes: QuoteWithTotals[];
   receipts: PortalReceipt[];
@@ -81,17 +82,16 @@ export function DocumentList({
     return (
       <Card>
         {invoices.map((invoice, index) => {
-          const unpaid = invoice.due > 0 && invoice.displayStatus !== "void";
           return (
             <Row
               key={invoice.id}
               index={index}
-              href={`/portal/facturas/${invoice.id}?${clientQuery(clientId)}`}
+              href={portalLink(`/portal/facturas/${invoice.id}`, query)}
               number={invoice.number}
               date={formatDate(invoice.date)}
               status={<InvoiceStatusChip status={invoice.displayStatus} />}
               total={formatEUR(invoice.totals.total)}
-              action={unpaid ? "Pagar" : "Ver"}
+              action="Ver"
             />
           );
         })}
@@ -109,7 +109,7 @@ export function DocumentList({
           <Row
             key={quote.id}
             index={index}
-            href={`/portal/presupuestos/${quote.id}?${clientQuery(clientId)}`}
+            href={portalLink(`/portal/presupuestos/${quote.id}`, query)}
             number={quote.number}
             date={formatDate(quote.date)}
             status={<QuoteStatusChip status={quote.status} />}
@@ -131,7 +131,7 @@ export function DocumentList({
         <Row
           key={receipt.id}
           index={index}
-          href={`/portal/facturas/${receipt.invoiceId}?${clientQuery(clientId)}`}
+          href={portalLink(`/portal/facturas/${receipt.invoiceId}`, query)}
           number={`Recibo ${receipt.invoiceNumber}`}
           date={formatDate(receipt.date)}
           status={<InvoiceStatusChip status="paid" />}

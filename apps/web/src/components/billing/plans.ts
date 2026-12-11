@@ -33,7 +33,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     yearlyCents: 6000,
     seats: 1,
     available: true,
-    features: ["Facturas y presupuestos en PDF", "Clientes y gastos", "Estimación de impuestos trimestrales"],
+    features: ["Facturas y presupuestos en PDF", "Clientes y gastos", "Estimación de impuestos trimestrales", "Importación desde Excel"],
   },
   pro: {
     id: "pro",
@@ -41,8 +41,15 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     monthlyCents: 1200,
     yearlyCents: 12000,
     seats: 3,
-    available: false,
-    features: ["3 usuarios", "Facturas ilimitadas", "Cobros con tarjeta en el portal"],
+    available: true,
+    features: [
+      "Todo lo del plan Autónomo",
+      "Portal para tus clientes, donde aceptan presupuestos",
+      "Gastos desde la foto del ticket",
+      "Facturas recurrentes y recordatorios de cobro",
+      "Acceso para tu gestoría (3 personas)",
+      "Facturas y presupuestos con tu diseño",
+    ],
   },
   gestoria: {
     id: "gestoria",
@@ -59,6 +66,11 @@ export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 
 /** Plans whose PDFs can be customised (Ajustes → Diseño de documentos). */
 export function planHasTemplates(planId: PlanId | null | undefined): boolean {
+  return planId === "pro" || planId === "gestoria";
+}
+
+/** Plans with the Pro features: client portal, recurring invoices, reminders, receipts and other people. */
+export function planHasPro(planId: PlanId | null | undefined): boolean {
   return planId === "pro" || planId === "gestoria";
 }
 

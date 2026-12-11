@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
-import { ExpenseForm, expenseToFormInitial } from "@/components/expenses/expense-form";
+import { ExpenseForm } from "@/components/expenses/expense-form";
+import { expenseToFormInitial } from "@/components/expenses/form-initial";
 import { getAvailableCategories } from "@/components/expenses/filters";
 import { ButtonLink } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/states";
+import { ExpenseReceiptPanel } from "@/components/receipts/expense-receipt-panel";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getExpenses } from "@/lib/data";
+import { hasReceipt } from "@/lib/receipts/store";
 import { isDemo } from "@/lib/mode";
 
 export const metadata = { title: "Editar gasto" };
@@ -32,7 +36,7 @@ export default function EditExpensePage({ params }: EditExpensePageProps) {
 }
 
 async function EditExpenseContent({ params }: EditExpensePageProps) {
-  const [{ id }, expenses] = await Promise.all([params, getExpenses()]);
+  const [{ id }, expenses, access] = await Promise.all([params, getExpenses(), getBillingAccess()]);
   const expense = expenses.find((item) => item.id === id);
   if (!expense) notFound();
 
@@ -50,15 +54,18 @@ async function EditExpenseContent({ params }: EditExpensePageProps) {
           </ButtonLink>
         }
       />
-      <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
-        <ExpenseForm
-          categories={categories}
-          initial={expenseToFormInitial(expense)}
-          demo={demo}
-          expenseId={expense.id}
-          cancelHref="/app/gastos"
-          submitLabel="Guardar cambios"
-        />
+      <main className="flex flex-wrap items-start gap-[18px] px-7 py-6 max-sm:px-4">
+        <div className="min-w-0 flex-[2_1_480px]">
+          <ExpenseForm
+            categories={categories}
+            initial={expenseToFormInitial(expense)}
+            demo={demo}
+            expenseId={expense.id}
+            cancelHref="/app/gastos"
+            submitLabel="Guardar cambios"
+          />
+        </div>
+        {!demo ? <ExpenseReceiptPanel expenseId={expense.id} hasReceipt={await hasReceipt(expense.id)} available={access.hasPro} /> : null}
       </main>
     </>
   );

@@ -85,6 +85,13 @@
       "when": 1797003564067,
       "tag": "0011_premium_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1797018823079,
+      "tag": "0012_pro_features",
+      "breakpoints": true
     }
   ]
 }

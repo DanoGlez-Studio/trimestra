@@ -1,14 +1,17 @@
 import Link from "next/link";
+import { signOutPortal } from "@/lib/actions/portal";
 import { PortalLogo } from "./portal-logo";
 
 /** Top bar shared by portal screens (no app sidebar). */
 export function PortalHeader({
   brandName,
+  logo,
   clientName,
   backHref,
   backLabel = "← Mis documentos",
 }: {
   brandName?: string;
+  logo?: string | null;
   clientName?: string;
   backHref?: string;
   backLabel?: string;
@@ -16,8 +19,7 @@ export function PortalHeader({
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-[1040px] flex-wrap items-center gap-4 px-6 py-4 max-sm:px-4">
-        <PortalLogo className="h-11 w-[140px]" />
-        {brandName ? <span className="sr-only">{brandName}</span> : null}
+        <PortalLogo name={brandName} logo={logo} className="h-11 max-w-[180px]" />
         <span className="flex-1" />
         {clientName ? <span className="text-sm text-muted">{clientName}</span> : null}
         {backHref ? (
@@ -25,9 +27,14 @@ export function PortalHeader({
             {backLabel}
           </Link>
         ) : (
-          <Link href="/portal" className="text-sm font-semibold text-[var(--portal-accent)] no-underline hover:underline">
-            Salir
-          </Link>
+          <form action={signOutPortal}>
+            <button
+              type="submit"
+              className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-[var(--portal-accent)] hover:underline"
+            >
+              Salir
+            </button>
+          </form>
         )}
       </div>
     </header>

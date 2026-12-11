@@ -9,10 +9,13 @@ import { InvoiceHistory } from "@/components/invoice-detail/invoice-history";
 import { InvoicePreview } from "@/components/invoice-detail/invoice-preview";
 import { PaymentsPanel } from "@/components/invoice-detail/payments-panel";
 import { PortalPanel } from "@/components/invoice-detail/portal-panel";
+import { RepeatPanel } from "@/components/recurring-invoices/repeat-panel";
 import { InvoiceStatusChip } from "@/components/ui/status-chip";
 import { ListSkeleton } from "@/components/ui/states";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getInvoice, getProfile, getToday } from "@/lib/data";
 import { isDemo } from "@/lib/mode";
+import { getCurrentWorkspace } from "@/lib/workspace";
 
 interface InvoiceDetailPageProps {
   params: Promise<{ id: string }>;
@@ -44,7 +47,9 @@ export default function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
 
 async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
   const { id } = await params;
-  const [invoice, profile] = await Promise.all([getInvoice(id), getProfile()]);
+  const [invoice, profile, access, { role }] = await Promise.all([getInvoice(id), getProfile(), getBillingAccess(), getCurrentWorkspace()]);
+  // People who can only look do not get the panels that change things.
+  const canEdit = role !== "viewer";
   if (!invoice) notFound();
 
   const demo = isDemo();
@@ -93,7 +98,18 @@ async function InvoiceDetailContent({ params }: InvoiceDetailPageProps) {
               today={today}
               canRegister={canRegisterPayment}
             />
-            {demo && <PortalPanel demo={demo} invoiceId={invoice.id} invoiceNumber={invoice.number} />}
+            {canEdit && invoice.displayStatus !== "void" ? (
+              <RepeatPanel
+                invoiceId={invoice.id}
+                invoiceDate={invoice.date}
+                today={today}
+                demo={demo}
+                available={demo || access.hasPro}
+              />
+            ) : null}
+            {canEdit && invoice.displayStatus !== "draft" ? (
+              <PortalPanel clientId={invoice.clientId} demo={demo} available={demo || access.hasPro} />
+            ) : null}
             <InvoiceHistory events={history} />
           </div>
         </div>

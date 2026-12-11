@@ -1,3 +1,4 @@
+import { billingAccessOf } from "@/lib/billing/access";
 import "server-only";
 import { hasAcceptedTerms } from "@/lib/legal/acceptance";
 import type { AgentWorkspace } from "./identity";
@@ -13,6 +14,7 @@ export type Authentication =
 
 const INVALID = "La clave falta, no es correcta o se ha revocado. Revisa la conexión o crea otra en Ajustes, Agentes de IA.";
 const EXPIRED = "Esta clave ha caducado. Crea otra en Ajustes, Agentes de IA.";
+const NO_ACCESS = "Ya no tienes acceso a esta cuenta: su plan no incluye invitar a otras personas.";
 const TERMS = "Hay condiciones de uso nuevas. Entra en Trimestra y acéptalas para volver a conectar tu agente.";
 
 /**
@@ -27,6 +29,8 @@ export async function authenticateAgent(authorization: string | null, now = new 
   if (!row) return { ok: false, status: 401, error: INVALID };
   if (row.expiresAt <= now) return { ok: false, status: 401, error: EXPIRED };
   if (!(await hasAcceptedTerms(row.userId))) return { ok: false, status: 403, error: TERMS };
+  // Someone else's workspace is only open while it has Pro (see `getMemberships`).
+  if (row.role !== "owner" && !(await billingAccessOf(row.workspaceId)).hasPro) return { ok: false, status: 403, error: NO_ACCESS };
 
   if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > LAST_USED_EVERY) {
     await markUsed(row.id, now);

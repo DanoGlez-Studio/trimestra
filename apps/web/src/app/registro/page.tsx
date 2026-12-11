@@ -53,7 +53,11 @@ async function RegistroContent({ searchParams }: RegistroPageProps) {
   const { plan: selected, cycle } = resolveCheckoutSelection(plan, Array.isArray(params.cycle) ? params.cycle[0] : params.cycle);
   // Names the plan they will really get, which may not be the one in the link.
   const planLabel = plan ? selected.name : null;
-  const nextHref = `/bienvenida?plan=${selected.id}&cycle=${cycle}`;
+  // Invited people go back to their invitation: they use someone else's account and need no plan.
+  const invitation = Array.isArray(params.invitacion) ? params.invitacion[0] : params.invitacion;
+  const nextHref = invitation && /^[\w-]{43}$/.test(invitation)
+    ? `/invitacion/${invitation}`
+    : `/bienvenida?plan=${selected.id}&cycle=${cycle}`;
 
   return (
     <AuthShell active="registro" title="Crea tu cuenta">

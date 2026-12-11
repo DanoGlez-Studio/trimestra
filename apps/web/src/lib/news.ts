@@ -34,6 +34,22 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2026-12-11-plan-pro",
+    date: "2026-12-11",
+    title: "Llega el plan Pro",
+    summary:
+      "Por 12 € al mes: un portal para tus clientes, gastos desde la foto del ticket, facturas que se repiten solas, recordatorios de cobro y acceso para tu gestoría. Si instalas Trimestra por tu cuenta, lo tienes todo incluido.",
+    changes: [
+      { kind: "new", text: "Tus clientes entran desde el correo de la factura, sin crear cuenta, y ven y descargan solo sus facturas y presupuestos." },
+      { kind: "new", text: "Tus clientes aceptan o rechazan tus presupuestos con un comentario, y te avisamos por email." },
+      { kind: "new", text: "Haz una foto del ticket: leemos el proveedor, la fecha y los importes, y guardamos el justificante con el gasto." },
+      { kind: "new", text: "Repite una factura cada mes, trimestre o año. Elige si se queda en borrador, se emite o se envía sola." },
+      { kind: "new", text: "Recordatorios a tus clientes antes de que venza una factura y cuando se retrasan, desde Ajustes, Facturas." },
+      { kind: "new", text: "Invita a tu gestoría o a quien te ayude, con permiso para consultar o para editar, y cambia de cuenta desde el menú." },
+      { kind: "improved", text: "Los correos de tus facturas llevan un botón para ver todos tus documentos en el portal." },
+    ],
+  },
+  {
     id: "2026-12-11-importar-excel",
     date: "2026-12-11",
     title: "Trae tus datos desde Excel",
@@ -198,11 +214,6 @@ export const NEWS: readonly NewsEntry[] = [
 
 /** What we are working on. No dates: we do not promise what we cannot keep. */
 export const ROADMAP: readonly RoadmapItem[] = [
-  {
-    status: "next",
-    title: "Portal de clientes",
-    description: "Tus clientes podrán ver, descargar y pagar sus facturas, y aceptar presupuestos.",
-  },
   {
     status: "next",
     title: "Justificantes de gastos",
