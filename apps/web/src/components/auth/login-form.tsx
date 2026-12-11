@@ -10,6 +10,7 @@ import {
   AuthInput,
   FieldError,
 } from "@/components/auth/fields";
+import { LoginCodeForm } from "@/components/auth/login-code-form";
 import { ValidatedDemoGuard } from "@/components/auth/validated-demo-guard";
 
 interface LoginErrors {
@@ -33,6 +34,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [status, setStatus] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const [askCode, setAskCode] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   // Only same-site paths are allowed as the post-login destination.
@@ -42,7 +44,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
   async function signInWithPassword() {
     setPending(true);
     setStatus(null);
-    const { error } = await authClient.signIn.email({ email: email.trim(), password, callbackURL: next });
+    const { data, error } = await authClient.signIn.email({ email: email.trim(), password, callbackURL: next });
     setPending(false);
     if (error?.code === "EMAIL_NOT_VERIFIED") {
       setStatus({
@@ -59,6 +61,12 @@ export function LoginForm({ demo }: { demo: boolean }) {
             ? "Demasiados intentos seguidos. Espera un momento y vuelve a probar."
             : "Email o contraseña incorrectos.",
       });
+      return;
+    }
+    // With two-step verification on there is no session yet, only a pending login.
+    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+      setPassword("");
+      setAskCode(true);
       return;
     }
     router.push(next);
@@ -89,6 +97,12 @@ export function LoginForm({ demo }: { demo: boolean }) {
     setShowErrors(true);
     setMode(action);
     return Object.keys(next).length === 0;
+  }
+
+  if (askCode) {
+    return (
+      <LoginCodeForm email={email.trim()} onVerified={() => router.push(next)} onBack={() => setAskCode(false)} />
+    );
   }
 
   return (
