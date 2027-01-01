@@ -1,6 +1,7 @@
 import { IRPF_RATES, REGIONS } from "@trimestra/core";
 import { z } from "zod";
 import { normalizePromoCode, PROMO_CODE_PATTERN } from "@/lib/billing/discounts";
+import { fieldsOf, MAX_CONTRACT_BODY, MAX_CONTRACT_FIELDS, MAX_FIELD_LABEL, MAX_FIELD_VALUE } from "@/lib/contracts/fields";
 
 /** Validation for every write. Amounts arrive as integer cents. */
 
@@ -143,3 +144,46 @@ export const agentTokenInput = z.object({
 });
 
 export type AgentTokenInput = z.infer<typeof agentTokenInput>;
+
+/** The text of a contract or of a template: fields are `{{name}}`. */
+const contractBody = z
+  .string()
+  .trim()
+  .min(1, "Escribe el texto.")
+  .max(MAX_CONTRACT_BODY, `Máximo ${MAX_CONTRACT_BODY.toLocaleString("es")} caracteres.`)
+  .superRefine((body, ctx) => {
+    const fields = fieldsOf(body);
+    if (fields.length > MAX_CONTRACT_FIELDS) {
+      ctx.addIssue({ code: "custom", message: `Máximo ${MAX_CONTRACT_FIELDS} campos distintos.` });
+    }
+    const long = fields.find((field) => field.label.length > MAX_FIELD_LABEL);
+    if (long) ctx.addIssue({ code: "custom", message: `El nombre de un campo es demasiado largo: "${long.label.slice(0, 30)}…".` });
+  });
+
+const contractText = {
+  heading: text(200).min(1, "Escribe el título del documento."),
+  body: contractBody,
+};
+
+export const contractTemplateInput = z.object({
+  name: text(120).min(1, "Ponle un nombre."),
+  ...contractText,
+});
+
+export const newContractInput = z.object({
+  templateId: z.string().min(1, "Elige una plantilla.").max(80),
+  clientId: z.string().min(1, "Elige un cliente."),
+  date: isoDate,
+});
+
+export const contractInput = z.object({
+  clientId: z.string().min(1, "Elige un cliente."),
+  date: isoDate,
+  ...contractText,
+  /** By field key. Values of fields that are not in the text are dropped. */
+  values: z.record(z.string().max(MAX_FIELD_LABEL), z.string().trim().max(MAX_FIELD_VALUE, `Máximo ${MAX_FIELD_VALUE} caracteres.`)),
+});
+
+export type ContractTemplateInput = z.infer<typeof contractTemplateInput>;
+export type NewContractInput = z.infer<typeof newContractInput>;
+export type ContractInput = z.infer<typeof contractInput>;

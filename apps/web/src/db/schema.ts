@@ -598,3 +598,67 @@ export const expenseReceipts = mysqlTable(
   },
   (t) => [uniqueIndex("receipts_expense_unique").on(t.expenseId), index("receipts_workspace_idx").on(t.workspaceId, t.createdAt)],
 );
+
+/* ------------------------------------------------------------------ */
+/* Contracts (see lib/contracts)                                       */
+/* ------------------------------------------------------------------ */
+
+/** A workspace's own contract templates. The built-in ones live in the code. */
+export const contractTemplates = mysqlTable(
+  "contract_templates",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 120 }).notNull(),
+    heading: varchar("heading", { length: 200 }).notNull(),
+    body: mediumtext("body").notNull(),
+    ...timestamps,
+  },
+  (t) => [index("contract_templates_workspace_idx").on(t.workspaceId)],
+);
+
+/**
+ * A contract with a client. It keeps its own copy of the text and of every
+ * field value, so later changes to the template or the client do not alter it.
+ */
+export const contracts = mysqlTable(
+  "contracts",
+  {
+    id: id(),
+    workspaceId: idColumn("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    clientId: idColumn("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "restrict" }),
+    /** Name of the template it was made from, for lists. */
+    templateName: varchar("template_name", { length: 120 }).notNull(),
+    heading: varchar("heading", { length: 200 }).notNull(),
+    body: mediumtext("body").notNull(),
+    /** `ContractValues` (lib/contracts/fields): value of each field, by key. */
+    fieldValues: json("field_values").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    status: mysqlEnum("status", ["draft", "sent", "signed"]).notNull().default("draft"),
+    sentAt: timestamp("sent_at", { fsp: 3 }),
+    signedAt: timestamp("signed_at", { fsp: 3 }),
+    ...timestamps,
+  },
+  (t) => [index("contracts_workspace_idx").on(t.workspaceId, t.date)],
+);
+
+/** The signed copy of a contract, when the person uploads it. */
+export const contractFiles = mysqlTable("contract_files", {
+  contractId: idColumn("contract_id")
+    .primaryKey()
+    .references(() => contracts.id, { onDelete: "cascade" }),
+  workspaceId: idColumn("workspace_id")
+    .notNull()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  mimeType: varchar("mime_type", { length: 64 }).notNull(),
+  size: int("size").notNull(),
+  data: mediumBlob("data").notNull(),
+  createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+});

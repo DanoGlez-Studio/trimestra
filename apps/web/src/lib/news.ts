@@ -34,6 +34,19 @@ export interface RoadmapItem {
 /** Newest first. */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: "2027-01-01-contratos",
+    date: "2027-01-01",
+    title: "Contratos a partir de plantillas",
+    summary: "Prepara un contrato en un minuto: eliges una plantilla y un cliente, y sus datos se rellenan solos.",
+    changes: [
+      { kind: "new", text: "Tres plantillas para empezar: prestación de servicios, mantenimiento mensual y confidencialidad. Son modelos orientativos: revísalos antes de firmar." },
+      { kind: "new", text: "Los datos de tu cliente y los tuyos se rellenan solos. Tú escribes el resto y ves cómo queda el documento mientras lo haces." },
+      { kind: "new", text: "Crea tus propias plantillas, o copia una de las nuestras y cámbiala a tu gusto." },
+      { kind: "new", text: "Descarga el contrato en PDF o envíaselo a tu cliente por email." },
+      { kind: "new", text: "Marca el contrato como firmado y guarda con él la copia firmada, en PDF o en foto." },
+    ],
+  },
+  {
     id: "2026-12-11-plan-pro",
     date: "2026-12-11",
     title: "Llega el plan Pro",
@@ -213,17 +226,6 @@ export const NEWS: readonly NewsEntry[] = [
 ];
 
 /** What we are working on. No dates: we do not promise what we cannot keep. */
-export const ROADMAP: readonly RoadmapItem[] = [
-  {
-    status: "next",
-    title: "Justificantes de gastos",
-    description: "Añade un gasto a partir de la foto o el PDF del recibo.",
-  },
-  {
-    status: "next",
-    title: "Contratos",
-    description: "Plantillas que se rellenan con los datos de tu cliente.",
-  },
-];
+export const ROADMAP: readonly RoadmapItem[] = [];
 
 export const LATEST_NEWS_ID = NEWS[0].id;

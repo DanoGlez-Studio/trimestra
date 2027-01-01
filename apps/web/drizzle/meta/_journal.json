@@ -92,6 +92,13 @@
       "when": 1797018823079,
       "tag": "0012_pro_features",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1798841184997,
+      "tag": "0013_contracts",
+      "breakpoints": true
     }
   ]
 }

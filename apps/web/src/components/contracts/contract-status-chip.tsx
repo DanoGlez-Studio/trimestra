@@ -1,5 +1,5 @@
 import { Chip, type ChipTone } from "@/components/ui/status-chip";
-import { CONTRACT_STATUS_LABEL, type ContractStatus } from "./demo-contracts";
+import { CONTRACT_STATUS_LABEL, type ContractStatus } from "@/lib/contracts/fields";
 
 const TONE: Record<ContractStatus, ChipTone> = {
   draft: "neutral",

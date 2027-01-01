@@ -18,7 +18,7 @@ const ROADMAP_STATUS: Record<RoadmapItem["status"], { label: string; tone: ChipT
 /** Published news and what is coming, shared by the app and the public website. */
 export function NewsFeed() {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className={`grid items-start gap-6 ${ROADMAP.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
       <MarkNewsSeen latestId={LATEST_NEWS_ID} />
 
       <section aria-labelledby="news-published" className="flex flex-col gap-4">

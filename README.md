@@ -13,14 +13,11 @@ Source-available dashboard for freelancers and the self-employed in Spain: invoi
 - **Quarterly taxes**: income and expense summary, estimates for the quarterly returns (VAT, IGIC and IRPF) and a filing calendar. The estimates are a guide; Trimestra does not file returns.
 - **AI agents**: connect Claude, Cursor and others with a personal key, read-only or with permission to prepare drafts.
 - **Client portal**: clients open it from the invoice email, see and download their invoices and quotes, and accept or reject quotes. Part of the Pro plan in the hosted version.
+- **Receipts**: add an expense from a photo or PDF of the receipt, which is kept with the expense. With an Anthropic API key, Trimestra also reads the supplier, date and amounts. Part of the Pro plan in the hosted version.
+- **Contracts**: start from a template, pick a client and their details fill themselves in. Download the PDF, email it and keep the signed copy. You can write your own templates.
 - **Account security**: two-step verification by email.
 
-### Coming next
-
-- **Receipts**: add an expense from a photo or PDF.
-- **Contracts**: templates filled in with the client's details.
-
-The demo already shows some of these screens with sample data. What is new is listed at [trimestra.danoglez.dev/novedades](https://trimestra.danoglez.dev/novedades) (in Spanish).
+What is new is listed at [trimestra.danoglez.dev/novedades](https://trimestra.danoglez.dev/novedades) (in Spanish).
 
 ## Ways to use it
 

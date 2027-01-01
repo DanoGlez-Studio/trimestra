@@ -89,3 +89,59 @@ export const demoExpenses: Expense[] = [
   { id: "e-ovh-09", date: "2026-09-07", supplier: "OVHcloud", category: "Servidores y dominios", base: 1999, tax: 0, deductible: true },
   { id: "e-discord-05", date: "2026-05-02", supplier: "Discord", category: "Software y suscripciones", base: 9899, tax: 0, deductible: true },
 ];
+
+export interface DemoContract {
+  id: string;
+  clientId: string;
+  /** Built-in template (`lib/contracts/templates`), without its prefix. */
+  template: "servicios" | "mantenimiento" | "confidencialidad";
+  status: "draft" | "sent" | "signed";
+  date: string;
+  /** What the freelancer typed, by field name. The rest fills itself. */
+  fields: Record<string, string>;
+}
+
+export const demoContracts: DemoContract[] = [
+  {
+    id: "ct1",
+    clientId: "c1",
+    template: "servicios",
+    status: "sent",
+    date: "2026-12-18",
+    fields: {
+      "objeto del contrato": "el desarrollo de un sistema de pedidos online y su puesta en marcha",
+      entregables: "la aplicación web de pedidos, el panel de gestión y una formación inicial",
+      "fecha de inicio": "7 de enero de 2027",
+      "fecha de entrega": "26 de febrero de 2027",
+      precio: "2.400,00 €",
+      "forma de pago": "dos plazos del 50 %, al empezar y a la entrega",
+    },
+  },
+  {
+    id: "ct2",
+    clientId: "c2",
+    template: "mantenimiento",
+    status: "signed",
+    date: "2026-11-19",
+    fields: {
+      "qué se mantiene": "la web de la clínica y su sistema de citas",
+      "servicios incluidos": "actualizaciones, copias de seguridad, pequeños cambios de contenido y resolución de incidencias",
+      "horas incluidas al mes": "4",
+      "tiempo de respuesta": "24 horas",
+      "cuota mensual": "120,00 €",
+      "forma de pago": "transferencia en los primeros cinco días de cada mes",
+      "fecha de inicio": "1 de diciembre de 2026",
+      "días de preaviso": "30",
+    },
+  },
+  {
+    id: "ct3",
+    clientId: "c4",
+    template: "confidencialidad",
+    status: "draft",
+    date: "2026-12-21",
+    fields: {
+      finalidad: "valorar el diseño y desarrollo de una web personal",
+    },
+  },
+];
