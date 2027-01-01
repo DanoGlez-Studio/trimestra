@@ -5,3 +5,8 @@ packages:
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# esbuild 0.18, which drizzle-kit's config loader asks for, has a known
+# vulnerability in its development server.
+overrides:
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
