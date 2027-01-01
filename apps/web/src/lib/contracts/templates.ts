@@ -44,7 +44,7 @@ export const BUILT_IN_TEMPLATES: readonly ContractTemplate[] = [
 
 **3. Plazo.** Los trabajos empezarán el {{fecha de inicio}} y se entregarán, como muy tarde, el {{fecha de entrega}}, siempre que el Cliente facilite a tiempo la información y los materiales necesarios.
 
-**4. Precio y forma de pago.** El precio es de {{precio}}, más los impuestos que correspondan. Se abonará según {{forma de pago}}, previa factura del Prestador.
+**4. Precio y forma de pago.** El precio es de {{precio}} más los impuestos que correspondan. Se abonará según {{forma de pago}}, previa factura del Prestador.
 
 **5. Confidencialidad.** Cada parte guardará secreto sobre la información de la otra a la que acceda con motivo de este contrato, salvo obligación legal.
 
@@ -69,7 +69,7 @@ ${CLOSING}`,
 
 **3. Tiempo de respuesta.** El Prestador atenderá las peticiones del Cliente en un máximo de {{tiempo de respuesta}}, en días laborables.
 
-**4. Cuota y forma de pago.** La cuota es de {{cuota mensual}} al mes, más los impuestos que correspondan. Se abonará según {{forma de pago}}, previa factura del Prestador.
+**4. Cuota y forma de pago.** La cuota es de {{cuota mensual}} al mes más los impuestos que correspondan. Se abonará según {{forma de pago}}, previa factura del Prestador.
 
 **5. Duración.** El contrato empieza el {{fecha de inicio}} y se renueva cada mes. Cualquiera de las partes puede terminarlo avisando por escrito con {{días de preaviso}} días de antelación.
 

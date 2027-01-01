@@ -1,12 +1,14 @@
 import { Suspense } from "react";
-import { DemoGuardButton } from "@/components/app/demo-guard";
 import { PageHeader } from "@/components/app/page-header";
+import { ContractHeaderActions } from "@/components/contracts/contract-header-actions";
 import { ContractSidebar } from "@/components/contracts/contract-sidebar";
 import { ContractWorkspace } from "@/components/contracts/contract-workspace";
-import { DEMO_CONTRACTS } from "@/components/contracts/demo-contracts";
-import { ListSkeleton, NotAvailableYet } from "@/components/ui/states";
-import { getClients, getProfile } from "@/lib/data";
+import { NewContractButton } from "@/components/contracts/new-contract-dialog";
+import { EmptyState, ListSkeleton } from "@/components/ui/states";
+import { getClients, getProfile, getToday } from "@/lib/data";
+import { getContracts, getContractTemplates } from "@/lib/data/contracts";
 import { isDemo } from "@/lib/mode";
+import { getCurrentWorkspace } from "@/lib/workspace";
 
 export const metadata = { title: "Contratos" };
 
@@ -39,72 +41,80 @@ function readId(raw: Record<string, string | string[] | undefined>): string | nu
 }
 
 async function ContratosContent({ searchParams }: ContratosPageProps) {
-  const [clients, profile, resolvedParams] = await Promise.all([
+  const [contracts, templates, clients, profile, workspace, resolvedParams] = await Promise.all([
+    getContracts(),
+    getContractTemplates(),
     getClients(),
     getProfile(),
+    getCurrentWorkspace(),
     searchParams,
   ]);
+  const today = getToday();
   const demo = isDemo();
+  const readOnly = !demo && workspace.role === "viewer";
 
-  if (!demo) {
-    return (
-      <>
-        <PageHeader title="Contratos" />
-        <main className="px-7 py-6 max-sm:px-4">
-          <NotAvailableYet hint="Aquí podrás preparar contratos a partir de plantillas con los datos de tus clientes." />
-        </main>
-      </>
-    );
-  }
-
-  const contracts = DEMO_CONTRACTS;
   const requestedId = readId(resolvedParams);
   const selected =
-    contracts.find((c) => c.id === requestedId) ?? contracts[0]!;
+    contracts.length > 0
+      ? (contracts.find((contract) => contract.id === requestedId) ?? contracts[0])
+      : null;
 
-  const clientsById = new Map(clients.map((c) => [c.id, c]));
-  const countLabel = `${contracts.length} ${contracts.length === 1 ? "contrato" : "contratos"}`;
+  const contractCount = `${contracts.length} ${contracts.length === 1 ? "contrato" : "contratos"}`;
+  const templateCount = `${templates.length} ${templates.length === 1 ? "plantilla" : "plantillas"}`;
 
   return (
     <>
       <PageHeader
         title="Contratos"
-        subtitle={`${countLabel} · plantillas listas para rellenar`}
+        subtitle={`${contractCount} · ${templateCount}`}
         actions={
-          <div className="flex flex-wrap items-center gap-3">
-            <DemoGuardButton
+          readOnly ? undefined : (
+            <ContractHeaderActions
               demo={demo}
-              variant="secondary"
-              title="La plantilla no se guardará"
-              message="En la demo no se guardan cambios. Crea tu cuenta para crear y editar plantillas de contrato."
-            >
-              Nueva plantilla
-            </DemoGuardButton>
-            <DemoGuardButton
-              demo={demo}
-              variant="primary"
-              title="El contrato no se guardará"
-              message="En la demo no se guardan cambios. Crea tu cuenta para redactar contratos y enviarlos a firmar."
-            >
-              Nuevo contrato
-            </DemoGuardButton>
-          </div>
+              templates={templates}
+              clients={clients}
+              today={today}
+            />
+          )
         }
       />
       <main className="flex flex-col gap-[18px] px-7 py-6 max-sm:px-4">
         <div className="flex flex-wrap items-start gap-6">
           <ContractSidebar
             contracts={contracts}
-            clientsById={clientsById}
-            selectedId={selected.id}
-          />
-          <ContractWorkspace
-            key={selected.id}
-            contract={selected}
+            templates={templates}
             clients={clients}
-            profile={profile}
+            selectedId={selected?.id ?? null}
             demo={demo}
+            readOnly={readOnly}
           />
+          {selected ? (
+            <ContractWorkspace
+              key={selected.id}
+              contract={selected}
+              clients={clients}
+              profile={profile}
+              demo={demo}
+              readOnly={readOnly}
+            />
+          ) : (
+            <div className="min-w-0 flex-[1_1_560px]">
+              <EmptyState
+                title="Todavía no tienes contratos"
+                hint="Elige una plantilla y un cliente: Trimestra rellena sus datos por ti."
+                actions={
+                  readOnly ? undefined : (
+                    <NewContractButton
+                      demo={demo}
+                      templates={templates}
+                      clients={clients}
+                      today={today}
+                    />
+                  )
+                }
+              />
+            </div>
+          )}
         </div>
       </main>
     </>

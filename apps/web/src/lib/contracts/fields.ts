@@ -81,6 +81,9 @@ const AUTO_KEYS = Object.fromEntries(Object.entries(AUTO_FIELDS).map(([name, lab
   string
 >;
 
+/** Key of the field printed from the contract's date: the date is chosen once, not typed twice. */
+export const DATE_FIELD_KEY = AUTO_KEYS.date;
+
 export function isAutoField(key: string): boolean {
   return Object.values(AUTO_KEYS).includes(key);
 }

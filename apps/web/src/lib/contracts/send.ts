@@ -33,7 +33,7 @@ export async function emailContract(workspaceId: string, contractId: string): Pr
 
   const missing = missingFields(contract.body, contract.values);
   if (missing.length > 0) {
-    throw new ActionError(`Antes de enviarlo, rellena: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? "…" : ""}.`);
+    throw new ActionError(`Antes de enviarlo, rellena: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? " y otros" : ""}.`);
   }
   const to = client.email.trim();
   if (!to) throw new ActionError("El cliente no tiene email. Añádelo en su ficha.");

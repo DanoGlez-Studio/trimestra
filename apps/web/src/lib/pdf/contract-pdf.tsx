@@ -11,20 +11,20 @@ export interface ContractPdfData {
 
 const MUTED = "#4B5563";
 
-/** Fonts built into every PDF reader: nothing to download or embed. */
+/** Helvetica is built into every PDF reader, and unlike Times it spaces the euro sign well. */
 const styles = StyleSheet.create({
   page: {
-    fontFamily: "Times-Roman",
-    fontSize: 11.5,
-    lineHeight: 1.5,
+    fontFamily: "Helvetica",
+    fontSize: 10.5,
+    lineHeight: 1.55,
     color: "#111827",
     paddingTop: 60,
     paddingHorizontal: 64,
     paddingBottom: 72,
   },
-  heading: { fontFamily: "Times-Bold", fontSize: 14, textAlign: "center", letterSpacing: 0.6, marginBottom: 22 },
+  heading: { fontFamily: "Helvetica-Bold", fontSize: 13, textAlign: "center", letterSpacing: 0.6, marginBottom: 22 },
   paragraph: { marginBottom: 10, textAlign: "justify" },
-  bold: { fontFamily: "Times-Bold" },
+  bold: { fontFamily: "Helvetica-Bold" },
   signatures: { flexDirection: "row", gap: 40, marginTop: 34 },
   signature: { flex: 1 },
   signatureSpace: { height: 64, borderBottomWidth: 1, borderBottomColor: "#111827", marginBottom: 6 },
@@ -33,7 +33,6 @@ const styles = StyleSheet.create({
     left: 64,
     right: 64,
     bottom: 32,
-    fontFamily: "Helvetica",
     fontSize: 9,
     color: MUTED,
     textAlign: "right",
