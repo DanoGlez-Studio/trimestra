@@ -216,11 +216,6 @@ export const NEWS: readonly NewsEntry[] = [
 export const ROADMAP: readonly RoadmapItem[] = [
   {
     status: "next",
-    title: "Justificantes de gastos",
-    description: "Añade un gasto a partir de la foto o el PDF del recibo.",
-  },
-  {
-    status: "next",
     title: "Contratos",
     description: "Plantillas que se rellenan con los datos de tu cliente.",
   },
