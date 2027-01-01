@@ -275,6 +275,27 @@ export function quoteEmail(
   });
 }
 
+export function contractEmail(
+  sender: Sender,
+  p: { clientName: string; heading: string; date: string; pdf: { name: string; bytes: number } },
+): RenderedEmail {
+  return toClient(sender, `${p.heading} · para revisar y firmar`, {
+    preheader: "Te lo adjunto en PDF. Si estás de acuerdo, devuélvemelo firmado.",
+    title: "Te envío el contrato",
+    paragraphs: [
+      `Hola, ${p.clientName}:`,
+      `Te adjunto el contrato para que lo revises con calma. Si estás de acuerdo, fírmalo y ${
+        sender.email ? "envíamelo respondiendo a este correo" : "házmelo llegar firmado"
+      }. Si quieres cambiar algo, dímelo y lo vemos.`,
+    ],
+    rows: [
+      { label: "Documento", value: p.heading },
+      { label: "Fecha", value: formatDate(p.date) },
+    ],
+    file: p.pdf,
+  });
+}
+
 export function portalAccessEmail(sender: Sender, p: { url: string; minutes: number }): RenderedEmail {
   return toClient(sender, "Tu enlace para entrar en el portal", {
     preheader: `Caduca en ${p.minutes} minutos. Si no lo has pedido tú, ignora este correo.`,

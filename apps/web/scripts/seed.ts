@@ -8,7 +8,9 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
-import { demoClients, demoExpenses, demoInvoices, demoProfile, demoQuotes } from "../src/lib/data/demo";
+import { clientValues, fieldKey, profileValues, valuesFor } from "../src/lib/contracts/fields";
+import { BUILT_IN_PREFIX, BUILT_IN_TEMPLATES } from "../src/lib/contracts/templates";
+import { demoClients, demoContracts, demoExpenses, demoInvoices, demoProfile, demoQuotes } from "../src/lib/data/demo";
 import * as schema from "../src/db/schema";
 
 export const DEMO_WORKSPACE_ID = "demo";
@@ -18,10 +20,11 @@ async function main() {
   const db = drizzle(client, { schema, mode: "default" });
 
   await db.transaction(async (tx) => {
-    // MySQL checks the RESTRICT on invoices/quotes → clients before cascading,
-    // so documents go first, then clients, then the workspace.
+    // MySQL checks the RESTRICT on invoices/quotes/contracts → clients before
+    // cascading, so documents go first, then clients, then the workspace.
     await tx.delete(schema.invoices).where(eq(schema.invoices.workspaceId, DEMO_WORKSPACE_ID));
     await tx.delete(schema.quotes).where(eq(schema.quotes.workspaceId, DEMO_WORKSPACE_ID));
+    await tx.delete(schema.contracts).where(eq(schema.contracts.workspaceId, DEMO_WORKSPACE_ID));
     await tx.delete(schema.workspaces).where(eq(schema.workspaces.id, DEMO_WORKSPACE_ID));
 
     await tx.insert(schema.workspaces).values({
@@ -80,6 +83,26 @@ async function main() {
         irpfPercent: q.irpfPercent,
       });
       await tx.insert(schema.quoteLines).values(q.lines.map((l, position) => ({ quoteId: cid(q.id), position, ...l })));
+    }
+
+    for (const contract of demoContracts) {
+      const template = BUILT_IN_TEMPLATES.find((t) => t.id === `${BUILT_IN_PREFIX}${contract.template}`)!;
+      const client = demoClients.find((c) => c.id === contract.clientId)!;
+      const typed = Object.fromEntries(Object.entries(contract.fields).map(([label, value]) => [fieldKey(label), value]));
+      const at = new Date(`${contract.date}T10:00:00Z`);
+      await tx.insert(schema.contracts).values({
+        id: cid(contract.id),
+        workspaceId: DEMO_WORKSPACE_ID,
+        clientId: cid(contract.clientId),
+        templateName: template.name,
+        heading: template.heading,
+        body: template.body,
+        fieldValues: valuesFor(template.body, typed, { ...profileValues(demoProfile, contract.date), ...clientValues(client) }),
+        date: contract.date,
+        status: contract.status,
+        sentAt: contract.status === "draft" ? null : at,
+        signedAt: contract.status === "signed" ? at : null,
+      });
     }
 
     await tx.insert(schema.expenses).values(
